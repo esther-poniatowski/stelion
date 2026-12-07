@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..application.protocols import DependencyScanner, EnvironmentReader
+from ..application.protocols import EnvironmentReader
 from ..domain.dependency import (
     DependencyEdge,
     DependencyKind,

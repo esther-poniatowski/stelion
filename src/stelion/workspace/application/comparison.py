@@ -136,9 +136,10 @@ def compare_files(
     """
     all_names = frozenset(p.name for p in projects)
     if target.reference_project is not None and target.reference_project not in all_names:
+        listed = ", ".join(sorted(all_names))
         raise ComparisonError(
             f"Unknown reference project {target.reference_project!r}. "
-            f"Selected projects: {', '.join(sorted(all_names))}"
+            f"Selected projects: {listed}"
         )
     results: list[FileDiffResult] = []
 

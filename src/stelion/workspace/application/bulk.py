@@ -62,7 +62,8 @@ def select_projects(
     if names:
         unknown = set(names) - by_name.keys()
         if unknown:
-            raise WorkspaceError(f"Unknown project(s): {', '.join(sorted(unknown))}")
+            listed = ", ".join(sorted(unknown))
+            raise WorkspaceError(f"Unknown project(s): {listed}")
         projects = [by_name[n] for n in names]
 
     if pattern:

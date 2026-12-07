@@ -63,6 +63,7 @@ class LocalTreeScanner:
         exclude: tuple[str, ...],
         project_name: str,
     ) -> list[TreeEntry]:
+        """List the entries below *current* that the name patterns admit, relative to *base*."""
         entries: list[TreeEntry] = []
         try:
             children = sorted(current.iterdir())

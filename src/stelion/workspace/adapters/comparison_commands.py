@@ -140,10 +140,11 @@ def _check_mutual_exclusivity(
     """
     if instruction is None:
         return
-    conflicts = [f"--{k.replace('_', '-')}" for k, v in cli_options.items() if v]
+    conflicts = ["--" + k.replace("_", "-") for k, v in cli_options.items() if v]
     if conflicts:
+        listed = ", ".join(conflicts)
         raise typer.BadParameter(
-            f"--instruction is mutually exclusive with {', '.join(conflicts)}. "
+            f"--instruction is mutually exclusive with {listed}. "
             "Remove conflicting options or omit --instruction."
         )
 
@@ -578,7 +579,7 @@ def _build_single_file_renderables(
 
     header = f"[bold]{result.canonical_path}[/bold] — {status}"
     if result.absent_from:
-        header += f"  [dim](absent from: {', '.join(sorted(result.absent_from))})[/dim]"
+        header += "  [dim](absent from: " + ", ".join(sorted(result.absent_from)) + ")[/dim]"
 
     renderables: list[object] = []
 

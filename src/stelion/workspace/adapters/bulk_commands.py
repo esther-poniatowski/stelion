@@ -58,11 +58,11 @@ def _print_bulk_result(result: BulkResult, dry_run: bool) -> None:
     total = len(result.outcomes)
     failed = sum(1 for o in result.outcomes if o.status == OutcomeStatus.FAILED)
     skipped = sum(1 for o in result.outcomes if o.status == OutcomeStatus.SKIPPED)
+    failed_note = f", {failed} failed" if failed else ""
+    skipped_note = f", {skipped} skipped" if skipped else ""
     console.print(
         f"\n[bold]{result.label}[/bold]: "
-        f"{result.success_count} of {total} succeeded"
-        f"{f', {failed} failed' if failed else ''}"
-        f"{f', {skipped} skipped' if skipped else ''}"
+        f"{result.success_count} of {total} succeeded{failed_note}{skipped_note}"
     )
 
 

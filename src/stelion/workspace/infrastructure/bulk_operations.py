@@ -42,7 +42,7 @@ class ShellOperation:
                 f"would run: {self._command}",
             )
         result = self._runner.run(("sh", "-c", self._command), project.path)
-        if result.return_code != 0:
+        if result.return_code:
             return ProjectOutcome(
                 project.name,
                 project.path,
@@ -93,7 +93,7 @@ class GitCommitOperation:
                 "no git repository",
             )
         status = self._runner.run(("git", "status", "--porcelain"), project.path)
-        if status.return_code != 0:
+        if status.return_code:
             return ProjectOutcome(
                 project.name,
                 project.path,
@@ -116,7 +116,7 @@ class GitCommitOperation:
                 f"would commit: {self._message}",
             )
         add_result = self._runner.run(("git", "add", "--update"), project.path)
-        if add_result.return_code != 0:
+        if add_result.return_code:
             return ProjectOutcome(
                 project.name,
                 project.path,
@@ -128,7 +128,7 @@ class GitCommitOperation:
             ("git", "commit", "-m", self._message),
             project.path,
         )
-        if result.return_code != 0:
+        if result.return_code:
             return ProjectOutcome(
                 project.name,
                 project.path,
@@ -193,7 +193,7 @@ class GitPushOperation:
             ("git", "push", self._remote, self._branch),
             project.path,
         )
-        if result.return_code != 0:
+        if result.return_code:
             return ProjectOutcome(
                 project.name,
                 project.path,

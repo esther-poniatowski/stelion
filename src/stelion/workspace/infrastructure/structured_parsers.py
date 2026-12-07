@@ -32,7 +32,6 @@ class ContentParser(Protocol):
         dict
             Parsed content as a dictionary.
         """
-        ...
 
 
 class TomlParser:
@@ -207,7 +206,7 @@ def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict:
             continue
 
         # Preamble (text before any header).
-        if level == 0:
+        if not level:
             if body:
                 root["_preamble"] = body
             continue
@@ -291,8 +290,8 @@ class DispatchingParser:
         key = f".{hint}" if hint else extension.lower()
         parser = self._parsers.get(key)
         if parser is None:
+            registered = ", ".join(sorted(self._parsers))
             raise ComparisonError(
-                f"No parser registered for {key!r}. "
-                f"Registered extensions: {', '.join(sorted(self._parsers))}"
+                f"No parser registered for {key!r}. Registered extensions: {registered}"
             )
         return parser.parse(content)

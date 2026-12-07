@@ -44,7 +44,6 @@ class SyncOriginResolver(Protocol):
         git : GitOperations
             Git infrastructure operations.
         """
-        ...
 
 
 class LocalOriginResolver:
@@ -307,7 +306,7 @@ def make_resolver(
     """
     if origin == SyncOrigin.LOCAL:
         return LocalOriginResolver(remote=remote, branch=branch)
-    elif origin == SyncOrigin.SUPERPROJECT:
+    if origin == SyncOrigin.SUPERPROJECT:
         if source_superproject is None:
             raise SyncError("Superproject origin requires --from <superproject>.")
         return SuperprojectOriginResolver(
@@ -315,10 +314,9 @@ def make_resolver(
             remote=remote,
             branch=branch,
         )
-    elif origin == SyncOrigin.REMOTE:
+    if origin == SyncOrigin.REMOTE:
         return RemoteOriginResolver(remote=remote, branch=branch)
-    else:
-        raise SyncError(f"Unknown sync origin: {origin}")
+    raise SyncError(f"Unknown sync origin: {origin}")
 
 
 def plan_sync(

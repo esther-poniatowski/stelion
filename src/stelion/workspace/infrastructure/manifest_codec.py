@@ -314,11 +314,11 @@ _KNOWN_TOP_LEVEL_KEYS = frozenset(
 
 
 def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
+    """Reject a raw manifest that lacks a required section or field, or holds an unknown key."""
     unknown = set(raw) - _KNOWN_TOP_LEVEL_KEYS
     if unknown:
-        raise ManifestValidationError(
-            f"Unknown top-level manifest key(s): {', '.join(sorted(unknown))}."
-        )
+        listed = ", ".join(sorted(unknown))
+        raise ManifestValidationError(f"Unknown top-level manifest key(s): {listed}.")
 
     discovery = _get_section(raw, "discovery", required=True)
     if "scan_dirs" not in discovery:
@@ -371,6 +371,7 @@ def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
 
 
 def _parse_generate_config(raw: Mapping[str, Any], defaults: GenerateConfig) -> GenerateConfig:
+    """Build the generation settings of ``generate``, missing fields taken from *defaults*."""
     wf = _get_nested_section(raw, "workspace_file", "generate")
     pr = _get_nested_section(raw, "projects_registry", "generate")
     dg = _get_nested_section(raw, "dependency_graph", "generate")
@@ -413,6 +414,7 @@ def _parse_generate_config(raw: Mapping[str, Any], defaults: GenerateConfig) -> 
 
 
 def _parse_integrations_config(raw: Mapping[str, Any]) -> IntegrationsConfig:
+    """Build the integration settings from the section ``integrations``."""
     mechanisms_raw = _get_nested_section(raw, "canonical_mechanisms", "integrations")
     refs_raw = raw.get("reference_implementations", ())
     if refs_raw is None:
@@ -500,6 +502,7 @@ def _parse_integrations_config(raw: Mapping[str, Any]) -> IntegrationsConfig:
 
 
 def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
+    """Build the dependency settings from the section ``dependencies``."""
     edges_raw = raw.get("manual_edges", ())
     if edges_raw is None:
         edges_raw = ()
@@ -622,6 +625,7 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
 
 
 def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> Mapping[str, Any]:
+    """Return the section *name* of a raw manifest, empty if absent unless *required*."""
     if name not in raw:
         if required:
             raise ManifestValidationError(f"Manifest is missing required section '{name}'.")
@@ -630,19 +634,21 @@ def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> M
 
 
 def _get_nested_section(raw: Mapping[str, Any], key: str, section: str) -> Mapping[str, Any]:
+    """Return the mapping under *key* of the section *section*, or an empty mapping."""
     value = raw.get(key, {})
     return _to_mapping(value, f"{section}.{key}")
 
 
 def _ensure_known_keys(raw: Mapping[str, Any], allowed: set[str], section: str) -> None:
+    """Reject a section that holds a key outside *allowed*."""
     unknown = set(raw) - allowed
     if unknown:
-        raise ManifestValidationError(
-            f"Unknown key(s) in section '{section}': {', '.join(sorted(unknown))}."
-        )
+        listed = ", ".join(sorted(unknown))
+        raise ManifestValidationError(f"Unknown key(s) in section '{section}': {listed}.")
 
 
 def _to_mapping(value: Any, label: str) -> Mapping[str, Any]:
+    """Return *value* as a mapping, ``None`` giving an empty mapping; reject any other type."""
     if value is None:
         return {}
     if not isinstance(value, Mapping):
@@ -651,6 +657,7 @@ def _to_mapping(value: Any, label: str) -> Mapping[str, Any]:
 
 
 def _to_str_tuple(value: Any, label: str) -> tuple[str, ...]:
+    """Return *value* as a tuple of strings, ``None`` giving an empty tuple."""
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
@@ -662,6 +669,7 @@ def _to_str_tuple(value: Any, label: str) -> tuple[str, ...]:
 
 
 def _to_str_map(value: Any, label: str) -> dict[str, str]:
+    """Return *value* as a mapping of strings to strings; reject any other key or value."""
     mapping = _to_mapping(value, label)
     result: dict[str, str] = {}
     for key, item in mapping.items():
@@ -672,6 +680,7 @@ def _to_str_map(value: Any, label: str) -> dict[str, str]:
 
 
 def _coalesce_tuple(value: Any, default: tuple[str, ...], label: str) -> tuple[str, ...]:
+    """Return *value* as a tuple of strings, or *default* if *value* is ``None``."""
     if value is None:
         return default
     return _to_str_tuple(value, label)
@@ -682,6 +691,7 @@ def _coalesce_delimiters(
     default: tuple[str, str],
     label: str,
 ) -> tuple[str, str]:
+    """Return *value* as a pair of delimiters, or *default* if *value* is ``None``."""
     delimiters = _coalesce_tuple(value, default, label)
     if len(delimiters) != 2:
         raise ManifestValidationError(f"Section '{label}' must contain exactly two strings.")
@@ -689,6 +699,7 @@ def _coalesce_delimiters(
 
 
 def _coalesce_bool(value: Any, default: bool, label: str) -> bool:
+    """Return *value* as a boolean, or *default* if *value* is ``None``."""
     if value is None:
         return default
     if not isinstance(value, bool):
@@ -697,6 +708,7 @@ def _coalesce_bool(value: Any, default: bool, label: str) -> bool:
 
 
 def _coalesce_str(value: Any, default: str, label: str) -> str:
+    """Return *value* as a string, or *default* if *value* is ``None``."""
     if value is None:
         return default
     if not isinstance(value, str):
@@ -705,12 +717,14 @@ def _coalesce_str(value: Any, default: str, label: str) -> str:
 
 
 def _coalesce_mapping(value: Any, default: Mapping[str, Any], label: str) -> dict[str, Any]:
+    """Return a copy of *value* as a mapping, or of *default* if *value* is ``None``."""
     if value is None:
         return dict(default)
     return dict(_to_mapping(value, label))
 
 
 def _coalesce_str_map(value: Any, default: Mapping[str, str], label: str) -> dict[str, str]:
+    """Return *value* as a mapping of strings, or a copy of *default* if *value* is ``None``."""
     if value is None:
         return dict(default)
     return _to_str_map(value, label)

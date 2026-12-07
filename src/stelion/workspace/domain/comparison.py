@@ -674,6 +674,7 @@ def _make_match(
     is_directory: bool,
     prefix: str = "",
 ) -> NodeMatch:
+    """Build the match of a node from the actual path that each project resolves."""
     canonical = f"{prefix}/{name}" if prefix else name
     present = frozenset(resolved.keys())
     return NodeMatch(
@@ -766,6 +767,7 @@ def _diff_selected_fields(
     contents: Mapping[str, dict],
     selectors: tuple[str, ...],
 ) -> list[FieldDiff]:
+    """Return the value of each selected dotted field in each project."""
     results: list[FieldDiff] = []
     for selector in selectors:
         values: dict[str, str | None] = {}
@@ -795,6 +797,7 @@ def _collect_all_paths(contents: Mapping[str, dict]) -> set[str]:
 
 
 def _walk_dict(d: dict, prefix: str, out: set[str]) -> None:
+    """Add to *out* the dotted path of each leaf of *d*, below *prefix*."""
     for key, value in d.items():
         path = f"{prefix}.{key}" if prefix else key
         if isinstance(value, dict):

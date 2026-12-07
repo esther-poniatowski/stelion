@@ -101,6 +101,7 @@ def _parse_tree_target(raw: dict[str, Any]) -> TreeTarget:
 
 
 def _parse_file_target(raw: dict[str, Any]) -> FileTarget:
+    """Build the file target of an instruction file from its section ``files``."""
     entries_raw = _parse_required_sequence(raw.get("entries", []), "files.entries")
     if not entries_raw:
         raise ComparisonError("File target must specify at least one entry in 'entries'.")
@@ -118,6 +119,7 @@ def _parse_file_target(raw: dict[str, Any]) -> FileTarget:
 
 
 def _parse_file_entry(raw: Any) -> FileTargetEntry:
+    """Build one entry of ``files.entries`` from its raw mapping."""
     entry = _parse_required_mapping(raw, "files.entries[]")
     canonical = _parse_required_string(entry.get("canonical"), "files.entries[].canonical")
     overrides = _parse_string_mapping(entry.get("overrides", {}), "files.entries[].overrides")
@@ -134,24 +136,28 @@ def _parse_file_entry(raw: Any) -> FileTargetEntry:
 
 
 def _parse_optional_mapping(raw: Any, location: str) -> dict[str, Any]:
+    """Return *raw* as a mapping, ``None`` giving an empty mapping."""
     if raw is None:
         return {}
     return _parse_required_mapping(raw, location)
 
 
 def _parse_required_mapping(raw: Any, location: str) -> dict[str, Any]:
+    """Return *raw* if it is a mapping; reject any other type."""
     if not isinstance(raw, dict):
         raise ComparisonError(f"{location} must be a mapping.")
     return raw
 
 
 def _parse_required_sequence(raw: Any, location: str) -> list[Any] | tuple[Any, ...]:
+    """Return *raw* if it is a list or a tuple; reject any other type."""
     if isinstance(raw, (str, bytes)) or not isinstance(raw, (list, tuple)):
         raise ComparisonError(f"{location} must be a sequence.")
     return raw
 
 
 def _parse_string_sequence(raw: Any, location: str) -> tuple[str, ...]:
+    """Return *raw* as a tuple of strings; reject a non-sequence or an item that is no string."""
     items = _parse_required_sequence(raw, location)
     values: list[str] = []
     for index, item in enumerate(items):
@@ -162,6 +168,7 @@ def _parse_string_sequence(raw: Any, location: str) -> tuple[str, ...]:
 
 
 def _parse_string_mapping(raw: Any, location: str) -> dict[str, str]:
+    """Return *raw* as a mapping of strings to strings; reject any other key or value."""
     mapping = _parse_required_mapping(raw, location)
     values: dict[str, str] = {}
     for key, value in mapping.items():
@@ -174,12 +181,14 @@ def _parse_string_mapping(raw: Any, location: str) -> dict[str, str]:
 
 
 def _parse_required_string(raw: Any, location: str) -> str:
+    """Return *raw* if it is a non-empty string; reject any other value."""
     if not isinstance(raw, str) or not raw:
         raise ComparisonError(f"{location} must be a non-empty string.")
     return raw
 
 
 def _parse_optional_string(raw: Any, location: str) -> str | None:
+    """Return *raw* if it is a string or ``None``; reject any other type."""
     if raw is None:
         return None
     if not isinstance(raw, str):

@@ -15,7 +15,7 @@ from ..domain.manifest import WorkspaceManifest
 from ..domain.project import ProjectInventory, ProjectMetadata
 from ..exceptions import WorkspaceError
 from .generation import GenerationResult
-from .protocols import GenerationServices, MetadataExtractor
+from .protocols import MetadataExtractor
 
 
 @dataclass(frozen=True)
@@ -144,8 +144,10 @@ def execute_registration(
         Infrastructure extractor for project metadata.
     discover : Callable[[WorkspaceManifest], ProjectInventory]
         Callable to discover projects from a manifest.
-    build_context_and_generate : Callable[[WorkspaceManifest], tuple[ProjectInventory, tuple[GenerationResult, ...]]]
-        Callable to build the workspace context and generate artifacts.
+    build_context_and_generate : Callable
+        Callable to build the workspace context and generate artifacts. It takes a
+        ``WorkspaceManifest`` and returns a ``ProjectInventory`` and a tuple of
+        ``GenerationResult``.
     persist_manifest : Callable[[Path, WorkspaceManifest], None]
         Callable to write the manifest to disk.
 
@@ -179,7 +181,8 @@ def execute_registration(
     updated_inventory, generated = build_context_and_generate(effective_manifest)
     if resolved_project_path not in updated_inventory.by_path():
         raise WorkspaceError(
-            f"Registered project at {project.path} is still not discoverable after updating the manifest."
+            f"Registered project at {project.path} is still not discoverable "
+            "after updating the manifest."
         )
 
     return ExecuteRegistrationResult(

@@ -56,6 +56,7 @@ def render_tree_yaml(report: TreeReport) -> str:
 
 
 def _serialize_node(node: NodeMatch) -> dict:
+    """Convert a node match and its children into a mapping for the YAML report."""
     entry: dict = {
         "path": node.canonical_path,
         "type": "directory" if node.is_directory else "file",
@@ -106,6 +107,7 @@ def render_file_yaml(report: FileReport) -> str:
 
 
 def _serialize_file_result(result: FileDiffResult) -> dict:
+    """Convert the diff result of one file into a mapping for the YAML report."""
     entry: dict = {
         "canonical_path": result.canonical_path,
         "actual_paths": dict(sorted(result.actual_paths.items())),

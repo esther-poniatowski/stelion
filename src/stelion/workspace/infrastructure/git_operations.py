@@ -142,7 +142,7 @@ class SubprocessGitOperations:
             ``True`` if the working tree is clean.
         """
         output = self._run(["git", "status", "--porcelain"], cwd=repo_dir)
-        return output.strip() == ""
+        return not output.strip()
 
     def update_local_clone(self, repo_dir: Path, commit: str) -> str:
         """Update local clone to the target commit via fast-forward merge.
@@ -214,10 +214,9 @@ class SubprocessGitOperations:
             )
             return result.stdout
         except subprocess.CalledProcessError as exc:
+            command = " ".join(cmd)
             raise SyncError(
-                f"Git command failed: {' '.join(cmd)}\n"
-                f"cwd: {cwd}\n"
-                f"stderr: {exc.stderr.strip()}"
+                f"Git command failed: {command}\ncwd: {cwd}\nstderr: {exc.stderr.strip()}"
             ) from exc
         except FileNotFoundError as exc:
             raise SyncError("Git is not installed or not on PATH.") from exc

@@ -394,15 +394,13 @@ def _print_manifest_init(result) -> None:
     """
     if not result.written:
         console.print(f"[bold]Dry run:[/bold] would create {result.manifest_path}")
-        console.print(
-            f"  Discovered {len(result.project_names)} projects: {', '.join(result.project_names)}"
-        )
+        names = ", ".join(result.project_names)
+        console.print(f"  Discovered {len(result.project_names)} projects: {names}")
         return
 
     console.print(f"[green]Created[/green] {result.manifest_path}")
-    console.print(
-        f"Discovered {len(result.project_names)} projects: {', '.join(result.project_names)}"
-    )
+    names = ", ".join(result.project_names)
+    console.print(f"Discovered {len(result.project_names)} projects: {names}")
     console.print("\nNext steps:")
     console.print("  1. Fill in names_in_use and integrations in stelion.yml")
     console.print("  2. Run: stelion workspace init")

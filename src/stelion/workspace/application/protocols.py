@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol, Union
+from typing import Any, Protocol
 
 from ..domain.bulk import ProjectOutcome
 from ..domain.comparison import ComparisonSpec, TreeSnapshot
@@ -25,7 +25,6 @@ class MetadataExtractor(Protocol):
         project_dir : Path
             Root directory of the project.
         """
-        ...
 
 
 class DependencyScanner(Protocol):
@@ -48,7 +47,6 @@ class DependencyScanner(Protocol):
         all_project_names : set[str]
             Names of all known projects in the workspace.
         """
-        ...
 
 
 class EnvironmentReader(Protocol):
@@ -62,7 +60,6 @@ class EnvironmentReader(Protocol):
         project_dir : Path
             Root directory of the project.
         """
-        ...
 
 
 class FileReader(Protocol):
@@ -76,7 +73,6 @@ class FileReader(Protocol):
         path : Path
             File to read.
         """
-        ...
 
 
 class FileWriter(Protocol):
@@ -92,7 +88,6 @@ class FileWriter(Protocol):
         content : str
             Text content to write.
         """
-        ...
 
 
 class FileHasher(Protocol):
@@ -106,7 +101,6 @@ class FileHasher(Protocol):
         content : str
             Text content to hash.
         """
-        ...
 
 
 class PackageDataLoader(Protocol):
@@ -120,7 +114,6 @@ class PackageDataLoader(Protocol):
         resource_path : str
             Package-relative path to the resource.
         """
-        ...
 
     def load_json(self, resource_path: str) -> Any:
         """Load a bundled JSON resource and return the parsed object.
@@ -130,7 +123,6 @@ class PackageDataLoader(Protocol):
         resource_path : str
             Package-relative path to the JSON resource.
         """
-        ...
 
 
 # --- Renderer protocols ------------------------------------------------------
@@ -194,7 +186,6 @@ class GitOperations(Protocol):
         repo_dir : Path
             Path to the git repository.
         """
-        ...
 
     def submodule_commit(self, superproject_dir: Path, submodule_path: str) -> str:
         """Return the commit hash the superproject records for the submodule.
@@ -206,7 +197,6 @@ class GitOperations(Protocol):
         submodule_path : str
             Relative path to the submodule within the superproject.
         """
-        ...
 
     def fetch_remote(self, repo_dir: Path) -> None:
         """Fetch from the default remote.
@@ -216,7 +206,6 @@ class GitOperations(Protocol):
         repo_dir : Path
             Path to the git repository.
         """
-        ...
 
     def remote_head(self, repo_dir: Path, remote: str, branch: str) -> str:
         """Return the HEAD commit hash of the remote tracking branch.
@@ -230,7 +219,6 @@ class GitOperations(Protocol):
         branch : str
             Branch name on the remote.
         """
-        ...
 
     def update_submodule_pointer(
         self,
@@ -249,7 +237,6 @@ class GitOperations(Protocol):
         commit : str
             Commit hash to set the pointer to.
         """
-        ...
 
     def commit_submodule_update(
         self,
@@ -271,7 +258,6 @@ class GitOperations(Protocol):
         commit_short : str
             Short commit hash for the commit message.
         """
-        ...
 
     def is_clean(self, repo_dir: Path) -> bool:
         """Return True if the working tree has no uncommitted changes.
@@ -281,7 +267,6 @@ class GitOperations(Protocol):
         repo_dir : Path
             Path to the git repository.
         """
-        ...
 
     def update_local_clone(self, repo_dir: Path, commit: str) -> str:
         """Check out the given commit in the local clone.
@@ -293,7 +278,6 @@ class GitOperations(Protocol):
         commit : str
             Commit hash to check out.
         """
-        ...
 
     def push_to_remote(self, repo_dir: Path, remote: str, branch: str) -> None:
         """Push the local branch to the remote.
@@ -307,7 +291,6 @@ class GitOperations(Protocol):
         branch : str
             Branch name to push.
         """
-        ...
 
 
 # --- Bulk operations ----------------------------------------------------------
@@ -338,7 +321,6 @@ class CommandRunner(Protocol):
         cwd : Path
             Working directory for the subprocess.
         """
-        ...
 
 
 class BulkOperation(Protocol):
@@ -347,7 +329,6 @@ class BulkOperation(Protocol):
     @property
     def label(self) -> str:
         """Human-readable label for the operation."""
-        ...
 
     def __call__(self, project: ProjectMetadata, *, dry_run: bool) -> ProjectOutcome: ...
 
@@ -382,7 +363,6 @@ class TreeScanner(Protocol):
         project_name : str | None
             Optional project name for labelling the snapshot.
         """
-        ...
 
 
 class StructuredParser(Protocol):
@@ -410,7 +390,6 @@ class StructuredParser(Protocol):
         hint : str | None
             Additional format hint.
         """
-        ...
 
 
 class SpecLoader(Protocol):
@@ -424,4 +403,3 @@ class SpecLoader(Protocol):
         path : Path
             Path to the comparison instruction file.
         """
-        ...

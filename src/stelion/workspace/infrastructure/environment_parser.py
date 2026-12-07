@@ -51,7 +51,7 @@ class CondaEnvironmentReader:
         issues: list[str] = []
         name_raw = raw.get("name", "")
         name = name_raw if isinstance(name_raw, str) else INVALID_ENVIRONMENT_MARKER
-        if name_raw != "" and not isinstance(name_raw, str):
+        if not isinstance(name_raw, str):
             issues.append(f"{project_dir.name}: environment.yml field 'name' must be a string")
 
         channels = _coerce_str_sequence(
@@ -86,7 +86,8 @@ class CondaEnvironmentReader:
                 )
             else:
                 issues.append(
-                    f"{project_dir.name}: environment.yml dependency entries must be strings or pip mappings"
+                    f"{project_dir.name}: environment.yml dependency entries "
+                    "must be strings or pip mappings"
                 )
 
         return EnvironmentSpec(

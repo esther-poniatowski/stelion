@@ -239,7 +239,8 @@ def bootstrap_project(
     """
     if not re.match(r"^[a-z][a-z0-9_]*$", request.name):
         raise BootstrapError(
-            "Name must start with a lowercase letter and contain only lowercase letters, digits, and underscores."
+            "Name must start with a lowercase letter and contain only lowercase letters, "
+            "digits, and underscores."
         )
     if not request.template_source.is_dir():
         raise BootstrapError(f"Template source not found: {request.template_source}")

@@ -204,7 +204,7 @@ class DependencyGraph:
         list[DependencyEdge]
             Edges where *name* appears as dependent or dependency.
         """
-        return [e for e in self.all_edges if e.dependent == name or e.dependency == name]
+        return [e for e in self.all_edges if name in (e.dependent, e.dependency)]
 
 
 def manual_edge_to_dependency_edge(edge: ManualEdge) -> DependencyEdge:
