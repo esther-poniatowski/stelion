@@ -173,7 +173,7 @@ def follows(sections: Sequence[str], skeleton: Sequence[str]) -> bool:
     return True
 
 
-class _Check:  # pylint: disable=too-few-public-methods
+class _Check:
     """The rules of one layout, checked on the files of one repository."""
 
     def __init__(self, layout: Layout, root: Path, reader: Reader) -> None:
