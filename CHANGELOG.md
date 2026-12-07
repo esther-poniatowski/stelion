@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
     `--yes` answers it, and without a terminal and without `--yes` the command stops with status 2;
   - `compare --format` takes `text` or `yaml`;
   - an absent or invalid configuration file is a configuration error, with status 2.
+- The modules of `stelion.workspace` pass the formatter and the type checker of the CI, and the
+  linter reports only the size of their classes and functions, one call to a protocol and one broad
+  `except`. The behaviour of the commands is unchanged.
 
 ### Removed
 
