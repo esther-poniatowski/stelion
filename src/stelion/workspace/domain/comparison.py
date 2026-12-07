@@ -1,5 +1,8 @@
 """Immutable domain models and pure functions for cross-project comparison."""
 
+# The models of tree and file comparison share this module until it is split in two.
+# pylint: disable=too-many-lines
+
 from __future__ import annotations
 
 import hashlib

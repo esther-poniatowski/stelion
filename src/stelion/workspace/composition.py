@@ -363,7 +363,8 @@ def build_workspace_context(
     for project in inventory.projects:
         try:
             env_specs[project.name] = services.env_reader.read(project.path)
-        except Exception:
+        # An unreadable environment leaves its project without a spec, instead of stopping.
+        except Exception:  # pylint: disable=broad-exception-caught
             env_specs[project.name] = None
 
     graph = build_dependency_graph(manifest, inventory, services.dependency_scanners)
