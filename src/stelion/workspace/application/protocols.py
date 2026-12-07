@@ -403,3 +403,4 @@ class SpecLoader(Protocol):
         path : Path
             Path to the comparison instruction file.
         """
+        raise NotImplementedError
