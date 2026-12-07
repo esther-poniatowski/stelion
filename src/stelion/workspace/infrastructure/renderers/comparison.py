@@ -7,6 +7,8 @@ existing split where ``renderers/yaml.py`` serializes workspace artifacts.
 
 from __future__ import annotations
 
+from typing import Any
+
 import yaml
 
 from ...domain.comparison import (
@@ -35,7 +37,7 @@ def render_tree_yaml(report: TreeReport) -> str:
     str
         YAML text with a descriptive header comment.
     """
-    data: dict = {
+    data: dict[str, Any] = {
         "projects": list(report.projects),
         "subtree": report.subtree,
         "summary": {
@@ -55,9 +57,9 @@ def render_tree_yaml(report: TreeReport) -> str:
     return header + yaml.dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
 
 
-def _serialize_node(node: NodeMatch) -> dict:
+def _serialize_node(node: NodeMatch) -> dict[str, Any]:
     """Convert a node match and its children into a mapping for the YAML report."""
-    entry: dict = {
+    entry: dict[str, Any] = {
         "path": node.canonical_path,
         "type": "directory" if node.is_directory else "file",
         "method": node.method.value,
@@ -89,7 +91,7 @@ def render_file_yaml(report: FileReport) -> str:
     str
         YAML text with a descriptive header comment.
     """
-    data: dict = {
+    data: dict[str, Any] = {
         "projects": list(report.projects),
         "summary": {
             "files_compared": report.summary.files_compared,
@@ -106,9 +108,9 @@ def render_file_yaml(report: FileReport) -> str:
     return header + yaml.dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
 
 
-def _serialize_file_result(result: FileDiffResult) -> dict:
+def _serialize_file_result(result: FileDiffResult) -> dict[str, Any]:
     """Convert the diff result of one file into a mapping for the YAML report."""
-    entry: dict = {
+    entry: dict[str, Any] = {
         "canonical_path": result.canonical_path,
         "actual_paths": dict(sorted(result.actual_paths.items())),
         "present_in": sorted(result.present_in),

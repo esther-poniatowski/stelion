@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Mapping
+from typing import Any, Mapping
 
 from ..domain.comparison import (
     ContentKind,
@@ -12,6 +12,7 @@ from ..domain.comparison import (
     FileReport,
     FileTarget,
     FieldDiff,
+    ReferenceDiff,
     TreeReport,
     TreeTarget,
     compute_file_summary,
@@ -300,7 +301,7 @@ def _diff_structured_file(
         Structured comparison result.
     """
     extension = Path(canonical).suffix.lower()
-    parsed: dict[str, dict] = {}
+    parsed: dict[str, dict[str, Any]] = {}
     for project, text in contents.items():
         try:
             parsed[project] = parser.parse(text, extension=extension, hint=parser_hint)
@@ -360,7 +361,7 @@ def _diff_unstructured_file(
     """
     variants = group_variants(contents)
     similarities = compute_pairwise_similarity(contents)
-    reference_diffs = ()
+    reference_diffs: tuple[ReferenceDiff, ...] = ()
     if granularity == FileGranularity.DETAIL:
         if reference_project is None:
             issues.append("Detail granularity requires a reference project.")

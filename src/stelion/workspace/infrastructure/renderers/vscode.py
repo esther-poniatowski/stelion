@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from ...application.protocols import FileReader, PackageDataLoader
 from ...domain.manifest import WorkspaceManifest
@@ -59,7 +60,7 @@ class VSCodeWorkspaceFileRenderer:
         }
         return json.dumps(workspace, indent="\t", ensure_ascii=False) + "\n"
 
-    def _load_settings(self, manifest: WorkspaceManifest) -> dict:
+    def _load_settings(self, manifest: WorkspaceManifest) -> dict[str, Any]:
         """Load VS Code settings from the configured source.
 
         Parameters
@@ -72,6 +73,7 @@ class VSCodeWorkspaceFileRenderer:
         dict
             Merged settings dictionary.
         """
+        settings: dict[str, Any]
         if manifest.vscode.uses_defaults():
             settings = self._loader.load_json("vscode/settings.json")
         else:
@@ -98,6 +100,7 @@ class VSCodeWorkspaceFileRenderer:
         list[str]
             Combined extension recommendation identifiers.
         """
+        extensions: list[str]
         if manifest.vscode.uses_defaults():
             extensions = self._loader.load_json("vscode/extensions.json")
         else:

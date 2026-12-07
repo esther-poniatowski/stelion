@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 import shutil
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 BINARY_EXTENSIONS: set[str] = {
@@ -144,7 +144,7 @@ def copy_template(source: Path, target: Path) -> None:
 
 def rename_paths(
     root: Path,
-    renames: dict[str, str],
+    renames: Mapping[str, str],
     bindings: dict[str, str],
     delimiters: tuple[str, str] = ("{{ ", " }}"),
 ) -> int:
@@ -157,7 +157,7 @@ def rename_paths(
     ----------
     root : Path
         Base directory containing the paths to rename.
-    renames : dict[str, str]
+    renames : Mapping[str, str]
         Mapping from old relative path to new relative path template.
     bindings : dict[str, str]
         Placeholder values used to resolve templates in rename targets.

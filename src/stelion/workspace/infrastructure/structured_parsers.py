@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import tomllib
-from typing import Protocol
+from typing import Any, Protocol
 
 import yaml
 
@@ -19,7 +19,7 @@ from ..exceptions import ComparisonError
 class ContentParser(Protocol):
     """Protocol for parsing text content into a dict."""
 
-    def parse(self, content: str) -> dict:
+    def parse(self, content: str) -> dict[str, Any]:
         """Parse text content and return a dictionary.
 
         Parameters
@@ -37,7 +37,7 @@ class ContentParser(Protocol):
 class TomlParser:
     """Parse TOML text into a dict."""
 
-    def parse(self, content: str) -> dict:
+    def parse(self, content: str) -> dict[str, Any]:
         """Parse TOML text and return a dictionary.
 
         Parameters
@@ -59,7 +59,7 @@ class TomlParser:
 class YamlParser:
     """Parse YAML text into a dict."""
 
-    def parse(self, content: str) -> dict:
+    def parse(self, content: str) -> dict[str, Any]:
         """Parse YAML text and return a dictionary.
 
         Parameters
@@ -84,7 +84,7 @@ class YamlParser:
 class JsonParser:
     """Parse JSON text into a dict."""
 
-    def parse(self, content: str) -> dict:
+    def parse(self, content: str) -> dict[str, Any]:
         """Parse JSON text and return a dictionary.
 
         Parameters
@@ -125,7 +125,7 @@ class MarkdownSectionParser:
         ## Features            →  {"Features": "- [X] item\\n..."}
     """
 
-    def parse(self, content: str) -> dict:
+    def parse(self, content: str) -> dict[str, Any]:
         """Parse Markdown text into a section-keyed dictionary.
 
         Parameters
@@ -183,7 +183,7 @@ def _split_sections(content: str) -> list[tuple[int, str, str]]:
     return [(level, title, "\n".join(body).strip()) for level, title, body in sections]
 
 
-def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict:
+def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict[str, Any]:
     """Build a nested dict from a flat list of ``(level, title, body)``.
 
     Parameters
@@ -196,9 +196,9 @@ def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict:
     dict
         Nested dictionary keyed by section titles.
     """
-    root: dict = {}
+    root: dict[str, Any] = {}
     # Stack of (level, dict_node) — the dict where children should be added.
-    stack: list[tuple[int, dict]] = [(0, root)]
+    stack: list[tuple[int, dict[str, Any]]] = [(0, root)]
 
     for level, title, body in sections:
         # The H1 title is always the project name — skip it.
@@ -220,7 +220,7 @@ def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict:
         # Push a placeholder dict in case this section has children.
         # If children arrive, they will be inserted into this dict;
         # otherwise the string value stays.
-        child_dict: dict = {}
+        child_dict: dict[str, Any] = {}
         stack.append((level, child_dict))
         # We'll reconcile string vs dict in the finalization pass.
         parent[f"\x00{title}"] = child_dict  # hidden key for child accumulation
@@ -230,7 +230,7 @@ def _build_section_tree(sections: list[tuple[int, str, str]]) -> dict:
     return root
 
 
-def _reconcile(d: dict) -> None:
+def _reconcile(d: dict[str, Any]) -> None:
     """Merge child-accumulation dicts into their parent entries.
 
     Parameters
@@ -269,7 +269,9 @@ class DispatchingParser:
     def __init__(self, parsers: dict[str, ContentParser]) -> None:
         self._parsers = parsers
 
-    def parse(self, content: str, *, extension: str = "", hint: str | None = None) -> dict:
+    def parse(
+        self, content: str, *, extension: str = "", hint: str | None = None
+    ) -> dict[str, Any]:
         """Parse *content* using the parser identified by *hint* or *extension*.
 
         Parameters

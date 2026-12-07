@@ -85,7 +85,7 @@ def initialize_default_manifest(
     manifest_path = manifest_path.resolve()
     manifest_dir = root.resolve() if root is not None else manifest_path.parent
     github_user, _ = services.read_git_identity()
-    manifest = services.build_default_manifest(manifest_dir, github_user=github_user)
+    manifest = services.build_default_manifest(manifest_dir, github_user)
     inventory = discover_projects(manifest.discovery, extractor, manifest_dir)
     content = services.render_manifest(manifest)
     if not dry_run:

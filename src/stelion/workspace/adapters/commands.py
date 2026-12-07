@@ -13,6 +13,7 @@ from ..application.bootstrap import (
     bootstrap_workspace_project,
 )
 from ..application.generation import GenerationArtifact, GenerationResult
+from ..application.manifest_init import ManifestInitResult
 from .bulk_commands import workspace_commit, workspace_exec, workspace_push
 from ..composition import (
     WorkspaceRegistrationResult,
@@ -383,14 +384,14 @@ def _print_generation_results(
     console.print(table)
 
 
-def _print_manifest_init(result) -> None:
+def _print_manifest_init(result: ManifestInitResult) -> None:
     """Print the outcome of default manifest initialization.
 
     Parameters
     ----------
-    result : object
-        Result object from manifest initialization, carrying ``written``,
-        ``manifest_path``, and ``project_names`` attributes.
+    result : ManifestInitResult
+        Result of manifest initialization, carrying ``written``, ``manifest_path``,
+        and ``project_names``.
     """
     if not result.written:
         console.print(f"[bold]Dry run:[/bold] would create {result.manifest_path}")

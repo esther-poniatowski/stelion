@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher, unified_diff
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Mapping
+from typing import Any, Mapping
 
 # ---------------------------------------------------------------------------
 # Enums
@@ -734,7 +734,7 @@ def _basename(path: str) -> str:
 
 
 def diff_structured(
-    contents: Mapping[str, dict],
+    contents: Mapping[str, dict[str, Any]],
     selectors: tuple[str, ...] = (),
 ) -> tuple[FieldDiff, ...]:
     """Compare parsed structured data field by field across projects.
@@ -764,7 +764,7 @@ def diff_structured(
 
 
 def _diff_selected_fields(
-    contents: Mapping[str, dict],
+    contents: Mapping[str, dict[str, Any]],
     selectors: tuple[str, ...],
 ) -> list[FieldDiff]:
     """Return the value of each selected dotted field in each project."""
@@ -777,7 +777,7 @@ def _diff_selected_fields(
     return results
 
 
-def _collect_all_paths(contents: Mapping[str, dict]) -> set[str]:
+def _collect_all_paths(contents: Mapping[str, dict[str, Any]]) -> set[str]:
     """Enumerate all dotted paths across every project's parsed dict.
 
     Parameters
@@ -796,7 +796,7 @@ def _collect_all_paths(contents: Mapping[str, dict]) -> set[str]:
     return paths
 
 
-def _walk_dict(d: dict, prefix: str, out: set[str]) -> None:
+def _walk_dict(d: dict[str, Any], prefix: str, out: set[str]) -> None:
     """Add to *out* the dotted path of each leaf of *d*, below *prefix*."""
     for key, value in d.items():
         path = f"{prefix}.{key}" if prefix else key
@@ -806,7 +806,7 @@ def _walk_dict(d: dict, prefix: str, out: set[str]) -> None:
             out.add(path)
 
 
-def _resolve_dotted(d: dict, path: str) -> str | None:
+def _resolve_dotted(d: dict[str, Any], path: str) -> str | None:
     """Walk a nested dict by dotted path. Returns ``None`` if absent.
 
     Parameters

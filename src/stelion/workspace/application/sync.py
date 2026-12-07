@@ -428,7 +428,7 @@ def _execute_sync_action(
     kind: OutcomeKind,
     label: str,
     get_current_ref: Callable[[], str],
-    perform_action: Callable[[], None],
+    perform_action: Callable[[], object],
     target_ref: str,
     dry_run: bool,
 ) -> SyncOutcome:
@@ -442,7 +442,7 @@ def _execute_sync_action(
         Human-readable label for the action.
     get_current_ref : Callable[[], str]
         Callable returning the current reference.
-    perform_action : Callable[[], None]
+    perform_action : Callable[[], object]
         Callable that performs the sync action.
     target_ref : str
         Target reference to synchronize to.

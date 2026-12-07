@@ -9,6 +9,7 @@ import yaml
 
 from ..domain.comparison import (
     ComparisonSpec,
+    FileGranularity,
     FileTarget,
     FileTargetEntry,
     TreeTarget,
@@ -76,6 +77,7 @@ def _parse_spec(raw: dict[str, Any], source: Path) -> ComparisonSpec:
             "Use one or the other."
         )
 
+    target: TreeTarget | FileTarget
     if mode == "tree":
         target = _parse_tree_target(_parse_optional_mapping(tree_raw, "tree"))
     elif mode == "files":
@@ -111,7 +113,7 @@ def _parse_file_target(raw: dict[str, Any]) -> FileTarget:
     try:
         return FileTarget(
             entries=entries,
-            granularity=granularity,
+            granularity=FileGranularity(granularity),
             reference_project=reference_project,
         )
     except ValueError as exc:
@@ -149,7 +151,7 @@ def _parse_required_mapping(raw: Any, location: str) -> dict[str, Any]:
     return raw
 
 
-def _parse_required_sequence(raw: Any, location: str) -> list[Any] | tuple[Any, ...]:
+def _parse_required_sequence(raw: object, location: str) -> list[Any] | tuple[Any, ...]:
     """Return *raw* if it is a list or a tuple; reject any other type."""
     if isinstance(raw, (str, bytes)) or not isinstance(raw, (list, tuple)):
         raise ComparisonError(f"{location} must be a sequence.")

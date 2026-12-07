@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import re
-from typing import Callable
+from typing import Callable, Iterator, Mapping
 
 from ..domain.manifest import TemplateConfig, EcosystemDefaults
 from ..exceptions import BootstrapError
@@ -100,7 +100,7 @@ class PlaceholderBindings:
     def __contains__(self, key: object) -> bool:
         return key in self.mappings
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         return iter(self.mappings)
 
     def __len__(self) -> int:
@@ -117,7 +117,7 @@ class BootstrapServices:
     """Copy a template directory to a target directory."""
     substitute_directory: Callable[[Path, dict[str, str], tuple[str, str], tuple[str, ...]], int]
     """Substitute placeholders in all files under a directory."""
-    rename_paths: Callable[[Path, dict[str, str], dict[str, str], tuple[str, str]], int]
+    rename_paths: Callable[[Path, Mapping[str, str], dict[str, str], tuple[str, str]], int]
     """Rename files and directories using the bindings."""
     init_repository: Callable[[Path, str], None]
     """Initialize a git repository in the given directory, naming the template in its first

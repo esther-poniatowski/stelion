@@ -23,6 +23,7 @@ from ..composition import (
 from ..domain.comparison import (
     ContentKind,
     FileDiffResult,
+    FileGranularity,
     FileReport,
     FileTarget,
     FileTargetEntry,
@@ -358,7 +359,7 @@ def compare_files_cmd(
             try:
                 target = FileTarget(
                     entries=entries,
-                    granularity=granularity,
+                    granularity=FileGranularity(granularity),
                     reference_project=reference,
                 )
             except ValueError as exc:

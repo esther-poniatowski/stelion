@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tomllib
 from pathlib import Path
+from typing import Any
 
 from ..domain.project import GithubSlug, MetadataStatus, ProjectMetadata
 
@@ -37,7 +38,7 @@ class PyprojectExtractor:
         has_git = (project_dir / ".git").is_dir()
         pyproject_path = project_dir / "pyproject.toml"
 
-        data: dict = {}
+        data: dict[str, Any] = {}
         status = MetadataStatus.CURRENT
         issue = ""
         if not pyproject_path.exists():
