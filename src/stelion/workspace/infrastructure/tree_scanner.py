@@ -1,5 +1,4 @@
-"""Filesystem tree scanner for cross-project comparison.
-"""
+"""Filesystem tree scanner for cross-project comparison."""
 
 from __future__ import annotations
 
@@ -83,12 +82,16 @@ class LocalTreeScanner:
             if _matches_any(name, exclude):
                 continue
             if child.is_dir():
-                entries.append(TreeEntry(relative_path=rel, project=project_name, is_directory=True))
+                entries.append(
+                    TreeEntry(relative_path=rel, project=project_name, is_directory=True)
+                )
                 entries.extend(self._walk(child, base, include, exclude, project_name))
             elif child.is_file():
                 if include and not _matches_any(name, include):
                     continue
-                entries.append(TreeEntry(relative_path=rel, project=project_name, is_directory=False))
+                entries.append(
+                    TreeEntry(relative_path=rel, project=project_name, is_directory=False)
+                )
         return entries
 
 

@@ -1,5 +1,4 @@
-"""Parse Conda environment.yml files into EnvironmentSpec.
-"""
+"""Parse Conda environment.yml files into EnvironmentSpec."""
 
 from __future__ import annotations
 
@@ -8,7 +7,6 @@ from pathlib import Path
 import yaml
 
 from ..domain.environment import EnvironmentSpec
-
 
 INVALID_ENVIRONMENT_MARKER = "<invalid-environment.yml>"
 
@@ -127,12 +125,16 @@ def _coerce_str_sequence(
     if value is None:
         return ()
     if not isinstance(value, list):
-        issues.append(f"{project_name}: environment.yml field '{field}' must be a sequence of strings")
+        issues.append(
+            f"{project_name}: environment.yml field '{field}' must be a sequence of strings"
+        )
         return ()
     result: list[str] = []
     for item in value:
         if isinstance(item, str):
             result.append(item)
         else:
-            issues.append(f"{project_name}: environment.yml field '{field}' contains a non-string entry")
+            issues.append(
+                f"{project_name}: environment.yml field '{field}' contains a non-string entry"
+            )
     return tuple(result)

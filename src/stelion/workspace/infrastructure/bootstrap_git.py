@@ -1,5 +1,4 @@
-"""Git-backed bootstrap helpers.
-"""
+"""Git-backed bootstrap helpers."""
 
 from __future__ import annotations
 

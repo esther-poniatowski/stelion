@@ -13,9 +13,7 @@ from ..domain.dependency import (
 )
 
 
-def scan_gitmodules(
-    project_dir: Path, all_project_names: set[str]
-) -> list[DependencyEdge]:
+def scan_gitmodules(project_dir: Path, all_project_names: set[str]) -> list[DependencyEdge]:
     """Scan a project's .gitmodules for ecosystem-internal submodule dependencies.
 
     Only submodules whose name matches a known ecosystem project are returned.

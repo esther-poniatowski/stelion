@@ -1,5 +1,4 @@
-"""Protocol interfaces for workspace infrastructure capabilities.
-"""
+"""Protocol interfaces for workspace infrastructure capabilities."""
 
 from __future__ import annotations
 
@@ -163,8 +162,7 @@ class EnvironmentRenderer(Protocol):
 
 @dataclass(frozen=True)
 class GenerationServices:
-    """Bundled infrastructure services for workspace artifact generation.
-    """
+    """Bundled infrastructure services for workspace artifact generation."""
 
     render_workspace_file: WorkspaceFileRenderer
     """Renderer for the VS Code workspace file."""
@@ -235,7 +233,10 @@ class GitOperations(Protocol):
         ...
 
     def update_submodule_pointer(
-        self, superproject_dir: Path, submodule_path: str, commit: str,
+        self,
+        superproject_dir: Path,
+        submodule_path: str,
+        commit: str,
     ) -> None:
         """Update the superproject's submodule pointer to the given commit.
 
@@ -251,8 +252,11 @@ class GitOperations(Protocol):
         ...
 
     def commit_submodule_update(
-        self, superproject_dir: Path, submodule_path: str,
-        dependency: str, commit_short: str,
+        self,
+        superproject_dir: Path,
+        submodule_path: str,
+        dependency: str,
+        commit_short: str,
     ) -> None:
         """Commit the submodule pointer update in the superproject.
 
@@ -311,8 +315,7 @@ class GitOperations(Protocol):
 
 @dataclass(frozen=True)
 class CommandResult:
-    """Captured output from a subprocess execution.
-    """
+    """Captured output from a subprocess execution."""
 
     return_code: int
     """Process exit code."""
@@ -390,7 +393,11 @@ class StructuredParser(Protocol):
     """
 
     def parse(
-        self, content: str, *, extension: str = "", hint: str | None = None,
+        self,
+        content: str,
+        *,
+        extension: str = "",
+        hint: str | None = None,
     ) -> dict[str, Any]:
         """Parse structured text content into a nested dict.
 

@@ -161,7 +161,9 @@ def _split_sections(content: str) -> list[tuple[int, str, str]]:
 
     for line in content.splitlines():
         stripped = line.lstrip()
-        if stripped.startswith("#") and (stripped[len(stripped) - len(stripped.lstrip("#")):].strip()):
+        if stripped.startswith("#") and (
+            stripped[len(stripped) - len(stripped.lstrip("#")) :].strip()
+        ):
             hashes = len(stripped) - len(stripped.lstrip("#"))
             title = stripped[hashes:].strip()
             if current is not None:

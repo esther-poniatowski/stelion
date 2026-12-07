@@ -167,9 +167,7 @@ def test_workspace_bootstrap_honors_custom_template_delimiters(tmp_path: Path) -
     result = bootstrap_workspace_project(request, services)
 
     assert result.target_dir == (scan_root / "sample").resolve()
-    assert (scan_root / "sample" / "README.md").read_text(
-        encoding="utf-8"
-    ) == "sample\n"
+    assert (scan_root / "sample" / "README.md").read_text(encoding="utf-8") == "sample\n"
 
 
 def test_workspace_manifest_parses_through_infrastructure_codec(tmp_path: Path) -> None:
@@ -237,9 +235,7 @@ def test_pyproject_parser_marks_invalid_toml_with_explicit_status(
 ) -> None:
     project_dir = tmp_path / "broken"
     project_dir.mkdir()
-    (project_dir / "pyproject.toml").write_text(
-        "[project\nname='broken'\n", encoding="utf-8"
-    )
+    (project_dir / "pyproject.toml").write_text("[project\nname='broken'\n", encoding="utf-8")
 
     metadata = PyprojectExtractor().extract(project_dir)
 
@@ -288,9 +284,7 @@ def test_environment_reader_carries_invalid_yaml_issue_without_raising(
 
 def test_targeted_generation_respects_selected_artifact(tmp_path: Path) -> None:
     manifest = default_workspace_manifest(tmp_path)
-    inventory = ProjectInventory(
-        projects=(ProjectMetadata(name="alpha", path=tmp_path / "alpha"),)
-    )
+    inventory = ProjectInventory(projects=(ProjectMetadata(name="alpha", path=tmp_path / "alpha"),))
     graph = DependencyGraph()
     environment = EnvironmentSpec(name="dev")
 

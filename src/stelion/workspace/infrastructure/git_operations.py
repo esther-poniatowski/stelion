@@ -1,5 +1,4 @@
-"""Concrete git operations for submodule synchronization.
-"""
+"""Concrete git operations for submodule synchronization."""
 
 from __future__ import annotations
 
@@ -43,13 +42,13 @@ class SubprocessGitOperations:
             Commit SHA recorded in the superproject tree.
         """
         output = self._run(
-            ["git", "ls-tree", "HEAD", submodule_path], cwd=superproject_dir,
+            ["git", "ls-tree", "HEAD", submodule_path],
+            cwd=superproject_dir,
         )
         parts = output.split()
         if len(parts) < 3:
             raise SyncError(
-                f"Cannot read submodule commit for '{submodule_path}' "
-                f"in {superproject_dir}."
+                f"Cannot read submodule commit for '{submodule_path}' " f"in {superproject_dir}."
             )
         return parts[2]
 
@@ -81,11 +80,15 @@ class SubprocessGitOperations:
             Full SHA of the remote tracking branch.
         """
         return self._run(
-            ["git", "rev-parse", f"{remote}/{branch}"], cwd=repo_dir,
+            ["git", "rev-parse", f"{remote}/{branch}"],
+            cwd=repo_dir,
         ).strip()
 
     def update_submodule_pointer(
-        self, superproject_dir: Path, submodule_path: str, commit: str,
+        self,
+        superproject_dir: Path,
+        submodule_path: str,
+        commit: str,
     ) -> None:
         """Update a submodule to point at a specific commit.
 
@@ -102,8 +105,11 @@ class SubprocessGitOperations:
         self._run(["git", "checkout", "--quiet", commit], cwd=submodule_dir)
 
     def commit_submodule_update(
-        self, superproject_dir: Path, submodule_path: str,
-        dependency: str, commit_short: str,
+        self,
+        superproject_dir: Path,
+        submodule_path: str,
+        dependency: str,
+        commit_short: str,
     ) -> None:
         """Stage and commit the submodule pointer change in the superproject.
 
@@ -200,7 +206,11 @@ class SubprocessGitOperations:
         """
         try:
             result = subprocess.run(
-                cmd, capture_output=True, text=True, check=True, cwd=cwd,
+                cmd,
+                capture_output=True,
+                text=True,
+                check=True,
+                cwd=cwd,
             )
             return result.stdout
         except subprocess.CalledProcessError as exc:

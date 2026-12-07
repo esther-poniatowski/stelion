@@ -1,5 +1,4 @@
-"""Loader for comparison instruction files.
-"""
+"""Loader for comparison instruction files."""
 
 from __future__ import annotations
 
@@ -92,8 +91,12 @@ def _parse_spec(raw: dict[str, Any], source: Path) -> ComparisonSpec:
 def _parse_tree_target(raw: dict[str, Any]) -> TreeTarget:
     return TreeTarget(
         subtree=_parse_optional_string(raw.get("subtree"), "tree.subtree"),
-        include_patterns=_parse_string_sequence(raw.get("include_patterns", ()), "tree.include_patterns"),
-        exclude_patterns=_parse_string_sequence(raw.get("exclude_patterns", ()), "tree.exclude_patterns"),
+        include_patterns=_parse_string_sequence(
+            raw.get("include_patterns", ()), "tree.include_patterns"
+        ),
+        exclude_patterns=_parse_string_sequence(
+            raw.get("exclude_patterns", ()), "tree.exclude_patterns"
+        ),
     )
 
 

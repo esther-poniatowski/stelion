@@ -1,5 +1,4 @@
-"""Immutable domain models and pure functions for cross-project comparison.
-"""
+"""Immutable domain models and pure functions for cross-project comparison."""
 
 from __future__ import annotations
 
@@ -9,7 +8,6 @@ from difflib import SequenceMatcher, unified_diff
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
-
 
 # ---------------------------------------------------------------------------
 # Enums
@@ -45,8 +43,7 @@ class FileGranularity(StrEnum):
 
 @dataclass(frozen=True)
 class TreeTarget:
-    """Target specification for architecture (tree) comparison.
-    """
+    """Target specification for architecture (tree) comparison."""
 
     subtree: str | None = None
     """Relative path prefix to restrict the comparison scope."""
@@ -58,8 +55,7 @@ class TreeTarget:
 
 @dataclass(frozen=True)
 class FileTargetEntry:
-    """One logical file to compare across projects.
-    """
+    """One logical file to compare across projects."""
 
     canonical: str
     """The standard relative path (e.g. ``pyproject.toml``)."""
@@ -76,8 +72,7 @@ class FileTargetEntry:
 
 @dataclass(frozen=True)
 class FileTarget:
-    """Target specification for file content comparison.
-    """
+    """Target specification for file content comparison."""
 
     entries: tuple[FileTargetEntry, ...]
     """Logical files to compare."""
@@ -90,9 +85,7 @@ class FileTarget:
         if not self.entries:
             raise ValueError("File target must include at least one entry.")
         if not isinstance(self.granularity, FileGranularity):
-            object.__setattr__(
-                self, "granularity", FileGranularity(self.granularity)
-            )
+            object.__setattr__(self, "granularity", FileGranularity(self.granularity))
         if self.granularity == FileGranularity.DETAIL and not self.reference_project:
             raise ValueError("Detail granularity requires a reference project.")
         if self.granularity != FileGranularity.DETAIL and self.reference_project is not None:
@@ -121,8 +114,7 @@ class ComparisonSpec:
 
 @dataclass(frozen=True)
 class TreeEntry:
-    """A single node within a project's file tree.
-    """
+    """A single node within a project's file tree."""
 
     relative_path: str
     """Forward-slash path relative to the project root."""
@@ -134,8 +126,7 @@ class TreeEntry:
 
 @dataclass(frozen=True)
 class TreeSnapshot:
-    """Complete file-tree scan for one project.
-    """
+    """Complete file-tree scan for one project."""
 
     project: str
     """Project name."""
@@ -176,8 +167,7 @@ class NodeMatch:
 
 @dataclass(frozen=True)
 class TreeSummary:
-    """Aggregate counts for a tree comparison.
-    """
+    """Aggregate counts for a tree comparison."""
 
     total_nodes: int
     """Total number of matched logical nodes."""
@@ -195,8 +185,7 @@ class TreeSummary:
 
 @dataclass(frozen=True)
 class TreeReport:
-    """Full architecture comparison result.
-    """
+    """Full architecture comparison result."""
 
     projects: tuple[str, ...]
     """Names of the compared projects."""
@@ -255,8 +244,7 @@ class FieldDiff:
 
 @dataclass(frozen=True)
 class VariantGroup:
-    """Projects with identical content for an unstructured file.
-    """
+    """Projects with identical content for an unstructured file."""
 
     projects: frozenset[str]
     """Project names sharing the same content."""
@@ -268,8 +256,7 @@ class VariantGroup:
 
 @dataclass(frozen=True)
 class PairwiseSimilarity:
-    """Similarity score between two projects for an unstructured file.
-    """
+    """Similarity score between two projects for an unstructured file."""
 
     project_a: str
     """First project name."""
@@ -281,8 +268,7 @@ class PairwiseSimilarity:
 
 @dataclass(frozen=True)
 class ReferenceDiff:
-    """Unified diff against the reference project for one compared file.
-    """
+    """Unified diff against the reference project for one compared file."""
 
     project: str
     """Name of the project being compared to the reference."""
@@ -292,8 +278,7 @@ class ReferenceDiff:
 
 @dataclass(frozen=True)
 class FileDiffResult:
-    """Comparison result for one logical file across projects.
-    """
+    """Comparison result for one logical file across projects."""
 
     canonical_path: str
     """Normalized file path used as the comparison key."""
@@ -339,8 +324,7 @@ class FileDiffResult:
 
 @dataclass(frozen=True)
 class FileSummary:
-    """Aggregate counts for a file comparison.
-    """
+    """Aggregate counts for a file comparison."""
 
     files_compared: int
     """Total number of logical files compared."""
@@ -354,8 +338,7 @@ class FileSummary:
 
 @dataclass(frozen=True)
 class FileReport:
-    """Full file comparison result.
-    """
+    """Full file comparison result."""
 
     projects: tuple[str, ...]
     """Names of the compared projects."""
@@ -440,7 +423,8 @@ def _match_at_level(
         child_entries: dict[str, list[TreeEntry]] = {}
         for project, actual_path in dm.resolved.items():
             child_entries[project] = [
-                e for e in entries_by_project.get(project, [])
+                e
+                for e in entries_by_project.get(project, [])
                 if e.relative_path.startswith(actual_path + "/")
             ]
         children = _match_at_level(child_entries, all_projects, prefix=dm.canonical_path)
@@ -522,7 +506,13 @@ def _three_pass_match(
                 merged.update(projs)
             results.append(
                 _make_match(
-                    canonical, merged, all_projects, MatchMethod.CASE_INSENSITIVE, 1.0, is_directory, prefix,
+                    canonical,
+                    merged,
+                    all_projects,
+                    MatchMethod.CASE_INSENSITIVE,
+                    1.0,
+                    is_directory,
+                    prefix,
                 )
             )
         else:
@@ -539,7 +529,13 @@ def _three_pass_match(
         canonical, member_names, merged, similarity = cluster
         results.append(
             _make_match(
-                canonical, merged, all_projects, MatchMethod.FUZZY, similarity, is_directory, prefix,
+                canonical,
+                merged,
+                all_projects,
+                MatchMethod.FUZZY,
+                similarity,
+                is_directory,
+                prefix,
             )
         )
         used.update(member_names)
@@ -548,7 +544,15 @@ def _three_pass_match(
     for name in unmatched_names:
         if name not in used:
             results.append(
-                _make_match(name, unmatched[name], all_projects, MatchMethod.EXACT, 1.0, is_directory, prefix)
+                _make_match(
+                    name,
+                    unmatched[name],
+                    all_projects,
+                    MatchMethod.EXACT,
+                    1.0,
+                    is_directory,
+                    prefix,
+                )
             )
 
     return results
@@ -701,7 +705,7 @@ def _is_direct_child(path: str, prefix: str) -> bool:
     if prefix:
         if not path.startswith(prefix + "/"):
             return False
-        remainder = path[len(prefix) + 1:]
+        remainder = path[len(prefix) + 1 :]
     else:
         remainder = path
     return "/" not in remainder
@@ -877,7 +881,7 @@ def compute_pairwise_similarity(
     projects = sorted(contents.keys())
     results: list[PairwiseSimilarity] = []
     for i, a in enumerate(projects):
-        for b in projects[i + 1:]:
+        for b in projects[i + 1 :]:
             score = SequenceMatcher(None, contents[a], contents[b]).ratio()
             results.append(PairwiseSimilarity(project_a=a, project_b=b, score=score))
     return tuple(results)

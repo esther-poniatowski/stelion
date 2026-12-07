@@ -1,5 +1,4 @@
-"""Default manifest generation use-case.
-"""
+"""Default manifest generation use-case."""
 
 from __future__ import annotations
 
@@ -15,8 +14,7 @@ from .protocols import MetadataExtractor
 
 @dataclass(frozen=True)
 class ManifestInitServices:
-    """Injected collaborators for initializing a new workspace manifest.
-    """
+    """Injected collaborators for initializing a new workspace manifest."""
 
     read_git_identity: Callable[[], tuple[str, str]]
     """Read the git user name and email."""
@@ -30,8 +28,7 @@ class ManifestInitServices:
 
 @dataclass(frozen=True)
 class ManifestInitResult:
-    """Result of creating a default workspace manifest.
-    """
+    """Result of creating a default workspace manifest."""
 
     manifest_path: Path
     """Absolute path to the manifest file."""

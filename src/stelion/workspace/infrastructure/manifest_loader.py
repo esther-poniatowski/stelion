@@ -12,9 +12,7 @@ from ..exceptions import ManifestValidationError
 from .manifest_codec import parse_workspace_manifest
 
 
-def load_manifest_mapping(
-    path: Path, *, label: str = "Manifest"
-) -> Mapping[str, object]:
+def load_manifest_mapping(path: Path, *, label: str = "Manifest") -> Mapping[str, object]:
     """Load a YAML mapping used as a manifest or manifest overlay.
 
     Parameters
@@ -43,9 +41,7 @@ def load_manifest_mapping(
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
-        raise ManifestValidationError(
-            f"Invalid {label.lower()} YAML in {path}: {exc}"
-        ) from exc
+        raise ManifestValidationError(f"Invalid {label.lower()} YAML in {path}: {exc}") from exc
     if not isinstance(raw, Mapping):
         raise ManifestValidationError(f"{label} must contain a YAML mapping: {path}")
     return raw

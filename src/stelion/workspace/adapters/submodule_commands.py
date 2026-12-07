@@ -1,5 +1,4 @@
-"""Typer command group for submodule operations.
-"""
+"""Typer command group for submodule operations."""
 
 from __future__ import annotations
 
@@ -29,28 +28,34 @@ console = Console(stderr=True)
 @app.command("sync")
 def submodule_sync(
     dependency: str = typer.Argument(
-        ..., help="Name of the dependency to synchronize.",
+        ...,
+        help="Name of the dependency to synchronize.",
     ),
     from_source: str = typer.Option(
-        "local", "--from",
+        "local",
+        "--from",
         help="Sync source: 'local', 'remote', or a superproject name.",
     ),
     no_commit: bool = typer.Option(
-        False, "--no-commit",
+        False,
+        "--no-commit",
         help="Update submodule pointers without committing.",
     ),
     dry_run: bool = typer.Option(
-        False, "--dry-run",
+        False,
+        "--dry-run",
         help="Preview updates without applying.",
     ),
     root: Path | None = opt_root,
     config: Path | None = opt_config,
     remote: str = typer.Option(
-        "origin", "--remote",
+        "origin",
+        "--remote",
         help="Remote name (for remote origin).",
     ),
     branch: str = typer.Option(
-        "main", "--branch",
+        "main",
+        "--branch",
         help="Branch name (for remote origin).",
     ),
 ) -> None:

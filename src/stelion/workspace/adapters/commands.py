@@ -103,9 +103,7 @@ def workspace_render_manifest(
 def workspace_init(
     root: Path | None = opt_root,
     config: Path | None = opt_config,
-    dry_run: bool = typer.Option(
-        False, "--dry-run", help="Preview actions without writing."
-    ),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Preview actions without writing."),
 ) -> None:
     """Initialize or regenerate a workspace from its configuration file.
 
@@ -297,18 +295,14 @@ def workspace_new(
         raise typer.Exit(1)
 
     if dry_run:
-        console.print(
-            f"[bold]Dry run:[/bold] would create project at {result.target_dir}"
-        )
+        console.print(f"[bold]Dry run:[/bold] would create project at {result.target_dir}")
         return
 
     console.print(f"Replaced {result.placeholders_replaced} placeholder occurrences.")
     console.print(f"Renamed {result.files_renamed} paths.")
     if result.git_initialized:
         console.print("Initialized git repository.")
-    console.print(
-        f"\n[bold green]Project '{name}' created at {result.target_dir}[/bold green]"
-    )
+    console.print(f"\n[bold green]Project '{name}' created at {result.target_dir}[/bold green]")
     console.print(
         "\nRun [bold]stelion workspace register[/bold] to persist it into workspace artifacts."
     )
@@ -384,11 +378,7 @@ def _print_generation_results(
     table.add_column("File")
     table.add_column("Status")
     for result in results:
-        status = (
-            f"[green]{result.reason}[/green]"
-            if result.written
-            else "[dim]current[/dim]"
-        )
+        status = f"[green]{result.reason}[/green]" if result.written else "[dim]current[/dim]"
         table.add_row(str(result.path.relative_to(manifest_dir)), status)
     console.print(table)
 
@@ -426,16 +416,12 @@ def _print_registration_result(result: WorkspaceRegistrationResult) -> None:
     result : WorkspaceRegistrationResult
         Registration outcome containing the registered project and generated artifacts.
     """
-    console.print(
-        f"Registered [bold]{result.project.name}[/bold] at {result.project.path}"
-    )
+    console.print(f"Registered [bold]{result.project.name}[/bold] at {result.project.path}")
     if result.project.issue:
         console.print(f"[yellow]Metadata warning:[/yellow] {result.project.issue}")
     if result.manifest_updated:
         console.print("Updated manifest discovery.extra_paths.")
-    _print_generation_results(
-        "Workspace Register", result.generated, result.manifest.manifest_dir
-    )
+    _print_generation_results("Workspace Register", result.generated, result.manifest.manifest_dir)
 
 
 def _parse_generation_targets(target: str | None) -> tuple[GenerationArtifact, ...]:
@@ -457,6 +443,4 @@ def _parse_generation_targets(target: str | None) -> tuple[GenerationArtifact, .
         return (GenerationArtifact(target),)
     except ValueError as exc:
         choices = ", ".join(artifact.value for artifact in GenerationArtifact)
-        raise typer.BadParameter(
-            f"Unknown target '{target}'. Expected one of: {choices}."
-        ) from exc
+        raise typer.BadParameter(f"Unknown target '{target}'. Expected one of: {choices}.") from exc

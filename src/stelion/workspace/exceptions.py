@@ -1,5 +1,4 @@
-"""Workspace-specific exception types.
-"""
+"""Workspace-specific exception types."""
 
 
 class WorkspaceError(Exception):

@@ -15,10 +15,24 @@ from collections.abc import Sequence
 from pathlib import Path
 
 BINARY_EXTENSIONS: set[str] = {
-    ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".ico",
-    ".woff", ".woff2", ".ttf", ".eot",
-    ".zip", ".tar", ".gz", ".bz2",
-    ".pyc", ".pyo", ".so", ".dylib",
+    ".pdf",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".ico",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".eot",
+    ".zip",
+    ".tar",
+    ".gz",
+    ".bz2",
+    ".pyc",
+    ".pyo",
+    ".so",
+    ".dylib",
 }
 
 

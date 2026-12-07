@@ -46,7 +46,6 @@ from stelion.workspace.infrastructure.renderers.comparison import (
 )
 from stelion.workspace.exceptions import ComparisonError
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -130,15 +129,21 @@ class TestMatchTreeNodes:
         assert by_path["CHANGELOG.md"].absent_from == frozenset({"beta"})
 
     def test_directory_matching_with_children(self) -> None:
-        a = _snapshot("alpha", [
-            ("docs", True),
-            ("docs/guide.md", False),
-        ])
-        b = _snapshot("beta", [
-            ("docs", True),
-            ("docs/guide.md", False),
-            ("docs/extra.md", False),
-        ])
+        a = _snapshot(
+            "alpha",
+            [
+                ("docs", True),
+                ("docs/guide.md", False),
+            ],
+        )
+        b = _snapshot(
+            "beta",
+            [
+                ("docs", True),
+                ("docs/guide.md", False),
+                ("docs/extra.md", False),
+            ],
+        )
         all_projects = frozenset({"alpha", "beta"})
 
         matches = match_tree_nodes((a, b), all_projects)
@@ -288,19 +293,31 @@ class TestSummaries:
         all_projects = frozenset({"a", "b", "c"})
         matches = (
             NodeMatch(
-                canonical_path="f1", resolved={"a": "f1", "b": "f1", "c": "f1"},
-                present_in=frozenset({"a", "b", "c"}), absent_from=frozenset(),
-                method=MatchMethod.EXACT, similarity=1.0, is_directory=False,
+                canonical_path="f1",
+                resolved={"a": "f1", "b": "f1", "c": "f1"},
+                present_in=frozenset({"a", "b", "c"}),
+                absent_from=frozenset(),
+                method=MatchMethod.EXACT,
+                similarity=1.0,
+                is_directory=False,
             ),
             NodeMatch(
-                canonical_path="f2", resolved={"a": "f2"},
-                present_in=frozenset({"a"}), absent_from=frozenset({"b", "c"}),
-                method=MatchMethod.EXACT, similarity=1.0, is_directory=False,
+                canonical_path="f2",
+                resolved={"a": "f2"},
+                present_in=frozenset({"a"}),
+                absent_from=frozenset({"b", "c"}),
+                method=MatchMethod.EXACT,
+                similarity=1.0,
+                is_directory=False,
             ),
             NodeMatch(
-                canonical_path="d1", resolved={"a": "d1", "b": "d1"},
-                present_in=frozenset({"a", "b"}), absent_from=frozenset({"c"}),
-                method=MatchMethod.EXACT, similarity=1.0, is_directory=True,
+                canonical_path="d1",
+                resolved={"a": "d1", "b": "d1"},
+                present_in=frozenset({"a", "b"}),
+                absent_from=frozenset({"c"}),
+                method=MatchMethod.EXACT,
+                similarity=1.0,
+                is_directory=True,
             ),
         )
         summary = compute_tree_summary(matches, all_projects)
@@ -314,22 +331,31 @@ class TestSummaries:
     def test_file_summary(self) -> None:
         results = (
             FileDiffResult(
-                canonical_path="a.toml", actual_paths={"x": "a.toml", "y": "a.toml"},
-                present_in=frozenset({"x", "y"}), absent_from=frozenset(),
+                canonical_path="a.toml",
+                actual_paths={"x": "a.toml", "y": "a.toml"},
+                present_in=frozenset({"x", "y"}),
+                absent_from=frozenset(),
                 content_kind=ContentKind.STRUCTURED,
                 field_diffs=(FieldDiff(path="k", values={"x": "1", "y": "1"}),),
             ),
             FileDiffResult(
-                canonical_path="b.md", actual_paths={"x": "b.md", "y": "b.md"},
-                present_in=frozenset({"x", "y"}), absent_from=frozenset(),
+                canonical_path="b.md",
+                actual_paths={"x": "b.md", "y": "b.md"},
+                present_in=frozenset({"x", "y"}),
+                absent_from=frozenset(),
                 content_kind=ContentKind.UNSTRUCTURED,
-                variants=(VariantGroup(projects=frozenset({"x"}), digest="aaa", line_count=1),
-                          VariantGroup(projects=frozenset({"y"}), digest="bbb", line_count=1)),
+                variants=(
+                    VariantGroup(projects=frozenset({"x"}), digest="aaa", line_count=1),
+                    VariantGroup(projects=frozenset({"y"}), digest="bbb", line_count=1),
+                ),
             ),
             FileDiffResult(
-                canonical_path="c.txt", actual_paths={"x": "c.txt"},
-                present_in=frozenset({"x"}), absent_from=frozenset({"y"}),
-                content_kind=ContentKind.UNSTRUCTURED, issue="y: not found",
+                canonical_path="c.txt",
+                actual_paths={"x": "c.txt"},
+                present_in=frozenset({"x"}),
+                absent_from=frozenset({"y"}),
+                content_kind=ContentKind.UNSTRUCTURED,
+                issue="y: not found",
             ),
         )
         summary = compute_file_summary(results)
@@ -377,13 +403,15 @@ class TestStructuredParsers:
         assert result["project"]["name"] == "foo"
 
     def test_dispatching_parser_by_extension(self) -> None:
-        dp = DispatchingParser({".toml": TomlParser(), ".yaml": YamlParser(), ".json": JsonParser()})
+        dp = DispatchingParser(
+            {".toml": TomlParser(), ".yaml": YamlParser(), ".json": JsonParser()}
+        )
         result = dp.parse('{"a": 1}', extension=".json")
         assert result == {"a": 1}
 
     def test_dispatching_parser_by_hint(self) -> None:
         dp = DispatchingParser({".toml": TomlParser()})
-        result = dp.parse('[x]\ny = 1', hint="toml")
+        result = dp.parse("[x]\ny = 1", hint="toml")
         assert result["x"]["y"] == 1
 
     def test_dispatching_parser_unknown_extension(self) -> None:
@@ -443,6 +471,7 @@ class TestSpecLoader:
         )
         spec = YamlSpecLoader().load(spec_file)
         from stelion.workspace.domain.comparison import FileTarget
+
         assert isinstance(spec.target, FileTarget)
         assert len(spec.target.entries) == 2
         assert spec.target.entries[0].selectors == ("project.name",)
@@ -621,21 +650,21 @@ class TestCompareFilesIntegration:
         proj_a.mkdir()
         proj_b.mkdir()
 
-        (proj_a / "pyproject.toml").write_text(
-            '[project]\nname = "alpha"\nversion = "1.0"\n'
-        )
-        (proj_b / "pyproject.toml").write_text(
-            '[project]\nname = "beta"\nversion = "2.0"\n'
-        )
+        (proj_a / "pyproject.toml").write_text('[project]\nname = "alpha"\nversion = "1.0"\n')
+        (proj_b / "pyproject.toml").write_text('[project]\nname = "beta"\nversion = "2.0"\n')
 
         projects = (_project("alpha", proj_a), _project("beta", proj_b))
         target = FileTarget(
             entries=(FileTargetEntry(canonical="pyproject.toml"),),
         )
         reader = _TextFileReader()
-        parser = DispatchingParser({
-            ".toml": TomlParser(), ".yaml": YamlParser(), ".json": JsonParser(),
-        })
+        parser = DispatchingParser(
+            {
+                ".toml": TomlParser(),
+                ".yaml": YamlParser(),
+                ".json": JsonParser(),
+            }
+        )
 
         report = compare_files(projects, target, reader, parser)
 
@@ -673,7 +702,7 @@ class TestCompareFilesIntegration:
         proj_a.mkdir()
         proj_b.mkdir()
 
-        (proj_a / "config.toml").write_text('[x]\ny = 1')
+        (proj_a / "config.toml").write_text("[x]\ny = 1")
         # beta has no config.toml
 
         projects = (_project("alpha", proj_a), _project("beta", proj_b))
@@ -763,14 +792,22 @@ class TestYamlRenderers:
             subtree=None,
             matches=(
                 NodeMatch(
-                    canonical_path="README.md", resolved={"alpha": "README.md", "beta": "README.md"},
-                    present_in=frozenset({"alpha", "beta"}), absent_from=frozenset(),
-                    method=MatchMethod.EXACT, similarity=1.0, is_directory=False,
+                    canonical_path="README.md",
+                    resolved={"alpha": "README.md", "beta": "README.md"},
+                    present_in=frozenset({"alpha", "beta"}),
+                    absent_from=frozenset(),
+                    method=MatchMethod.EXACT,
+                    similarity=1.0,
+                    is_directory=False,
                 ),
             ),
             summary=TreeSummary(
-                total_nodes=1, in_all=1, in_some=0, in_one=0,
-                directories_matched=0, files_matched=1,
+                total_nodes=1,
+                in_all=1,
+                in_some=0,
+                in_one=0,
+                directories_matched=0,
+                files_matched=1,
             ),
         )
         output = render_tree_yaml(report)
@@ -793,18 +830,20 @@ class TestYamlRenderers:
                     ),
                 ),
             ),
-            summary=compute_file_summary((
-                FileDiffResult(
-                    canonical_path="pyproject.toml",
-                    actual_paths={"alpha": "pyproject.toml", "beta": "pyproject.toml"},
-                    present_in=frozenset({"alpha", "beta"}),
-                    absent_from=frozenset(),
-                    content_kind=ContentKind.STRUCTURED,
-                    field_diffs=(
-                        FieldDiff(path="project.name", values={"alpha": "a", "beta": "b"}),
+            summary=compute_file_summary(
+                (
+                    FileDiffResult(
+                        canonical_path="pyproject.toml",
+                        actual_paths={"alpha": "pyproject.toml", "beta": "pyproject.toml"},
+                        present_in=frozenset({"alpha", "beta"}),
+                        absent_from=frozenset(),
+                        content_kind=ContentKind.STRUCTURED,
+                        field_diffs=(
+                            FieldDiff(path="project.name", values={"alpha": "a", "beta": "b"}),
+                        ),
                     ),
-                ),
-            )),
+                )
+            ),
         )
         output = render_file_yaml(report)
         assert "pyproject.toml" in output
@@ -829,21 +868,23 @@ class TestYamlRenderers:
                     reference_diffs=(),
                 ),
             ),
-            summary=compute_file_summary((
-                FileDiffResult(
-                    canonical_path="README.md",
-                    actual_paths={"alpha": "README.md", "beta": "README.md"},
-                    present_in=frozenset({"alpha", "beta"}),
-                    absent_from=frozenset(),
-                    content_kind=ContentKind.UNSTRUCTURED,
-                    variants=(
-                        VariantGroup(projects=frozenset({"alpha"}), digest="aaa", line_count=2),
-                        VariantGroup(projects=frozenset({"beta"}), digest="bbb", line_count=2),
+            summary=compute_file_summary(
+                (
+                    FileDiffResult(
+                        canonical_path="README.md",
+                        actual_paths={"alpha": "README.md", "beta": "README.md"},
+                        present_in=frozenset({"alpha", "beta"}),
+                        absent_from=frozenset(),
+                        content_kind=ContentKind.UNSTRUCTURED,
+                        variants=(
+                            VariantGroup(projects=frozenset({"alpha"}), digest="aaa", line_count=2),
+                            VariantGroup(projects=frozenset({"beta"}), digest="bbb", line_count=2),
+                        ),
+                        reference_project="alpha",
+                        reference_diffs=(),
                     ),
-                    reference_project="alpha",
-                    reference_diffs=(),
-                ),
-            )),
+                )
+            ),
         )
 
         output = render_file_yaml(report)

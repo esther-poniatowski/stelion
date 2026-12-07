@@ -20,8 +20,7 @@ from .protocols import GenerationServices, MetadataExtractor
 
 @dataclass(frozen=True)
 class RegistrationResult:
-    """Outcome of registering a project.
-    """
+    """Outcome of registering a project."""
 
     manifest: WorkspaceManifest
     """Workspace manifest after registration (may be unchanged)."""
@@ -33,8 +32,7 @@ class RegistrationResult:
 
 @dataclass(frozen=True)
 class ExecuteRegistrationResult:
-    """Full outcome of registering and regenerating workspace artifacts.
-    """
+    """Full outcome of registering and regenerating workspace artifacts."""
 
     manifest: WorkspaceManifest
     """Workspace manifest after registration."""

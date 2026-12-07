@@ -1,5 +1,4 @@
-"""Workspace artifact generation use-cases.
-"""
+"""Workspace artifact generation use-cases."""
 
 from __future__ import annotations
 
@@ -27,8 +26,7 @@ from .protocols import (
 
 @dataclass(frozen=True)
 class GenerationResult:
-    """Outcome of generating a single file.
-    """
+    """Outcome of generating a single file."""
 
     artifact: "GenerationArtifact"
     """Identifier of the generated artifact."""
@@ -51,8 +49,7 @@ class GenerationArtifact(StrEnum):
 
 @dataclass(frozen=True)
 class ArtifactSpec:
-    """Identity and output path of a workspace artifact.
-    """
+    """Identity and output path of a workspace artifact."""
 
     artifact: GenerationArtifact
     """Artifact identifier."""
@@ -62,8 +59,7 @@ class ArtifactSpec:
 
 @dataclass(frozen=True)
 class GenerationTarget:
-    """A single file to generate: its output path and a renderer callable.
-    """
+    """A single file to generate: its output path and a renderer callable."""
 
     artifact: GenerationArtifact
     """Artifact identifier."""
@@ -206,9 +202,14 @@ def generate_all(
         One result per artifact indicating whether it was written.
     """
     targets = _build_targets(
-        manifest, inventory, graph, environment,
-        services.render_workspace_file, services.render_projects_yaml,
-        services.render_dependency_yaml, services.render_environment,
+        manifest,
+        inventory,
+        graph,
+        environment,
+        services.render_workspace_file,
+        services.render_projects_yaml,
+        services.render_dependency_yaml,
+        services.render_environment,
     )
 
     selected = _select_targets(targets, selected_targets)
@@ -273,9 +274,14 @@ def compute_drift(
         Per-artifact drift status.
     """
     targets = _build_targets(
-        manifest, inventory, graph, environment,
-        services.render_workspace_file, services.render_projects_yaml,
-        services.render_dependency_yaml, services.render_environment,
+        manifest,
+        inventory,
+        graph,
+        environment,
+        services.render_workspace_file,
+        services.render_projects_yaml,
+        services.render_dependency_yaml,
+        services.render_environment,
     )
 
     selected = _select_targets(targets, selected_targets)

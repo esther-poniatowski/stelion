@@ -124,9 +124,7 @@ def test_unknown_overlay_key_is_rejected_before_output(tmp_path: Path) -> None:
     "content",
     ["null\n", "[]\n", "- not\n- a mapping\n", "discovery: [\n"],
 )
-def test_invalid_overlay_shape_or_yaml_is_rejected(
-    tmp_path: Path, content: str
-) -> None:
+def test_invalid_overlay_shape_or_yaml_is_rejected(tmp_path: Path, content: str) -> None:
     """Malformed overlay input must fail at the loading boundary."""
     overlay_path = tmp_path / "consumer.overlay.yml"
     overlay_path.write_text(content, encoding="utf-8")

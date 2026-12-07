@@ -1,5 +1,4 @@
-"""File system operations: read, write, copy, hash.
-"""
+"""File system operations: read, write, copy, hash."""
 
 from __future__ import annotations
 

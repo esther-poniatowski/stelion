@@ -1,5 +1,4 @@
-"""Render VS Code .code-workspace files (JSON with comments).
-"""
+"""Render VS Code .code-workspace files (JSON with comments)."""
 
 from __future__ import annotations
 

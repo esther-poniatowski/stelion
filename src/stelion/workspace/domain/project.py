@@ -1,5 +1,4 @@
-"""Domain models for project metadata and inventory.
-"""
+"""Domain models for project metadata and inventory."""
 
 from __future__ import annotations
 
@@ -7,7 +6,6 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-
 
 _GITHUB_URL_RE = re.compile(r"github\.com[:/](.+?)/(.+?)(?:\.git)?$")
 
@@ -22,8 +20,7 @@ class MetadataStatus(StrEnum):
 
 @dataclass(frozen=True)
 class GithubSlug:
-    """A validated GitHub owner/repo identifier.
-    """
+    """A validated GitHub owner/repo identifier."""
 
     owner: str
     """GitHub user or organisation name."""
@@ -51,9 +48,7 @@ class GithubSlug:
         """
         parts = raw.split("/")
         if len(parts) != 2 or not parts[0] or not parts[1]:
-            raise ValueError(
-                f"GitHub identifier must be 'owner/repo', got: {raw!r}"
-            )
+            raise ValueError(f"GitHub identifier must be 'owner/repo', got: {raw!r}")
         return cls(owner=parts[0], repo=parts[1])
 
     @classmethod
@@ -85,8 +80,7 @@ class GithubSlug:
 
 @dataclass(frozen=True)
 class ProjectMetadata:
-    """Metadata extracted from a single project's pyproject.toml and filesystem.
-    """
+    """Metadata extracted from a single project's pyproject.toml and filesystem."""
 
     name: str
     """Project name from pyproject.toml."""
@@ -112,8 +106,7 @@ class ProjectMetadata:
 
 @dataclass(frozen=True)
 class ProjectInventory:
-    """Collection of discovered projects.
-    """
+    """Collection of discovered projects."""
 
     projects: tuple[ProjectMetadata, ...] = ()
     """Discovered project metadata entries."""

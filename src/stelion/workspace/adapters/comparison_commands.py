@@ -1,5 +1,4 @@
-"""Typer commands for cross-project comparison.
-"""
+"""Typer commands for cross-project comparison."""
 
 from __future__ import annotations
 
@@ -46,7 +45,9 @@ console = Console(stderr=True)
 _opt_names = typer.Option(None, "--names", "-n", help="Comma-separated project names to include.")
 _opt_pattern = typer.Option(None, "--pattern", "-p", help="Regex pattern to match project names.")
 _opt_git_only = typer.Option(False, "--git-only", help="Only projects with a git repository.")
-_opt_exclude = typer.Option(None, "--exclude", "-e", help="Comma-separated project names to exclude.")
+_opt_exclude = typer.Option(
+    None, "--exclude", "-e", help="Comma-separated project names to exclude."
+)
 
 
 class ReportFormat(str, Enum):
@@ -58,7 +59,9 @@ class ReportFormat(str, Enum):
 
 _opt_format = typer.Option(ReportFormat.TEXT, "--format", help="Format of the report.")
 _opt_instruction = typer.Option(None, "--instruction", "-i", help="Path to instruction YAML file.")
-_opt_output = typer.Option(None, "--output", "-o", help="Save report to a file instead of printing.")
+_opt_output = typer.Option(
+    None, "--output", "-o", help="Save report to a file instead of printing."
+)
 
 
 def _resolve_format(fmt: str, output: str | None) -> str:
@@ -152,9 +155,15 @@ def _check_mutual_exclusivity(
 
 @app.command("tree")
 def compare_tree(
-    subtree: Optional[str] = typer.Option(None, "--subtree", "-s", help="Limit scan to a subdirectory."),
-    include: Optional[str] = typer.Option(None, "--include", help="Comma-separated include glob patterns."),
-    exclude_pattern: Optional[str] = typer.Option(None, "--exclude-pattern", help="Comma-separated exclude glob patterns."),
+    subtree: Optional[str] = typer.Option(
+        None, "--subtree", "-s", help="Limit scan to a subdirectory."
+    ),
+    include: Optional[str] = typer.Option(
+        None, "--include", help="Comma-separated include glob patterns."
+    ),
+    exclude_pattern: Optional[str] = typer.Option(
+        None, "--exclude-pattern", help="Comma-separated exclude glob patterns."
+    ),
     names: Optional[str] = _opt_names,
     pattern: Optional[str] = _opt_pattern,
     git_only: bool = _opt_git_only,
@@ -195,8 +204,14 @@ def compare_tree(
         Configuration file of the workspace.
     """
     _check_mutual_exclusivity(
-        instruction, subtree=subtree, include=include, exclude_pattern=exclude_pattern,
-        names=names, pattern=pattern, git_only=git_only, exclude_projects=exclude,
+        instruction,
+        subtree=subtree,
+        include=include,
+        exclude_pattern=exclude_pattern,
+        names=names,
+        pattern=pattern,
+        git_only=git_only,
+        exclude_projects=exclude,
     )
 
     ws_services = create_services()
@@ -209,11 +224,15 @@ def compare_tree(
         if instruction:
             spec = cmp_services.spec_loader.load(Path(instruction))
             if not isinstance(spec.target, TreeTarget):
-                raise ComparisonError("Instruction file specifies 'files' mode, but 'tree' command was invoked.")
+                raise ComparisonError(
+                    "Instruction file specifies 'files' mode, but 'tree' command was invoked."
+                )
             target = spec.target
             filter_ = parse_project_filter(
                 ",".join(spec.project_names) if spec.project_names else None,
-                None, False, None,
+                None,
+                False,
+                None,
             )
         else:
             target = TreeTarget(
@@ -251,7 +270,9 @@ def compare_tree(
 @app.command("files")
 def compare_files_cmd(
     paths: list[str] = typer.Argument(None, help="Relative file paths to compare across projects."),
-    granularity: str = typer.Option("survey", "--granularity", "-g", help="Comparison granularity: survey or detail."),
+    granularity: str = typer.Option(
+        "survey", "--granularity", "-g", help="Comparison granularity: survey or detail."
+    ),
     reference: Optional[str] = typer.Option(
         None,
         "--reference",
@@ -297,8 +318,14 @@ def compare_files_cmd(
         Configuration file of the workspace.
     """
     _check_mutual_exclusivity(
-        instruction, paths=paths, granularity=(granularity != "survey"),
-        reference=reference, names=names, pattern=pattern, git_only=git_only, exclude_projects=exclude,
+        instruction,
+        paths=paths,
+        granularity=(granularity != "survey"),
+        reference=reference,
+        names=names,
+        pattern=pattern,
+        git_only=git_only,
+        exclude_projects=exclude,
     )
 
     ws_services = create_services()
@@ -311,15 +338,21 @@ def compare_files_cmd(
         if instruction:
             spec = cmp_services.spec_loader.load(Path(instruction))
             if not isinstance(spec.target, FileTarget):
-                raise ComparisonError("Instruction file specifies 'tree' mode, but 'files' command was invoked.")
+                raise ComparisonError(
+                    "Instruction file specifies 'tree' mode, but 'files' command was invoked."
+                )
             target = spec.target
             filter_ = parse_project_filter(
                 ",".join(spec.project_names) if spec.project_names else None,
-                None, False, None,
+                None,
+                False,
+                None,
             )
         else:
             if not paths:
-                raise ComparisonError("Provide at least one file path to compare, or use --instruction.")
+                raise ComparisonError(
+                    "Provide at least one file path to compare, or use --instruction."
+                )
             entries = tuple(FileTargetEntry(canonical=p) for p in paths)
             try:
                 target = FileTarget(
@@ -522,7 +555,9 @@ def _capture_file_report(report: FileReport) -> str:
     return _capture_rich(*renderables) + "\n" + summary + "\n"
 
 
-def _build_single_file_renderables(result: FileDiffResult, projects: tuple[str, ...]) -> list[object]:
+def _build_single_file_renderables(
+    result: FileDiffResult, projects: tuple[str, ...]
+) -> list[object]:
     """Build Rich renderables for one file's comparison result.
 
     Parameters
@@ -622,4 +657,4 @@ def _truncate(text: str, max_len: int) -> str:
     """
     if len(text) <= max_len:
         return text
-    return text[:max_len - 1] + "\u2026"
+    return text[: max_len - 1] + "\u2026"

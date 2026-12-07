@@ -1,5 +1,4 @@
-"""Domain models for workspace drift detection.
-"""
+"""Domain models for workspace drift detection."""
 
 from __future__ import annotations
 
@@ -18,8 +17,7 @@ class FileStatus(Enum):
 
 @dataclass(frozen=True)
 class DriftEntry:
-    """Drift status for a single generated file.
-    """
+    """Drift status for a single generated file."""
 
     path: Path
     """Filesystem path of the generated file."""
@@ -31,8 +29,7 @@ class DriftEntry:
 
 @dataclass(frozen=True)
 class DriftReport:
-    """Aggregated drift report for all generated workspace files.
-    """
+    """Aggregated drift report for all generated workspace files."""
 
     entries: tuple[DriftEntry, ...] = ()
     """Individual drift entries for each generated file."""

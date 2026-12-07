@@ -1,5 +1,4 @@
-"""Application use-cases for cross-project comparison.
-"""
+"""Application use-cases for cross-project comparison."""
 
 from __future__ import annotations
 
@@ -26,7 +25,6 @@ from ..domain.comparison import (
 from ..domain.project import ProjectMetadata
 from ..exceptions import ComparisonError
 from .protocols import FileReader, StructuredParser, TreeScanner
-
 
 # ---------------------------------------------------------------------------
 # Structured-file extension set
@@ -146,9 +144,16 @@ def compare_files(
 
     for entry in target.entries:
         result = _compare_single_file(
-            projects, entry.canonical, entry.overrides, entry.selectors,
-            entry.parser_hint, target.granularity, target.reference_project,
-            all_names, reader, parser,
+            projects,
+            entry.canonical,
+            entry.overrides,
+            entry.selectors,
+            entry.parser_hint,
+            target.granularity,
+            target.reference_project,
+            all_names,
+            reader,
+            parser,
         )
         results.append(result)
 
@@ -232,12 +237,25 @@ def _compare_single_file(
 
     if structured:
         return _diff_structured_file(
-            canonical, actual_paths, present_in, absent_from,
-            contents, selectors, parser_hint, parser, issues,
+            canonical,
+            actual_paths,
+            present_in,
+            absent_from,
+            contents,
+            selectors,
+            parser_hint,
+            parser,
+            issues,
         )
     return _diff_unstructured_file(
-        canonical, actual_paths, present_in, absent_from, contents,
-        granularity, reference_project, issues,
+        canonical,
+        actual_paths,
+        present_in,
+        absent_from,
+        contents,
+        granularity,
+        reference_project,
+        issues,
     )
 
 

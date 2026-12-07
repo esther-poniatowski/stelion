@@ -27,6 +27,10 @@ class SubprocessCommandRunner:
             Captured stdout, stderr, and return code.
         """
         proc = subprocess.run(
-            args, cwd=cwd, capture_output=True, text=True, check=False,
+            args,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         return CommandResult(proc.returncode, proc.stdout, proc.stderr)

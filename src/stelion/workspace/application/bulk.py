@@ -1,5 +1,4 @@
-"""Application use-cases for bulk operations across projects.
-"""
+"""Application use-cases for bulk operations across projects."""
 
 from __future__ import annotations
 

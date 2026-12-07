@@ -142,16 +142,11 @@ def test_graph_applies_semantic_override_and_adds_workspace_edges(
     tool_edge = next(edge for edge in graph.detected if edge.dependent == "alpha")
     assert tool_edge.kind is DependencyKind.BUILD_TOOLING
     containment = [
-        edge
-        for edge in graph.detected
-        if edge.kind is DependencyKind.WORKSPACE_CONTAINMENT
+        edge for edge in graph.detected if edge.kind is DependencyKind.WORKSPACE_CONTAINMENT
     ]
     assert {edge.dependency for edge in containment} == {"alpha", "ktisma"}
     assert all(edge.dependent == "dev" for edge in containment)
-    assert all(
-        edge.mechanism is DependencyMechanism.WORKSPACE_DISCOVERY
-        for edge in containment
-    )
+    assert all(edge.mechanism is DependencyMechanism.WORKSPACE_DISCOVERY for edge in containment)
 
 
 def test_manual_edge_has_manual_provenance_and_validated_kind() -> None:

@@ -33,9 +33,7 @@ from ..domain.manifest import (
 from ..exceptions import ManifestValidationError
 
 
-def default_workspace_manifest(
-    manifest_dir: Path, github_user: str = ""
-) -> WorkspaceManifest:
+def default_workspace_manifest(manifest_dir: Path, github_user: str = "") -> WorkspaceManifest:
     """Create the canonical default manifest model for a new workspace.
 
     Parameters
@@ -72,9 +70,7 @@ def default_workspace_manifest(
     )
 
 
-def parse_workspace_manifest(
-    raw: Mapping[str, Any], manifest_dir: Path
-) -> WorkspaceManifest:
+def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> WorkspaceManifest:
     """Parse a raw manifest mapping into a typed workspace manifest.
 
     Parameters
@@ -195,9 +191,7 @@ def parse_workspace_manifest(
             names_in_use=_coalesce_str_map(raw.get("names_in_use"), {}, "names_in_use"),
             dependencies=_parse_dependencies_config(dependencies_raw),
             references=ReferencesConfig(
-                expected=_coalesce_tuple(
-                    references_raw.get("expected"), (), "references.expected"
-                ),
+                expected=_coalesce_tuple(references_raw.get("expected"), (), "references.expected"),
             ),
             manifest_dir=manifest_dir,
         )
@@ -328,9 +322,7 @@ def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
 
     discovery = _get_section(raw, "discovery", required=True)
     if "scan_dirs" not in discovery:
-        raise ManifestValidationError(
-            "Section 'discovery' is missing required field 'scan_dirs'."
-        )
+        raise ManifestValidationError("Section 'discovery' is missing required field 'scan_dirs'.")
     _ensure_known_keys(
         discovery,
         {"scan_dirs", "exclude", "markers", "extra_paths", "include_self", "self_name"},
@@ -378,9 +370,7 @@ def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
     )
 
 
-def _parse_generate_config(
-    raw: Mapping[str, Any], defaults: GenerateConfig
-) -> GenerateConfig:
+def _parse_generate_config(raw: Mapping[str, Any], defaults: GenerateConfig) -> GenerateConfig:
     wf = _get_nested_section(raw, "workspace_file", "generate")
     pr = _get_nested_section(raw, "projects_registry", "generate")
     dg = _get_nested_section(raw, "dependency_graph", "generate")
@@ -514,9 +504,7 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
     if edges_raw is None:
         edges_raw = ()
     if not isinstance(edges_raw, (list, tuple)):
-        raise ManifestValidationError(
-            "Section 'dependencies.manual_edges' must be a sequence."
-        )
+        raise ManifestValidationError("Section 'dependencies.manual_edges' must be a sequence.")
     edges = []
     for index, item in enumerate(edges_raw):
         item_map = _to_mapping(item, f"dependencies.manual_edges[{index}]")
@@ -545,8 +533,7 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
         except ValueError as exc:
             known = ", ".join(item.value for item in DependencyMechanism)
             raise ManifestValidationError(
-                f"Field 'dependencies.manual_edges[{index}].mechanism' "
-                f"must be one of: {known}."
+                f"Field 'dependencies.manual_edges[{index}].mechanism' " f"must be one of: {known}."
             ) from exc
         default_kind = {
             "git_submodule": "content/submodule",
@@ -570,8 +557,7 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
         except ValueError as exc:
             known = ", ".join(item.value for item in DependencyKind)
             raise ManifestValidationError(
-                f"Field 'dependencies.manual_edges[{index}].kind' "
-                f"must be one of: {known}."
+                f"Field 'dependencies.manual_edges[{index}].kind' " f"must be one of: {known}."
             ) from exc
         try:
             validate_kind_mechanism(parsed_kind, DependencyMechanism(mechanism))
@@ -623,14 +609,10 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
             )
         )
 
-    legacy_extra = _coalesce_tuple(
-        raw.get("extra_scan_dirs"), (), "dependencies.extra_scan_dirs"
-    )
+    legacy_extra = _coalesce_tuple(raw.get("extra_scan_dirs"), (), "dependencies.extra_scan_dirs")
     return DependenciesConfig(
         manual_edges=tuple(edges),
-        scan_paths=_coalesce_tuple(
-            raw.get("scan_paths"), legacy_extra, "dependencies.scan_paths"
-        ),
+        scan_paths=_coalesce_tuple(raw.get("scan_paths"), legacy_extra, "dependencies.scan_paths"),
         superproject_paths=_coalesce_tuple(
             raw.get("superproject_paths"),
             legacy_extra,
@@ -639,21 +621,15 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
     )
 
 
-def _get_section(
-    raw: Mapping[str, Any], name: str, required: bool = False
-) -> Mapping[str, Any]:
+def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> Mapping[str, Any]:
     if name not in raw:
         if required:
-            raise ManifestValidationError(
-                f"Manifest is missing required section '{name}'."
-            )
+            raise ManifestValidationError(f"Manifest is missing required section '{name}'.")
         return {}
     return _to_mapping(raw[name], name)
 
 
-def _get_nested_section(
-    raw: Mapping[str, Any], key: str, section: str
-) -> Mapping[str, Any]:
+def _get_nested_section(raw: Mapping[str, Any], key: str, section: str) -> Mapping[str, Any]:
     value = raw.get(key, {})
     return _to_mapping(value, f"{section}.{key}")
 
@@ -678,9 +654,7 @@ def _to_str_tuple(value: Any, label: str) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
-        raise ManifestValidationError(
-            f"Section '{label}' must be a sequence of strings."
-        )
+        raise ManifestValidationError(f"Section '{label}' must be a sequence of strings.")
     result = tuple(value)
     if not all(isinstance(item, str) for item in result):
         raise ManifestValidationError(f"Section '{label}' must contain only strings.")
@@ -692,16 +666,12 @@ def _to_str_map(value: Any, label: str) -> dict[str, str]:
     result: dict[str, str] = {}
     for key, item in mapping.items():
         if not isinstance(key, str) or not isinstance(item, str):
-            raise ManifestValidationError(
-                f"Section '{label}' must map strings to strings."
-            )
+            raise ManifestValidationError(f"Section '{label}' must map strings to strings.")
         result[key] = item
     return result
 
 
-def _coalesce_tuple(
-    value: Any, default: tuple[str, ...], label: str
-) -> tuple[str, ...]:
+def _coalesce_tuple(value: Any, default: tuple[str, ...], label: str) -> tuple[str, ...]:
     if value is None:
         return default
     return _to_str_tuple(value, label)
@@ -714,9 +684,7 @@ def _coalesce_delimiters(
 ) -> tuple[str, str]:
     delimiters = _coalesce_tuple(value, default, label)
     if len(delimiters) != 2:
-        raise ManifestValidationError(
-            f"Section '{label}' must contain exactly two strings."
-        )
+        raise ManifestValidationError(f"Section '{label}' must contain exactly two strings.")
     return delimiters[0], delimiters[1]
 
 
@@ -736,17 +704,13 @@ def _coalesce_str(value: Any, default: str, label: str) -> str:
     return value
 
 
-def _coalesce_mapping(
-    value: Any, default: Mapping[str, Any], label: str
-) -> dict[str, Any]:
+def _coalesce_mapping(value: Any, default: Mapping[str, Any], label: str) -> dict[str, Any]:
     if value is None:
         return dict(default)
     return dict(_to_mapping(value, label))
 
 
-def _coalesce_str_map(
-    value: Any, default: Mapping[str, str], label: str
-) -> dict[str, str]:
+def _coalesce_str_map(value: Any, default: Mapping[str, str], label: str) -> dict[str, str]:
     if value is None:
         return dict(default)
     return _to_str_map(value, label)

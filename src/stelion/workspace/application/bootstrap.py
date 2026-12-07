@@ -115,9 +115,7 @@ class BootstrapServices:
     """Read the git user name and email."""
     copy_template: Callable[[Path, Path], None]
     """Copy a template directory to a target directory."""
-    substitute_directory: Callable[
-        [Path, dict[str, str], tuple[str, str], tuple[str, ...]], int
-    ]
+    substitute_directory: Callable[[Path, dict[str, str], tuple[str, str], tuple[str, ...]], int]
     """Substitute placeholders in all files under a directory."""
     rename_paths: Callable[[Path, dict[str, str], dict[str, str], tuple[str, str]], int]
     """Rename files and directories using the bindings."""
@@ -144,9 +142,7 @@ def plan_bootstrap_request(request: WorkspaceBootstrapRequest) -> BootstrapReque
             "Manifest discovery.scan_dirs must contain at least one scan directory."
         )
     if not request.template.source:
-        raise BootstrapError(
-            "Manifest template.source must name the project template directory."
-        )
+        raise BootstrapError("Manifest template.source must name the project template directory.")
     scan_dirs = tuple(
         (request.manifest_dir / scan_dir).resolve() for scan_dir in request.discovery_scan_dirs
     )

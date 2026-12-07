@@ -1,5 +1,4 @@
-"""Domain models for submodule synchronization.
-"""
+"""Domain models for submodule synchronization."""
 
 from __future__ import annotations
 
@@ -18,8 +17,7 @@ class SyncOrigin(Enum):
 
 @dataclass(frozen=True)
 class Superproject:
-    """A project that consumes dependencies as git submodules.
-    """
+    """A project that consumes dependencies as git submodules."""
 
     name: str
     """Project name."""
@@ -29,8 +27,7 @@ class Superproject:
 
 @dataclass(frozen=True)
 class SubmoduleTarget:
-    """A superproject containing a submodule that should be updated.
-    """
+    """A superproject containing a submodule that should be updated."""
 
     superproject_name: str
     """Name of the superproject."""
@@ -42,8 +39,7 @@ class SubmoduleTarget:
 
 @dataclass(frozen=True)
 class PushSpec:
-    """Remote push parameters.
-    """
+    """Remote push parameters."""
 
     repo_dir: Path
     """Filesystem path to the repository."""
@@ -55,8 +51,7 @@ class PushSpec:
 
 @dataclass(frozen=True)
 class SyncPlan:
-    """Resolved plan for propagating a commit across all replicas of a dependency.
-    """
+    """Resolved plan for propagating a commit across all replicas of a dependency."""
 
     dependency: str
     """Name of the dependency being synchronized."""
@@ -84,8 +79,7 @@ class OutcomeKind(Enum):
 
 @dataclass(frozen=True)
 class SyncOutcome:
-    """Result of a single synchronization action.
-    """
+    """Result of a single synchronization action."""
 
     kind: OutcomeKind
     """Which replica kind was targeted."""
@@ -103,8 +97,7 @@ class SyncOutcome:
 
 @dataclass(frozen=True)
 class SyncResult:
-    """Aggregated outcomes from executing a sync plan.
-    """
+    """Aggregated outcomes from executing a sync plan."""
 
     dependency: str
     """Name of the dependency that was synchronized."""

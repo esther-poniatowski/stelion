@@ -88,9 +88,7 @@ def build_dependency_graph(
             )
         )
 
-    manual = tuple(
-        manual_edge_to_dependency_edge(e) for e in manifest.dependencies.manual_edges
-    )
+    manual = tuple(manual_edge_to_dependency_edge(e) for e in manifest.dependencies.manual_edges)
     manually_asserted_pairs = {(edge.dependent, edge.dependency) for edge in manual}
     detected = [
         edge

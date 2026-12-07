@@ -1,5 +1,4 @@
-"""Typer commands for bulk operations across workspace projects.
-"""
+"""Typer commands for bulk operations across workspace projects."""
 
 from __future__ import annotations
 
@@ -106,19 +105,26 @@ def _run_bulk_command(
 # --- Filter options common to all bulk commands -------------------------------
 
 _opt_names = typer.Option(
-    None, "--names", "-n",
+    None,
+    "--names",
+    "-n",
     help="Comma-separated project names to include.",
 )
 _opt_pattern = typer.Option(
-    None, "--pattern", "-p",
+    None,
+    "--pattern",
+    "-p",
     help="Regex pattern to match project names.",
 )
 _opt_git_only = typer.Option(
-    False, "--git-only",
+    False,
+    "--git-only",
     help="Only projects with a git repository.",
 )
 _opt_exclude = typer.Option(
-    None, "--exclude", "-e",
+    None,
+    "--exclude",
+    "-e",
     help="Comma-separated project names to exclude.",
 )
 _opt_dry_run = typer.Option(False, "--dry-run", help="Preview without executing.")
@@ -233,6 +239,11 @@ def workspace_push(
     """
     filter_ = parse_project_filter(names, pattern, git_only, exclude)
     _run_bulk_command(
-        root, config, filter_, dry_run, run_bulk_push,
-        remote=remote, branch=branch,
+        root,
+        config,
+        filter_,
+        dry_run,
+        run_bulk_push,
+        remote=remote,
+        branch=branch,
     )

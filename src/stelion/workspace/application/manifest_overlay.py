@@ -47,11 +47,7 @@ def _merge_manifest_mappings(
                 f"Manifest overlay value cannot be null: {'.'.join(field_path)}"
             )
         base_value = merged.get(key)
-        if (
-            isinstance(base_value, Mapping)
-            and isinstance(overlay_value, Mapping)
-            and overlay_value
-        ):
+        if isinstance(base_value, Mapping) and isinstance(overlay_value, Mapping) and overlay_value:
             merged[key] = _merge_manifest_mappings(
                 base_value,
                 overlay_value,

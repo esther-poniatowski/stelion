@@ -1,5 +1,4 @@
-"""Domain models and logic for Conda environment specifications.
-"""
+"""Domain models and logic for Conda environment specifications."""
 
 from __future__ import annotations
 
@@ -8,8 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class EnvironmentSpec:
-    """Parsed content of a Conda environment.yml file.
-    """
+    """Parsed content of a Conda environment.yml file."""
 
     name: str = ""
     """Environment name."""

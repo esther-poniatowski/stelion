@@ -90,9 +90,7 @@ class LocalOriginResolver:
         dep_meta = inventory.by_name().get(dependency)
         local_dir = dep_meta.path if dep_meta else None
         if local_dir is None:
-            raise SyncError(
-                f"Local origin requires '{dependency}' in the project inventory."
-            )
+            raise SyncError(f"Local origin requires '{dependency}' in the project inventory.")
         target_commit = git.head_commit(local_dir)
         return SyncPlan(
             dependency=dependency,
@@ -101,9 +99,7 @@ class LocalOriginResolver:
             target_commit=target_commit,
             submodule_targets=targets,
             local_dir=None,
-            push_spec=PushSpec(
-                repo_dir=local_dir, remote=self._remote, branch=self._branch
-            ),
+            push_spec=PushSpec(repo_dir=local_dir, remote=self._remote, branch=self._branch),
         )
 
 
@@ -225,9 +221,7 @@ class RemoteOriginResolver:
         dep_meta = inventory.by_name().get(dependency)
         local_dir = dep_meta.path if dep_meta else None
         if local_dir is None:
-            raise SyncError(
-                f"Remote origin requires '{dependency}' in the project inventory."
-            )
+            raise SyncError(f"Remote origin requires '{dependency}' in the project inventory.")
         git.fetch_remote(local_dir)
         target_commit = git.remote_head(local_dir, self._remote, self._branch)
         return SyncPlan(
@@ -267,9 +261,7 @@ def resolve_submodule_targets(
     """
     edges_by_dep = graph.by_dependency()
     edges = edges_by_dep.get(dependency, [])
-    submodule_edges = [
-        e for e in edges if e.mechanism == DependencyMechanism.GIT_SUBMODULE
-    ]
+    submodule_edges = [e for e in edges if e.mechanism == DependencyMechanism.GIT_SUBMODULE]
     if not submodule_edges:
         raise SyncError(
             f"No git-submodule edges found for dependency '{dependency}' "
@@ -277,9 +269,7 @@ def resolve_submodule_targets(
         )
     targets: list[SubmoduleTarget] = []
     for edge in submodule_edges:
-        superproject_dir = _resolve_superproject_dir(
-            edge.dependent, manifest, inventory
-        )
+        superproject_dir = _resolve_superproject_dir(edge.dependent, manifest, inventory)
         targets.append(
             SubmoduleTarget(
                 superproject_name=edge.dependent,
@@ -423,9 +413,7 @@ def execute_sync(
 
     for target in plan.submodule_targets:
         outcomes.append(
-            _sync_submodule(
-                target, plan.dependency, plan.target_commit, git, commit, dry_run
-            ),
+            _sync_submodule(target, plan.dependency, plan.target_commit, git, commit, dry_run),
         )
 
     return SyncResult(
@@ -712,6 +700,5 @@ def _find_target(
             return t
     known = [t.superproject_name for t in targets]
     raise SyncError(
-        f"Superproject '{superproject_name}' is not a known consumer. "
-        f"Known: {known}"
+        f"Superproject '{superproject_name}' is not a known consumer. " f"Known: {known}"
     )

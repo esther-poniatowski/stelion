@@ -1,5 +1,4 @@
-"""Extract ProjectMetadata from a project's pyproject.toml.
-"""
+"""Extract ProjectMetadata from a project's pyproject.toml."""
 
 from __future__ import annotations
 
@@ -7,7 +6,6 @@ import tomllib
 from pathlib import Path
 
 from ..domain.project import GithubSlug, MetadataStatus, ProjectMetadata
-
 
 MISSING_PYPROJECT_MARKER = "<missing-pyproject>"
 INVALID_PYPROJECT_MARKER = "<invalid-pyproject>"
@@ -111,7 +109,12 @@ def _readme_description(project_dir: Path) -> str:
             if "-->" in stripped:
                 in_comment = False
             continue
-        if not stripped or stripped.startswith("#") or stripped.startswith("[![") or stripped == "---":
+        if (
+            not stripped
+            or stripped.startswith("#")
+            or stripped.startswith("[![")
+            or stripped == "---"
+        ):
             continue
         return stripped
     return ""

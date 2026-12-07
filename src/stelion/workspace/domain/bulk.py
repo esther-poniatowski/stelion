@@ -1,5 +1,4 @@
-"""Domain models for bulk operations across projects.
-"""
+"""Domain models for bulk operations across projects."""
 
 from __future__ import annotations
 
@@ -10,8 +9,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class ProjectFilter:
-    """Criteria for selecting a subset of projects.
-    """
+    """Criteria for selecting a subset of projects."""
 
     names: tuple[str, ...] = ()
     """Explicit project names to include."""
@@ -33,8 +31,7 @@ class OutcomeStatus(Enum):
 
 @dataclass(frozen=True)
 class ProjectOutcome:
-    """Outcome of executing a bulk operation on a single project.
-    """
+    """Outcome of executing a bulk operation on a single project."""
 
     project: str
     """Name of the project."""
@@ -50,8 +47,7 @@ class ProjectOutcome:
 
 @dataclass(frozen=True)
 class BulkResult:
-    """Aggregated outcomes from a bulk operation across projects.
-    """
+    """Aggregated outcomes from a bulk operation across projects."""
 
     label: str
     """Human-readable label describing the bulk operation."""
