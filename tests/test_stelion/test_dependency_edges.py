@@ -50,22 +50,22 @@ def test_dependency_kind_vocabulary_covers_four_independent_roles() -> None:
 def test_editable_pip_edge_records_complete_automatic_evidence() -> None:
     """An editable install must yield a required runtime edge with its declaration."""
     edges = _extract_editable_pip_edges(
-        EnvironmentSpec(pip_dependencies=("-e ../morpha[dev]",)),
+        EnvironmentSpec(pip_dependencies=("-e ../beta[dev]",)),
         "consumer",
-        {"consumer", "morpha"},
+        {"consumer", "beta"},
     )
 
     assert edges == [
         DependencyEdge(
             dependent="consumer",
-            dependency="morpha",
+            dependency="beta",
             kind=DependencyKind.RUNTIME_PACKAGE,
             mechanism=DependencyMechanism.EDITABLE_PIP,
-            source_declaration="environment.yml:pip:-e ../morpha[dev]",
+            source_declaration="environment.yml:pip:-e ../beta[dev]",
             version_policy="workspace_checkout",
             optional=False,
             provenance=EdgeProvenance.AUTOMATIC,
-            integration_path="-e ../morpha[dev]",
+            integration_path="-e ../beta[dev]",
         )
     ]
 
@@ -73,21 +73,21 @@ def test_editable_pip_edge_records_complete_automatic_evidence() -> None:
 def test_git_submodule_edge_records_commit_policy_and_source(tmp_path: Path) -> None:
     """A submodule must retain its declaration, path and pinned-commit policy."""
     (tmp_path / ".gitmodules").write_text(
-        '[submodule "vendor/scholia"]\n'
-        "\tpath = vendor/scholia\n"
-        "\turl = git@example.test:scholia.git\n",
+        '[submodule "vendor/delta"]\n'
+        "\tpath = vendor/delta\n"
+        "\turl = git@example.test:delta.git\n",
         encoding="utf-8",
     )
 
-    [edge] = scan_gitmodules(tmp_path, {"scholia"})
+    [edge] = scan_gitmodules(tmp_path, {"delta"})
 
     assert edge.kind is DependencyKind.CONTENT_SUBMODULE
-    assert edge.source_declaration == '.gitmodules:submodule "vendor/scholia"'
+    assert edge.source_declaration == '.gitmodules:submodule "vendor/delta"'
     assert edge.mechanism is DependencyMechanism.GIT_SUBMODULE
     assert edge.version_policy == "pinned_commit"
     assert edge.optional is False
     assert edge.provenance is EdgeProvenance.AUTOMATIC
-    assert edge.integration_path == "vendor/scholia"
+    assert edge.integration_path == "vendor/delta"
 
 
 def test_graph_applies_semantic_override_and_adds_workspace_edges(
@@ -97,14 +97,14 @@ def test_graph_applies_semantic_override_and_adds_workspace_edges(
     manifest_dir = tmp_path / "dev"
     manifest_dir.mkdir()
     alpha = ProjectMetadata(name="alpha", path=tmp_path / "alpha")
-    ktisma = ProjectMetadata(name="ktisma", path=tmp_path / "ktisma")
-    inventory = ProjectInventory(projects=(alpha, ktisma))
+    gamma = ProjectMetadata(name="gamma", path=tmp_path / "gamma")
+    inventory = ProjectInventory(projects=(alpha, gamma))
     manifest = default_workspace_manifest(manifest_dir)
     manifest = replace(
         manifest,
         integrations=IntegrationsConfig(
             canonical_mechanisms={
-                "ktisma": CanonicalMechanism(
+                "gamma": CanonicalMechanism(
                     type="tool",
                     mechanism="git_submodule",
                     edge_kind="build/tooling",
@@ -126,14 +126,14 @@ def test_graph_applies_semantic_override_and_adds_workspace_edges(
             return [
                 DependencyEdge(
                     dependent="alpha",
-                    dependency="ktisma",
+                    dependency="gamma",
                     kind=DependencyKind.CONTENT_SUBMODULE,
                     mechanism=DependencyMechanism.GIT_SUBMODULE,
-                    source_declaration='.gitmodules:submodule "vendor/ktisma"',
+                    source_declaration='.gitmodules:submodule "vendor/gamma"',
                     version_policy="pinned_commit",
                     optional=False,
                     provenance=EdgeProvenance.AUTOMATIC,
-                    integration_path="vendor/ktisma",
+                    integration_path="vendor/gamma",
                 )
             ]
 
@@ -144,7 +144,7 @@ def test_graph_applies_semantic_override_and_adds_workspace_edges(
     containment = [
         edge for edge in graph.detected if edge.kind is DependencyKind.WORKSPACE_CONTAINMENT
     ]
-    assert {edge.dependency for edge in containment} == {"alpha", "ktisma"}
+    assert {edge.dependency for edge in containment} == {"alpha", "gamma"}
     assert all(edge.dependent == "dev" for edge in containment)
     assert all(edge.mechanism is DependencyMechanism.WORKSPACE_DISCOVERY for edge in containment)
 
@@ -184,13 +184,13 @@ def test_manual_edge_replaces_automatic_edge_for_the_same_pair(tmp_path: Path) -
             manual_edges=(
                 ManualEdge(
                     dependent="documentation",
-                    dependency="scholia",
+                    dependency="delta",
                     kind="content/submodule",
                     mechanism="git_submodule",
                     source_declaration="stelion.yml:dependencies.manual_edges[0]",
                     version_policy="pinned_commit",
                     optional=False,
-                    integration_path="vendor/scholia",
+                    integration_path="vendor/delta",
                 ),
             ),
         ),
@@ -207,14 +207,14 @@ def test_manual_edge_replaces_automatic_edge_for_the_same_pair(tmp_path: Path) -
             return [
                 DependencyEdge(
                     dependent=project_name,
-                    dependency="scholia",
+                    dependency="delta",
                     kind=DependencyKind.BUILD_TOOLING,
                     mechanism=DependencyMechanism.GIT_SUBMODULE,
-                    source_declaration='.gitmodules:submodule "vendor/scholia"',
+                    source_declaration='.gitmodules:submodule "vendor/delta"',
                     version_policy="pinned_commit",
                     optional=False,
                     provenance=EdgeProvenance.AUTOMATIC,
-                    integration_path="vendor/scholia",
+                    integration_path="vendor/delta",
                 )
             ]
 
@@ -223,9 +223,9 @@ def test_manual_edge_replaces_automatic_edge_for_the_same_pair(tmp_path: Path) -
         ProjectInventory(projects=consumers),
         (Scanner(),),
     )
-    scholia_edges = [edge for edge in graph.all_edges if edge.dependency == "scholia"]
+    delta_edges = [edge for edge in graph.all_edges if edge.dependency == "delta"]
 
-    assert [(edge.dependent, edge.kind, edge.provenance) for edge in scholia_edges] == [
+    assert [(edge.dependent, edge.kind, edge.provenance) for edge in delta_edges] == [
         ("analysis", DependencyKind.BUILD_TOOLING, EdgeProvenance.AUTOMATIC),
         ("documentation", DependencyKind.CONTENT_SUBMODULE, EdgeProvenance.MANUAL),
     ]
@@ -261,14 +261,14 @@ def test_dependency_yaml_uses_one_complete_edge_schema() -> None:
     """Generated records must answer every required question without section context."""
     edge = DependencyEdge(
         dependent="alpha",
-        dependency="morpha",
+        dependency="beta",
         kind=DependencyKind.RUNTIME_PACKAGE,
         mechanism=DependencyMechanism.EDITABLE_PIP,
-        source_declaration="environment.yml:pip:-e ../morpha",
+        source_declaration="environment.yml:pip:-e ../beta",
         version_policy="workspace_checkout",
         optional=False,
         provenance=EdgeProvenance.AUTOMATIC,
-        integration_path="-e ../morpha",
+        integration_path="-e ../beta",
     )
 
     rendered = render_dependency_yaml(DependencyGraph(detected=(edge,)))
@@ -278,14 +278,14 @@ def test_dependency_yaml_uses_one_complete_edge_schema() -> None:
     assert parsed["edges"] == [
         {
             "dependent": "alpha",
-            "dependency": "morpha",
+            "dependency": "beta",
             "kind": "runtime/package",
-            "source_declaration": "environment.yml:pip:-e ../morpha",
+            "source_declaration": "environment.yml:pip:-e ../beta",
             "mechanism": "editable_pip",
             "version_policy": "workspace_checkout",
             "optional": False,
             "provenance": "automatic",
-            "integration_path": "-e ../morpha",
+            "integration_path": "-e ../beta",
         }
     ]
 
@@ -296,9 +296,9 @@ def test_legacy_manual_detail_is_migrated_to_canonical_fields(tmp_path: Path) ->
     raw["dependencies"]["manual_edges"] = [
         {
             "dependent": "alpha",
-            "dependency": "scholia",
+            "dependency": "delta",
             "mechanism": "git_submodule",
-            "detail": "vendor/scholia",
+            "detail": "vendor/delta",
         }
     ]
 
@@ -309,7 +309,7 @@ def test_legacy_manual_detail_is_migrated_to_canonical_fields(tmp_path: Path) ->
     assert edge.source_declaration == "stelion.yml:dependencies.manual_edges[0]"
     assert edge.version_policy == "pinned_commit"
     assert edge.optional is False
-    assert edge.integration_path == "vendor/scholia"
+    assert edge.integration_path == "vendor/delta"
 
 
 def test_manual_edge_rejects_non_boolean_optionality(tmp_path: Path) -> None:
@@ -319,7 +319,7 @@ def test_manual_edge_rejects_non_boolean_optionality(tmp_path: Path) -> None:
         "manual_edges": [
             {
                 "dependent": "alpha",
-                "dependency": "morpha",
+                "dependency": "beta",
                 "kind": "runtime/package",
                 "mechanism": "editable_pip",
                 "source_declaration": "pyproject.toml:project.dependencies",
@@ -352,7 +352,7 @@ def test_manifest_rejects_unknown_edge_vocabulary(
     raw = manifest_to_dict(default_workspace_manifest(tmp_path))
     if section == "integration":
         raw["integrations"]["canonical_mechanisms"] = {
-            "morpha": {
+            "beta": {
                 "type": "library",
                 "mechanism": "editable_pip",
                 field: value,
@@ -362,10 +362,10 @@ def test_manifest_rejects_unknown_edge_vocabulary(
         raw["dependencies"]["manual_edges"] = [
             {
                 "dependent": "alpha",
-                "dependency": "morpha",
+                "dependency": "beta",
                 "kind": "runtime/package",
                 "mechanism": "editable_pip",
-                "source_declaration": "environment.yml:pip:-e ../morpha",
+                "source_declaration": "environment.yml:pip:-e ../beta",
                 "version_policy": "workspace_checkout",
                 field: value,
             }

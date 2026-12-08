@@ -23,14 +23,14 @@ def test_nested_mappings_merge_while_sequences_replace() -> None:
         "defaults": {"license": "GPL-3.0-or-later"},
     }
     overlay = {
-        "discovery": {"scan_dirs": ["../projects", "../research"]},
+        "discovery": {"scan_dirs": ["../projects", "../notes"]},
     }
 
     merged = merge_manifest_mappings(base, overlay)
 
     assert merged == {
         "discovery": {
-            "scan_dirs": ["../projects", "../research"],
+            "scan_dirs": ["../projects", "../notes"],
             "exclude": ["dev"],
         },
         "defaults": {"license": "GPL-3.0-or-later"},

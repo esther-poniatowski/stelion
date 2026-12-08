@@ -209,10 +209,10 @@ def test_workspace_manifest_rejects_unknown_keys_at_codec_boundary(
 
 
 def test_default_manifest_stays_serializable_through_codec(tmp_path: Path) -> None:
-    manifest = default_workspace_manifest(tmp_path, github_user="eresther")
+    manifest = default_workspace_manifest(tmp_path, github_user="lab")
     raw = manifest_to_dict(manifest)
 
-    assert raw["defaults"]["github_user"] == "eresther"
+    assert raw["defaults"]["github_user"] == "lab"
     assert raw["discovery"]["scan_dirs"] == ["../"]
 
 

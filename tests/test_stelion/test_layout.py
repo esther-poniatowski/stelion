@@ -70,36 +70,36 @@ LAYOUT = {
     "_schema": "stelion:layout@1",
     "extends": "project",
     "exclude": ["archive/**"],
-    "areas": {"foundations": "foundations", "projects": "projects", "artifacts": "artifacts"},
+    "areas": {"notes": "notes", "work": "work", "items": "items"},
     "folders": [
         {
-            "id": "artifact",
-            "match": "artifacts/*",
-            "when": {"file": "_index.md", "key": "index_type", "equals": "artifact"},
-            "requires": ["outline", "brief"],
-            "phases": "phase",
+            "id": "item",
+            "match": "items/*",
+            "when": {"file": "index.md", "key": "type", "equals": "item"},
+            "requires": ["plan", "memo"],
+            "phases": "step",
         },
-        {"id": "phase", "match": "artifacts/*/*"},
+        {"id": "step", "match": "items/*/*"},
     ],
     "kinds": [
         {
-            "id": "outline",
-            "name": "^outline\\.md$",
-            "in": ["artifact", "phase"],
-            "role": "outline",
-            "within": ["artifacts/**"],
-            "skeleton": "skeletons/outline.md",
+            "id": "plan",
+            "name": "^plan\\.md$",
+            "in": ["item", "step"],
+            "role": "plan",
+            "within": ["items/**"],
+            "skeleton": "skeletons/plan.md",
         },
-        {"id": "brief", "name": "^brief\\.md$", "in": ["artifact", "phase"]},
+        {"id": "memo", "name": "^memo\\.md$", "in": ["item", "step"]},
     ],
-    "roles": {"everywhere": ["index"], "by_area": {"foundations": ["definition"]}, "open": []},
-    "links": {"forbidden": [{"id": "stand-alone", "from": "foundations", "to": ["projects"]}]},
+    "roles": {"everywhere": ["index"], "by_area": {"notes": ["term"]}, "open": []},
+    "links": {"forbidden": [{"id": "one-way", "from": "notes", "to": ["work"]}]},
     "retired": [{"prefix": "old/", "retained_in": ["NOTES.txt"]}],
     "tree": {
         "root": [
-            {"name": "foundations", "folder": True},
-            {"name": "projects", "folder": True},
-            {"name": "artifacts", "folder": True},
+            {"name": "notes", "folder": True},
+            {"name": "work", "folder": True},
+            {"name": "items", "folder": True},
             {"name": "skeletons", "folder": True},
             {"name": "NOTES.txt"},
             {"name": "layout.yml"},
@@ -112,20 +112,20 @@ LAYOUT = {
 FILES = {
     "README.md": "# Repository\n",
     "NOTES.txt": "old/ was retired\n",
-    "skeletons/outline.md": "## Parts\n## Notes\n",
-    "artifacts/talk/_index.md": "---\nrole: index\nindex_type: artifact\n---\n",
-    "artifacts/talk/outline.md": "---\nrole: outline\n---\n## Notes\n## Parts\n",
-    "artifacts/talk/v1/brief.md": "---\nrole: spec\n---\n",
-    "artifacts/talk/v2/draft.txt": "a phase without a brief\n",
-    "artifacts/plain/outline.md": "---\nrole: outline\n---\n",
-    "foundations/a.md": "---\nrole: definition\n---\nSee [b](../projects/b.md) and old/a.md.\n",
-    "foundations/c.md": "---\nrole: definition\n---\nSee [gone](../projects/gone.md).\n",
-    "projects/b.md": "---\nrole: definition\n---\n",
+    "skeletons/plan.md": "## A\n## B\n",
+    "items/talk/index.md": "---\nrole: index\ntype: item\n---\n",
+    "items/talk/plan.md": "---\nrole: plan\n---\n## B\n## A\n",
+    "items/talk/v1/memo.md": "---\nrole: other\n---\n",
+    "items/talk/v2/draft.txt": "a step without a memo\n",
+    "items/plain/plan.md": "---\nrole: plan\n---\n",
+    "notes/a.md": "---\nrole: term\n---\nSee [b](../work/b.md) and old/a.md.\n",
+    "notes/c.md": "---\nrole: term\n---\nSee [gone](../work/gone.md).\n",
+    "work/b.md": "---\nrole: term\n---\n",
     "src/pkg/run.py": "VALUE = 1\n",
     "scripts/run.py": "VALUE = 1\n",
     "data/table.csv": "a,b\n" * 400,
     "stray.txt": "stray\n",
-    "archive/old.md": "---\nrole: definition\n---\n",
+    "archive/old.md": "---\nrole: term\n---\n",
 }
 
 
@@ -149,13 +149,13 @@ def found(root: Path) -> set[tuple[str, str, str]]:
 def test_each_rule_reports_its_planted_instance(tmp_path: Path) -> None:
     """Every planted breach of the layout is reported, and nothing else."""
     assert found(tmp_path) == {
-        ("kind/sections", "artifacts/talk/outline.md", "outline"),
-        ("kind/placement", "artifacts/plain/outline.md", "outline"),
-        ("folder/missing-kind", "artifacts/talk/", "brief"),
-        ("role/area", "projects/b.md", "definition"),
-        ("link/direction", "foundations/a.md", "../projects/b.md"),
-        ("link/direction", "foundations/c.md", "../projects/gone.md"),
-        ("path/retired", "foundations/a.md", "old/"),
+        ("kind/sections", "items/talk/plan.md", "plan"),
+        ("kind/placement", "items/plain/plan.md", "plan"),
+        ("folder/missing-kind", "items/talk/", "memo"),
+        ("role/area", "work/b.md", "term"),
+        ("link/direction", "notes/a.md", "../work/b.md"),
+        ("link/direction", "notes/c.md", "../work/gone.md"),
+        ("path/retired", "notes/a.md", "old/"),
         ("tree/missing-root-entry", "LICENSE", "LICENSE"),
         ("tree/unknown-root-entry", "scripts/", "scripts"),
         ("tree/unknown-root-entry", "stray.txt", "stray.txt"),
@@ -168,17 +168,17 @@ def test_each_rule_reports_its_planted_instance(tmp_path: Path) -> None:
 def test_a_kind_declaring_another_role_is_reported(tmp_path: Path) -> None:
     layout = dict(LAYOUT)
     layout["kinds"] = [dict(kind) for kind in LAYOUT["kinds"]]
-    layout["kinds"][1]["role"] = "brief"
+    layout["kinds"][1]["role"] = "memo"
     path = repository(tmp_path, layout)
     findings = check_layout(load_layout(path), tmp_path, FakeReader(tmp_path))
-    assert ("kind/role", "artifacts/talk/v1/brief.md") in {
+    assert ("kind/role", "items/talk/v1/memo.md") in {
         (item.rule.identifier, item.path) for item in findings
     }
 
 
 def test_exempt_files_escape_the_rules_of_notes(tmp_path: Path) -> None:
     layout = load_layout(repository(tmp_path))
-    findings = check_layout(layout, tmp_path, FakeReader(tmp_path, exempt=("projects/",)))
+    findings = check_layout(layout, tmp_path, FakeReader(tmp_path, exempt=("work/",)))
     assert "role/area" not in {item.rule.identifier for item in findings}
 
 
@@ -215,7 +215,7 @@ def test_the_default_layout_extends_and_is_overridden(tmp_path: Path) -> None:
     layout = load_layout(repository(tmp_path))
     names = {entry.name: entry for entry in layout.root}
     assert names["README.md"].required and names["LICENSE"].required
-    assert "foundations" in names and layout.untracked == ("data/**", "config/local/**")
+    assert "notes" in names and layout.untracked == ("data/**", "config/local/**")
 
 
 def test_headings_skip_fenced_code() -> None:
@@ -231,7 +231,7 @@ def checked_paths(root: Path, monkeypatch: pytest.MonkeyPatch, *options: str) ->
     repository(root)
     (root / ANAGRAPHE_CONFIG).parent.mkdir(parents=True)
     (root / ANAGRAPHE_CONFIG).write_text(
-        "_schema: anagraphe:configuration@3\nexclude:\n  paths:\n    - projects/\n",
+        "_schema: anagraphe:configuration@3\nexclude:\n  paths:\n    - work/\n",
         encoding="utf-8",
     )
     monkeypatch.chdir(root)
@@ -254,8 +254,8 @@ def test_the_named_configuration_of_anagraphe_applies(
     """The exclusion declared in a file outside the accepted places applies once it is named."""
     status, log = checked_paths(tmp_path, monkeypatch, "--anagraphe-config", ANAGRAPHE_CONFIG)
     assert status == 1
-    assert ("role/area", "projects/b.md") not in rule_paths(log)
-    assert ("link/direction", "foundations/a.md") in rule_paths(log)
+    assert ("role/area", "work/b.md") not in rule_paths(log)
+    assert ("link/direction", "notes/a.md") in rule_paths(log)
 
 
 def test_a_configuration_outside_the_accepted_places_is_not_read(
@@ -263,7 +263,7 @@ def test_a_configuration_outside_the_accepted_places_is_not_read(
 ) -> None:
     status, log = checked_paths(tmp_path, monkeypatch)
     assert status == 1
-    assert ("role/area", "projects/b.md") in rule_paths(log)
+    assert ("role/area", "work/b.md") in rule_paths(log)
 
 
 def test_a_missing_configuration_of_anagraphe_stops_the_check(
