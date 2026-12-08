@@ -70,6 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The modules of `stelion.workspace` pass the formatter, the linter and the type checker of the CI.
   The linter bounds the size of functions and classes by the largest values that the code reaches.
   The behaviour of the commands is unchanged.
+- The tests and the docstrings replace the samples taken from consumers by neutral ones. The test
+  layout no longer reproduces the areas, folders, kinds and roles of a consumer repository, the
+  dependency tests name the projects `alpha` to `delta`, and the manifest tests use the account
+  `lab`. Each test keeps the case that it checks, and no behaviour changes.
 
 ### Removed
 

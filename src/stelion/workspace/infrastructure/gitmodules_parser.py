@@ -40,7 +40,7 @@ def scan_gitmodules(project_dir: Path, all_project_names: set[str]) -> list[Depe
     edges: list[DependencyEdge] = []
     for section in parser.sections():
         submodule_path = parser.get(section, "path", fallback="")
-        # Extract the bare project name from the submodule path (e.g. "vendor/scholia" -> "scholia")
+        # Extract the bare project name from the submodule path (e.g. "vendor/example" -> "example")
         dep_name = Path(submodule_path).name if submodule_path else ""
 
         if dep_name in all_project_names:

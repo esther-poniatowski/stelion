@@ -141,8 +141,8 @@ def headings(text: str) -> list[str]:
 
     Examples
     --------
-    >>> headings("## Parts\\n```\\n## Not one\\n```\\n## Notes\\n")
-    ['Parts', 'Notes']
+    >>> headings("## A\\n```\\n## Not one\\n```\\n## B\\n")
+    ['A', 'B']
     """
     found, fenced = [], False
     for line in text.splitlines():
@@ -159,9 +159,9 @@ def follows(sections: Sequence[str], skeleton: Sequence[str]) -> bool:
 
     Examples
     --------
-    >>> follows(["Parts", "Notes"], ["Parts", "Excluded", "Notes"])
+    >>> follows(["A", "C"], ["A", "B", "C"])
     True
-    >>> follows(["Notes", "Parts"], ["Parts", "Notes"])
+    >>> follows(["B", "A"], ["A", "B"])
     False
     """
     position = 0
