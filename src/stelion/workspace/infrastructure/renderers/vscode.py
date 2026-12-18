@@ -84,8 +84,7 @@ class VSCodeWorkspaceFileRenderer:
                 with open(source_path, encoding="utf-8") as f:
                     settings = json.load(f)
 
-        settings.update(manifest.vscode.settings_overrides)
-        return settings
+        return {**settings, **manifest.vscode.settings_overrides}
 
     def _load_extensions(self, manifest: WorkspaceManifest) -> list[str]:
         """Load VS Code extension recommendations from the configured source.
