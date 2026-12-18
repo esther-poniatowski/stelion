@@ -550,7 +550,7 @@ Whether to skip side effects.
 
 <a id="stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest"></a>
 
-### *class* stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest(manifest_dir, name, description, template, defaults, discovery_scan_dirs, destination_root=None, initialize_git=True, dry_run=False)
+### *class* stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest(manifest_dir, name, description, template, defaults, discovery_scan_dirs, parent_dir=None, initialize_git=True, dry_run=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -560,7 +560,7 @@ High-level request for bootstrapping a project within a workspace.
 
 #### manifest_dir *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)*
 
-Absolute path to the workspace manifest directory.
+Absolute root of the workspace, against which the paths of the manifest are resolved.
 
 <a id="stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest.name"></a>
 
@@ -592,11 +592,11 @@ Ecosystem-level defaults from the manifest.
 
 Scan directories declared in the manifest discovery section.
 
-<a id="stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest.destination_root"></a>
+<a id="stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest.parent_dir"></a>
 
-#### destination_root *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+#### parent_dir *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
 
-Override for the destination scan directory.
+Folder that receives the new project; one of the scan directories. Defaults to the first.
 
 <a id="stelion.workspace.application.bootstrap.WorkspaceBootstrapRequest.initialize_git"></a>
 
@@ -663,15 +663,16 @@ Substitute placeholders in all files under a directory.
 
 <a id="stelion.workspace.application.bootstrap.BootstrapServices.rename_paths"></a>
 
-#### rename_paths *: [Callable](https://docs.python.org/3/library/typing.html#typing.Callable)[[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]], [int](https://docs.python.org/3/builtins/functions.html#int)]*
+#### rename_paths *: [Callable](https://docs.python.org/3/library/typing.html#typing.Callable)[[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]], [int](https://docs.python.org/3/builtins/functions.html#int)]*
 
 Rename files and directories using the bindings.
 
 <a id="stelion.workspace.application.bootstrap.BootstrapServices.init_repository"></a>
 
-#### init_repository *: [Callable](https://docs.python.org/3/library/typing.html#typing.Callable)[[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)], [None](https://docs.python.org/3/builtins/constants.html#None)]*
+#### init_repository *: [Callable](https://docs.python.org/3/library/typing.html#typing.Callable)[[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], [None](https://docs.python.org/3/builtins/constants.html#None)]*
 
-Initialize a git repository in the given directory.
+Initialize a git repository in the given directory, naming the template in its first
+commit.
 
 <a id="stelion.workspace.application.bootstrap.plan_bootstrap_request"></a>
 
@@ -822,7 +823,7 @@ Alphabetical list of discovered project names.
 
 <a id="stelion.workspace.application.manifest_init.initialize_default_manifest"></a>
 
-### stelion.workspace.application.manifest_init.initialize_default_manifest(manifest_path, extractor, services, \*, dry_run=False)
+### stelion.workspace.application.manifest_init.initialize_default_manifest(manifest_path, extractor, services, \*, dry_run=False, root=None)
 
 Build and optionally persist a default manifest for a new workspace.
 
@@ -831,6 +832,8 @@ Build and optionally persist a default manifest for a new workspace.
   * **extractor** ([*MetadataExtractor*](#stelion.workspace.application.protocols.MetadataExtractor)) – Infrastructure extractor for project metadata.
   * **services** ([*ManifestInitServices*](#stelion.workspace.application.manifest_init.ManifestInitServices)) – Injected collaborators.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – If True, skip writing the manifest to disk.
+  * **root** (*Path* *|* *None*) – Root of the workspace, from which projects are discovered. Defaults to the folder of the
+    manifest.
 * **Returns:**
   Result containing the manifest, inventory, and write status.
 * **Return type:**
@@ -1003,7 +1006,9 @@ needs updating before the single context build.
   * **manifest** ([*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest)) – Current workspace manifest.
   * **extractor** ([*MetadataExtractor*](#stelion.workspace.application.protocols.MetadataExtractor)) – Infrastructure extractor for project metadata.
   * **discover** (*Callable* *[* *[*[*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest) *]* *,* [*ProjectInventory*](workspace-domain.md#stelion.workspace.domain.project.ProjectInventory) *]*) – Callable to discover projects from a manifest.
-  * **build_context_and_generate** (*Callable* *[* *[*[*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest) *]* *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*ProjectInventory*](workspace-domain.md#stelion.workspace.domain.project.ProjectInventory) *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*GenerationResult*](#stelion.workspace.application.generation.GenerationResult) *,*  *...* *]* *]* *]*) – Callable to build the workspace context and generate artifacts.
+  * **build_context_and_generate** (*Callable*) – Callable to build the workspace context and generate artifacts. It takes a
+    `WorkspaceManifest` and returns a `ProjectInventory` and a tuple of
+    `GenerationResult`.
   * **persist_manifest** (*Callable* *[* *[**Path* *,* [*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest) *]* *,* *None* *]*) – Callable to write the manifest to disk.
 * **Returns:**
   Full outcome including manifest update and generated artifacts.

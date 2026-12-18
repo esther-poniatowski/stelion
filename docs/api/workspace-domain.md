@@ -660,7 +660,10 @@ Expected reference documents in the workspace.
 
 #### manifest_dir *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)*
 
-Directory containing the manifest file.
+Root of the workspace, against which the paths written in the manifest are resolved.
+
+The manifest lies at the root, in its `.config/` or `config/` folder, or in a folder named
+by `--config`, so this folder is not always the folder of the manifest file.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.with_added_extra_path"></a>
 

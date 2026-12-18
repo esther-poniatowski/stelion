@@ -175,29 +175,45 @@ Build the collaborators for initializing a workspace manifest.
 
 <a id="stelion.workspace.composition.resolve_manifest"></a>
 
-### stelion.workspace.composition.resolve_manifest(manifest_path)
+### stelion.workspace.composition.resolve_manifest(manifest_path, root=None)
 
 Load and return a validated workspace manifest.
 
 * **Parameters:**
-  **manifest_path** (*Path*) – Path to the workspace manifest file.
+  * **manifest_path** (*Path*) – Path to the workspace manifest file.
+  * **root** (*Path* *|* *None*) – Root of the workspace, against which the paths of the manifest are resolved. Defaults to
+    the folder of the manifest.
 * **Returns:**
   The parsed and validated manifest.
 * **Return type:**
   [WorkspaceManifest](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest)
 
+<a id="stelion.workspace.composition.resolve_settings"></a>
+
+### stelion.workspace.composition.resolve_settings(location)
+
+Load the configuration file of a located workspace, or build the built-in defaults.
+
+* **Parameters:**
+  **location** ([*SettingsLocation*](workspace-infrastructure.md#stelion.workspace.infrastructure.settings_locator.SettingsLocation)) – Root and configuration file resolved by `locate_settings()`.
+* **Returns:**
+  The manifest read from the configuration file, or the canonical defaults for the root when
+  the workspace has no configuration file.
+* **Return type:**
+  [WorkspaceManifest](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest)
+
 <a id="stelion.workspace.composition.compose_workspace_manifest"></a>
 
-### stelion.workspace.composition.compose_workspace_manifest(overlay_path, manifest_path)
+### stelion.workspace.composition.compose_workspace_manifest(overlay_path, root)
 
 Compose and validate a consumer overlay against canonical defaults.
 
-The destination path determines path-sensitive defaults such as the workspace
+The root of the workspace determines path-sensitive defaults such as the workspace
 name. The overlay remains independent of Stelion’s complete manifest shape.
 
 * **Parameters:**
   * **overlay_path** (*Path*) – YAML mapping containing consumer-specific manifest values.
-  * **manifest_path** (*Path*) – Destination of the complete rendered manifest.
+  * **root** (*Path*) – Root of the workspace that the complete manifest configures.
 * **Returns:**
   Complete typed manifest after default composition and validation.
 * **Return type:**
@@ -205,13 +221,13 @@ name. The overlay remains independent of Stelion’s complete manifest shape.
 
 <a id="stelion.workspace.composition.render_workspace_manifest"></a>
 
-### stelion.workspace.composition.render_workspace_manifest(overlay_path, manifest_path)
+### stelion.workspace.composition.render_workspace_manifest(overlay_path, root)
 
 Render a validated complete manifest from a consumer overlay.
 
 * **Parameters:**
   * **overlay_path** (*Path*) – YAML mapping containing consumer-specific manifest values.
-  * **manifest_path** (*Path*) – Destination path used to resolve path-sensitive defaults.
+  * **root** (*Path*) – Root of the workspace, used to resolve path-sensitive defaults.
 * **Returns:**
   Complete canonical YAML manifest.
 * **Return type:**
@@ -236,7 +252,7 @@ specs with the dependency-graph builder and the shared-environment merger.
 
 <a id="stelion.workspace.composition.initialize_workspace_manifest"></a>
 
-### stelion.workspace.composition.initialize_workspace_manifest(manifest_path, services, \*, dry_run=False)
+### stelion.workspace.composition.initialize_workspace_manifest(manifest_path, services, \*, dry_run=False, root=None)
 
 Create and optionally write a default manifest for a new workspace.
 
@@ -244,6 +260,7 @@ Create and optionally write a default manifest for a new workspace.
   * **manifest_path** (*Path*) – Destination path for the new manifest file.
   * **services** ([*WorkspaceServices*](#stelion.workspace.composition.WorkspaceServices)) – Infrastructure services providing the file writer.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – If True, build the manifest without writing to disk.
+  * **root** (*Path* *|* *None*) – Root of the workspace. Defaults to the folder of the manifest.
 * **Returns:**
   The generated manifest, discovered inventory, and write status.
 * **Return type:**
@@ -312,7 +329,7 @@ List generation target output paths (backward-compatible alias).
 
 <a id="stelion.workspace.composition.register_workspace_project"></a>
 
-### stelion.workspace.composition.register_workspace_project(manifest_path, project_dir, services)
+### stelion.workspace.composition.register_workspace_project(manifest_path, project_dir, services, \*, root=None, confirm_manifest_rewrite=None)
 
 Register a project, persist manifest updates, and regenerate artifacts.
 
@@ -325,6 +342,10 @@ manifest persistence).
   * **manifest_path** (*Path*) – Path to the workspace manifest file.
   * **project_dir** (*Path*) – Directory of the project to register.
   * **services** ([*WorkspaceServices*](#stelion.workspace.composition.WorkspaceServices)) – Infrastructure services for discovery, generation, and persistence.
+  * **root** (*Path* *|* *None*) – Root of the workspace. Defaults to the folder of the manifest.
+  * **confirm_manifest_rewrite** (*Callable* *[* *[**Path* *]* *,* *None* *]*  *|* *None*) – Called with the path of an existing manifest before the registration rewrites it. The
+    callable stops the registration by raising; a manifest that does not exist yet is
+    created without a call.
 * **Returns:**
   Registration outcome including manifest, project, and generated artifacts.
 * **Return type:**

@@ -14,70 +14,89 @@ Typer command group for workspace management.
 
 <a id="stelion.workspace.adapters.commands.workspace_render_manifest"></a>
 
-### stelion.workspace.adapters.commands.workspace_render_manifest(overlay=<typer.models.ArgumentInfo object>, output=<typer.models.OptionInfo object>, manifest_dir=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_render_manifest(overlay=<typer.models.ArgumentInfo object>, output=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>)
 
 Compose canonical defaults with a consumer overlay.
 
+The root of the workspace that the manifest configures determines its path-sensitive
+defaults, such as the workspace name; it may differ from the folder of *output* when the
+output is staged elsewhere.
+
 * **Parameters:**
   * **overlay** (*Path*) – YAML mapping containing consumer-specific values.
-  * **output** (*Path*) – Destination for the complete validated manifest.
-  * **manifest_dir** (*Path* *|* *None*) – Final workspace directory when *output* is a staging path.
+  * **output** (*Path* *|* *None*) – Destination for the complete validated manifest, or `None` for the standard output.
+  * **root** (*Path* *|* *None*) – Root of the workspace that the manifest configures.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Print the result without writing *output*.
 
 <a id="stelion.workspace.adapters.commands.workspace_init"></a>
 
-### stelion.workspace.adapters.commands.workspace_init(manifest=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_init(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>)
 
-Initialize or regenerate a workspace from its manifest.
+Initialize or regenerate a workspace from its configuration file.
+
+Without a configuration file, the command writes `stelion.yml` at the root with the
+auto-discovered projects. With a configuration file, it regenerates every workspace artifact.
 
 * **Parameters:**
-  * **manifest** (*Path*) – Path to the workspace manifest file.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview actions without writing.
 
 <a id="stelion.workspace.adapters.commands.workspace_sync"></a>
 
-### stelion.workspace.adapters.commands.workspace_sync(manifest=<typer.models.OptionInfo object>, target=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, force=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_sync(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>, target=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>)
 
 Re-scan projects and update generated workspace files.
 
+The generated files are derived from the configuration file and the projects, so the command
+overwrites them whenever their content changes.
+
 * **Parameters:**
-  * **manifest** (*Path*) – Path to the workspace manifest file.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
   * **target** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Single generation target to sync.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview without writing.
-  * **force** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Overwrite even if current.
 
 <a id="stelion.workspace.adapters.commands.workspace_register"></a>
 
-### stelion.workspace.adapters.commands.workspace_register(path=<typer.models.ArgumentInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_register(path=<typer.models.ArgumentInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>, yes=<typer.models.OptionInfo object>)
 
 Register an existing project into workspace artifacts.
 
+When the project lies outside the discovery scan directories, the command adds it to
+`discovery.extra_paths` and rewrites the configuration file in canonical form, which drops its
+comments. It asks for a confirmation on a terminal before that rewrite.
+
 * **Parameters:**
-  * **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path to the project directory.
-  * **manifest** (*Path*) – Path to the workspace manifest file.
+  * **path** (*Path*) – Path to the project directory.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
+  * **yes** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Answer yes to the confirmation.
 
 <a id="stelion.workspace.adapters.commands.workspace_new"></a>
 
-### stelion.workspace.adapters.commands.workspace_new(name=<typer.models.ArgumentInfo object>, description=<typer.models.ArgumentInfo object>, manifest=<typer.models.OptionInfo object>, destination=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, no_git=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_new(name=<typer.models.ArgumentInfo object>, description=<typer.models.ArgumentInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>, parent=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, no_git=<typer.models.OptionInfo object>)
 
 Bootstrap a new project from the template.
 
 * **Parameters:**
   * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Project name (lowercase, underscores).
   * **description** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – One-line project description.
-  * **manifest** (*Path*) – Path to the workspace manifest file.
-  * **destination** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Target discovery root relative to the manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
+  * **parent** (*Path* *|* *None*) – Folder that receives the new project, read from the current folder.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview without writing.
   * **no_git** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Skip git init.
 
 <a id="stelion.workspace.adapters.commands.workspace_status"></a>
 
-### stelion.workspace.adapters.commands.workspace_status(manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.commands.workspace_status(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
-Show which generated files are out of date.
+Show which generated files are out of date, and exit with status 1 when one is.
 
 * **Parameters:**
-  **manifest** (*Path*) – Path to the workspace manifest file.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="module-stelion.workspace.adapters.bulk_commands"></a>
 
@@ -89,7 +108,7 @@ Typer commands for bulk operations across workspace projects.
 
 <a id="stelion.workspace.adapters.bulk_commands.workspace_exec"></a>
 
-### stelion.workspace.adapters.bulk_commands.workspace_exec(command=<typer.models.ArgumentInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.bulk_commands.workspace_exec(command=<typer.models.ArgumentInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Run an arbitrary shell command in each project directory.
 
@@ -100,11 +119,12 @@ Run an arbitrary shell command in each project directory.
   * **git_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Only include projects with a git repository.
   * **exclude** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Comma-separated project names to exclude.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview without executing.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="stelion.workspace.adapters.bulk_commands.workspace_commit"></a>
 
-### stelion.workspace.adapters.bulk_commands.workspace_commit(message=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.bulk_commands.workspace_commit(message=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Stage tracked changes and commit across projects.
 
@@ -115,11 +135,12 @@ Stage tracked changes and commit across projects.
   * **git_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Only include projects with a git repository.
   * **exclude** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Comma-separated project names to exclude.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview without executing.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="stelion.workspace.adapters.bulk_commands.workspace_push"></a>
 
-### stelion.workspace.adapters.bulk_commands.workspace_push(remote=<typer.models.OptionInfo object>, branch=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.bulk_commands.workspace_push(remote=<typer.models.OptionInfo object>, branch=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Push the current branch to a remote across projects.
 
@@ -131,7 +152,8 @@ Push the current branch to a remote across projects.
   * **git_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Only include projects with a git repository.
   * **exclude** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Comma-separated project names to exclude.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview without executing.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="module-stelion.workspace.adapters.comparison_commands"></a>
 
@@ -141,9 +163,25 @@ Push the current branch to a remote across projects.
 
 Typer commands for cross-project comparison.
 
+<a id="stelion.workspace.adapters.comparison_commands.ReportFormat"></a>
+
+### *class* stelion.workspace.adapters.comparison_commands.ReportFormat(\*values)
+
+Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
+
+Formats of a comparison report.
+
+<a id="stelion.workspace.adapters.comparison_commands.ReportFormat.TEXT"></a>
+
+#### TEXT *= 'text'*
+
+<a id="stelion.workspace.adapters.comparison_commands.ReportFormat.YAML"></a>
+
+#### YAML *= 'yaml'*
+
 <a id="stelion.workspace.adapters.comparison_commands.compare_tree"></a>
 
-### stelion.workspace.adapters.comparison_commands.compare_tree(subtree=<typer.models.OptionInfo object>, include=<typer.models.OptionInfo object>, exclude_pattern=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, instruction=<typer.models.OptionInfo object>, fmt=<typer.models.OptionInfo object>, output=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.comparison_commands.compare_tree(subtree=<typer.models.OptionInfo object>, include=<typer.models.OptionInfo object>, exclude_pattern=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, instruction=<typer.models.OptionInfo object>, fmt=<typer.models.OptionInfo object>, output=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Compare directory structures across projects.
 
@@ -156,13 +194,14 @@ Compare directory structures across projects.
   * **git_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Only include projects with a git repository.
   * **exclude** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Comma-separated project names to exclude.
   * **instruction** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Path to instruction YAML file.
-  * **fmt** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Output format (`"table"` or `"yaml"`).
+  * **fmt** ([*ReportFormat*](#stelion.workspace.adapters.comparison_commands.ReportFormat)) – Format of the report (`text` or `yaml`).
   * **output** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Save report to a file instead of printing.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="stelion.workspace.adapters.comparison_commands.compare_files_cmd"></a>
 
-### stelion.workspace.adapters.comparison_commands.compare_files_cmd(paths=<typer.models.ArgumentInfo object>, granularity=<typer.models.OptionInfo object>, reference=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, instruction=<typer.models.OptionInfo object>, fmt=<typer.models.OptionInfo object>, output=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.comparison_commands.compare_files_cmd(paths=<typer.models.ArgumentInfo object>, granularity=<typer.models.OptionInfo object>, reference=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, instruction=<typer.models.OptionInfo object>, fmt=<typer.models.OptionInfo object>, output=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Compare specific files across projects.
 
@@ -175,9 +214,10 @@ Compare specific files across projects.
   * **git_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Only include projects with a git repository.
   * **exclude** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Comma-separated project names to exclude.
   * **instruction** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Path to instruction YAML file.
-  * **fmt** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Output format (`"table"` or `"yaml"`).
+  * **fmt** ([*ReportFormat*](#stelion.workspace.adapters.comparison_commands.ReportFormat)) – Format of the report (`text` or `yaml`).
   * **output** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Save report to a file instead of printing.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
 <a id="module-stelion.workspace.adapters.submodule_commands"></a>
 
@@ -189,7 +229,7 @@ Typer command group for submodule operations.
 
 <a id="stelion.workspace.adapters.submodule_commands.submodule_sync"></a>
 
-### stelion.workspace.adapters.submodule_commands.submodule_sync(dependency=<typer.models.ArgumentInfo object>, from_source=<typer.models.OptionInfo object>, no_commit=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, manifest=<typer.models.OptionInfo object>, remote=<typer.models.OptionInfo object>, branch=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.submodule_commands.submodule_sync(dependency=<typer.models.ArgumentInfo object>, from_source=<typer.models.OptionInfo object>, no_commit=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>, remote=<typer.models.OptionInfo object>, branch=<typer.models.OptionInfo object>)
 
 Propagate a commit across all replicas of a submodule dependency.
 
@@ -198,6 +238,7 @@ Propagate a commit across all replicas of a submodule dependency.
   * **from_source** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Sync source: `"local"`, `"remote"`, or a superproject name.
   * **no_commit** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Update submodule pointers without committing.
   * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Preview updates without applying.
-  * **manifest** (*Path*) – Path to the workspace manifest.
+  * **root** (*Path* *|* *None*) – Root of the workspace.
+  * **config** (*Path* *|* *None*) – Configuration file of the workspace.
   * **remote** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Remote name (for remote origin).
   * **branch** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Branch name (for remote origin).

@@ -61,3 +61,11 @@ Raised when submodule synchronization cannot proceed.
 Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
 
 Raised when a comparison operation cannot proceed.
+
+<a id="stelion.workspace.exceptions.SettingsError"></a>
+
+### *exception* stelion.workspace.exceptions.SettingsError
+
+Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
+
+Raised when the configuration file of Stelion cannot be located without ambiguity.

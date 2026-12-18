@@ -214,7 +214,7 @@ against `bindings`.
 
 * **Parameters:**
   * **root** (*Path*) – Base directory containing the paths to rename.
-  * **renames** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Mapping from old relative path to new relative path template.
+  * **renames** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Mapping from old relative path to new relative path template.
   * **bindings** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Placeholder values used to resolve templates in rename targets.
   * **delimiters** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Opening and closing placeholder delimiters.
 * **Returns:**
@@ -286,12 +286,14 @@ Load a YAML mapping used as a manifest or manifest overlay.
 
 <a id="stelion.workspace.infrastructure.manifest_loader.load_manifest"></a>
 
-### stelion.workspace.infrastructure.manifest_loader.load_manifest(path)
+### stelion.workspace.infrastructure.manifest_loader.load_manifest(path, root=None)
 
 Load and validate a workspace manifest from a YAML file.
 
 * **Parameters:**
-  **path** (*Path*) – Absolute or relative path to `stelion.yml`.
+  * **path** (*Path*) – Absolute or relative path to `stelion.yml`.
+  * **root** (*Path* *|* *None*) – Root of the workspace, against which the paths written in the manifest are resolved.
+    Defaults to the folder of the manifest, for a manifest placed at the root.
 * **Returns:**
   Fully parsed and typed manifest.
 * **Return type:**
@@ -299,6 +301,95 @@ Load and validate a workspace manifest from a YAML file.
 * **Raises:**
   * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If the manifest file does not exist.
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If required fields are missing or invalid.
+
+<a id="module-stelion.workspace.infrastructure.settings_locator"></a>
+
+<a id="settings-locator"></a>
+
+## Settings Locator
+
+Locate the root of a workspace and the configuration file of Stelion, through Hodegos.
+
+Hodegos resolves both, as its specification states
+([https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)). The root is the
+folder from which Stelion finds its configuration file and resolves the paths written in that
+file. It is resolved in this order, which stops at the first answer:
+
+1. the folder given by the option `--root`;
+2. the folder named by the environment variable `STELION_ROOT`;
+3. the nearest folder, from the current folder upward, that holds `stelion.yml` at one of its
+   places;
+4. the current folder.
+
+The places of `stelion.yml` in a folder are, in order, the folder itself, its subfolder
+`.config/`, and its subfolder `config/`. A configuration file kept in any other folder is named
+by the option `--config`. When two places hold the file, the location is ambiguous and
+`SettingsError` names both files. A configuration file named explicitly must exist. Without
+any configuration file, Stelion runs on its built-in defaults.
+
+<a id="stelion.workspace.infrastructure.settings_locator.TOOL"></a>
+
+### stelion.workspace.infrastructure.settings_locator.TOOL *= Tool(name='stelion', extensions=('yml',), pyproject=False, stacked=False)*
+
+the file `stelion.yml` and the variable `STELION_ROOT`.
+
+* **Type:**
+  Convention of Stelion for Hodegos
+
+<a id="stelion.workspace.infrastructure.settings_locator.SETTINGS_FILE_NAME"></a>
+
+### stelion.workspace.infrastructure.settings_locator.SETTINGS_FILE_NAME *= 'stelion.yml'*
+
+Name of the configuration file of Stelion, written at the root when none exists.
+
+<a id="stelion.workspace.infrastructure.settings_locator.SettingsLocation"></a>
+
+### *class* stelion.workspace.infrastructure.settings_locator.SettingsLocation(root, settings_path)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Resolved root of a workspace and the configuration file found for it.
+
+<a id="stelion.workspace.infrastructure.settings_locator.SettingsLocation.root"></a>
+
+#### root *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)*
+
+Absolute root of the workspace.
+
+<a id="stelion.workspace.infrastructure.settings_locator.SettingsLocation.settings_path"></a>
+
+#### settings_path *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None)*
+
+Absolute path of the configuration file, or `None` when Stelion runs on its defaults.
+
+<a id="stelion.workspace.infrastructure.settings_locator.SettingsLocation.target_path"></a>
+
+#### *property* target_path *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)*
+
+the existing one, else root `stelion.yml`.
+
+* **Type:**
+  Return the configuration file to write
+
+<a id="stelion.workspace.infrastructure.settings_locator.locate_settings"></a>
+
+### stelion.workspace.infrastructure.settings_locator.locate_settings(root, config, \*, cwd)
+
+Resolve the root and the configuration file of a workspace through Hodegos.
+
+* **Parameters:**
+  * **root** (*Path* *|* *None*) – Folder given by `--root`, relative to *cwd* when relative; `None` to take the root
+    from `STELION_ROOT` or to search for it.
+  * **config** (*Path* *|* *None*) – Configuration file given by `--config`, relative to *cwd* when relative.
+  * **cwd** (*Path*) – Current folder.
+* **Returns:**
+  The root, resolved, and the configuration file: *config* when named, otherwise the single
+  place of the root holding `stelion.yml`, or `None` when no place holds it.
+* **Return type:**
+  [SettingsLocation](#stelion.workspace.infrastructure.settings_locator.SettingsLocation)
+* **Raises:**
+  [**SettingsError**](workspace-exceptions.md#stelion.workspace.exceptions.SettingsError) – If the file named by *config* does not exist, or if two places of the root hold a
+      configuration file.
 
 <a id="module-stelion.workspace.infrastructure.manifest_codec"></a>
 
@@ -795,12 +886,13 @@ Read author identity from git config when available.
 
 <a id="stelion.workspace.infrastructure.bootstrap_git.init_repository"></a>
 
-### stelion.workspace.infrastructure.bootstrap_git.init_repository(target_dir)
+### stelion.workspace.infrastructure.bootstrap_git.init_repository(target_dir, template)
 
 Initialize a git repository for a bootstrapped project.
 
 * **Parameters:**
-  **target_dir** (*Path*) – Root directory of the newly created project.
+  * **target_dir** (*Path*) – Root directory of the newly created project.
+  * **template** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the configured template, written in the message of the first commit.
 
 <a id="module-stelion.workspace.infrastructure.bulk_operations"></a>
 
