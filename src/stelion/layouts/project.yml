@@ -42,7 +42,7 @@ tree:
     - id: code
       gloss: code sits under src/ and tests/
       suffixes: [.py, .pyx, .r, .R, .c, .h, .cpp, .sh, .jl, .m]
-      allowed: [src/**, tests/**, vendor/**, archive/**, conftest.py, docs/conf.py, docs/source/conf.py]
+      allowed: [src/**, tests/**, vendor/**, archive/**, conftest.py, docs/conf.py, docs/_src/conf.py, docs/source/conf.py]
     - id: notebooks
       gloss: notebooks sit under notebooks/
       suffixes: [.ipynb]

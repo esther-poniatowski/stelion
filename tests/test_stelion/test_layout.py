@@ -252,6 +252,17 @@ def test_the_default_layout_extends_and_is_overridden(tmp_path: Path) -> None:
     assert "notes" in names and layout.untracked == ("data/**", "config/local/**")
 
 
+def test_the_default_layout_admits_the_sphinx_configuration(tmp_path: Path) -> None:
+    """Code under docs/ is misplaced, except the configuration of Sphinx in docs/_src/."""
+    path = repository(tmp_path)
+    for rel in ("docs/_src/conf.py", "docs/guide/example.py"):
+        (tmp_path / rel).parent.mkdir(parents=True)
+        (tmp_path / rel).write_text("VALUE = 1\n", encoding="utf-8")
+    findings = check_layout(load_layout(path), tmp_path, FakeReader(tmp_path))
+    misplaced = {item.path for item in findings if item.rule.identifier == "tree/misplaced"}
+    assert misplaced == {"scripts/run.py", "docs/guide/example.py"}
+
+
 def test_headings_skip_fenced_code() -> None:
     assert headings("## A\n```\n## B\n```\n## C\n") == ["A", "C"]
 

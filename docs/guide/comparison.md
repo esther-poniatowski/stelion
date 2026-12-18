@@ -45,14 +45,14 @@ stelion compare tree --names architekta,morpha,glossa --subtree docs/
 Output:
 
 ```text
-                Architecture Comparison (docs/)
-┌──────────────┬──────┬────────────┬────────┬────────┬───────┬────────────┐
-│ Path         │ Type │ architekta │ morpha │ glossa │ Match │ Similarity │
-├──────────────┼──────┼────────────┼────────┼────────┼───────┼────────────┤
-│ docs/guide   │ dir  │     ✓      │   ✓    │   ✓    │ exact │            │
-│ docs/adr     │ dir  │     ✓      │   ✓    │   ✗    │ exact │            │
-│ docs/conf.py │ file │     ✓      │   ✓    │   ✓    │ exact │            │
-└──────────────┴──────┴────────────┴────────┴────────┴───────┴────────────┘
+                  Architecture Comparison (docs/)
+┌───────────────────┬──────┬────────────┬────────┬────────┬───────┬────────────┐
+│ Path              │ Type │ architekta │ morpha │ glossa │ Match │ Similarity │
+├───────────────────┼──────┼────────────┼────────┼────────┼───────┼────────────┤
+│ docs/guide        │ dir  │     ✓      │   ✓    │   ✓    │ exact │            │
+│ docs/adr          │ dir  │     ✓      │   ✓    │   ✗    │ exact │            │
+│ docs/_src/conf.py │ file │     ✓      │   ✓    │   ✓    │ exact │            │
+└───────────────────┴──────┴────────────┴────────┴────────┴───────┴────────────┘
 
 Summary: 3 nodes — 2 in all, 1 in some, 0 unique  (2 dirs, 1 files)
 ```
