@@ -231,7 +231,7 @@ def checked_paths(root: Path, monkeypatch: pytest.MonkeyPatch, *options: str) ->
     repository(root)
     (root / ANAGRAPHE_CONFIG).parent.mkdir(parents=True)
     (root / ANAGRAPHE_CONFIG).write_text(
-        "_schema: anagraphe:configuration@3\nexclude:\n  paths:\n    - work/\n",
+        "_schema: anagraphe:configuration@4\nexclude:\n  paths:\n    - work/\n",
         encoding="utf-8",
     )
     monkeypatch.chdir(root)

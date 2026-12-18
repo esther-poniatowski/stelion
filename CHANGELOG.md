@@ -30,15 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** Stelion requires Hodegos, and its extra `layout` requires `anagraphe-read`, by version
+  ranges instead of Git commits. pip finds these tools on no index, so a consumer that installs
+  through pip names each of them at a commit of its own, together with Kleisis and Merismos, which
+  `anagraphe-read` requires. The conda recipe now names no Git URL, which conda rejects.
 - The first commit of a bootstrapped project names the template that the manifest configures,
   the folder of `template.source`, instead of a fixed template name.
-- **Breaking:** The extra `layout` requires `anagraphe-read` 0.5.0 at commit `107a80b`, and the
-  extra `test` requires Elenchos at commit `33160b2`. Both pin Hodegos at `a151a28`, as Stelion
-  does, so the extras install again. Therefore, `stelion layout check` reads `anagraphe.yml` at the
+- **Breaking:** The extra `layout` requires `anagraphe-read` 0.13 or later. Therefore,
+  `stelion layout check` reads a configuration of Anagraphe in the format
+  `anagraphe:configuration@4`. The check reads `anagraphe.yml` at the
   root, in `.config/` or in `config/`, and no longer in `config/tools/`. A file left in
   `config/tools/` is ignored, so the repository is read without shared exclusions. A root that holds
   the file at two places stops the check with status 2.
-- **Breaking:** Stelion requires Hodegos at commit `a151a28`. Therefore, Stelion searches
+- **Breaking:** Stelion requires Hodegos 0.1 or later. Therefore, Stelion searches
   `config/stelion.yml`, and no longer searches a folder that a file `hodegos.yml` lists. A file
   `hodegos.yml` left at the root is ignored, so an invalid one no longer stops a command. A root
   that holds both `config/stelion.yml` and another place of the file stops the command with

@@ -7,10 +7,12 @@
 
 ## Using pip
 
-The package installs directly from the GitHub repository:
+The package installs directly from the GitHub repository. pip finds Hodegos, which Stelion requires, on
+no index, so the command names both repositories:
 
 ```sh
-pip install git+https://github.com/esther-poniatowski/stelion.git
+pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86 \
+  git+https://github.com/esther-poniatowski/stelion.git
 ```
 
 ## Using conda

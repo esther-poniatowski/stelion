@@ -37,7 +37,7 @@ dependencies = [
     "typer",             # CLI interface
     "rich",              # Improved CLI output formatting
     # The root of a workspace and the places of stelion.yml are located by Hodegos.
-    "hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c",
+    "hodegos>=0.1,<1",
 ]
 
 [project.optional-dependencies]
@@ -45,11 +45,11 @@ dependencies = [
 # repository through the read package of Anagraphe, and checks a layout against its schema.
 layout = [
     "jsonschema>=4.18",
-    "anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@107a80bbae354fa00cd4981369a7ea747857aec2#subdirectory=packages/read-python",
+    "anagraphe-read>=0.13,<1",
 ]
 # The tests check the findings log of the layout check with the profile interface of Elenchos.
 test = [
-    "elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@33160b25e26226f50283a0503ba9c39796901ea2",
+    "elenchos>=0.1,<1",
 ]
 
 
