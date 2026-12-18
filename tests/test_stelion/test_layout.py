@@ -176,10 +176,44 @@ def test_a_kind_declaring_another_role_is_reported(tmp_path: Path) -> None:
     }
 
 
-def test_exempt_files_escape_the_rules_of_notes(tmp_path: Path) -> None:
-    layout = load_layout(repository(tmp_path))
-    findings = check_layout(layout, tmp_path, FakeReader(tmp_path, exempt=("work/",)))
-    assert "role/area" not in {item.rule.identifier for item in findings}
+JUDGED_BY_ANAGRAPHE = {"kind/role", "role/area", "link/direction"}
+"""The rules on the metadata and the links of a file, which the exemptions restrict."""
+
+
+def test_exemptions_apply_to_the_rules_on_metadata_and_links_only(tmp_path: Path) -> None:
+    """An exempt file escapes three rules; each other rule reports the same findings."""
+    layout_data = dict(LAYOUT)
+    layout_data["kinds"] = [dict(kind) for kind in LAYOUT["kinds"]]
+    layout_data["kinds"][1]["role"] = "memo"
+    layout = load_layout(repository(tmp_path, layout_data))
+    every = check_layout(layout, tmp_path, FakeReader(tmp_path))
+    exempt = FakeReader(tmp_path, exempt=("work/", "items/", "notes/"))
+    kept = check_layout(layout, tmp_path, exempt)
+    assert JUDGED_BY_ANAGRAPHE <= {item.rule.identifier for item in every}
+    assert kept == [item for item in every if item.rule.identifier not in JUDGED_BY_ANAGRAPHE]
+
+
+def test_the_rules_on_names_read_hidden_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Anagraphe exempts a hidden file, whose name and text the layout still governs."""
+    hidden = tmp_path / ".config" / "plan.md"
+    hidden.parent.mkdir()
+    hidden.write_text("---\nrole: term\n---\nSee old/a.md.\n", encoding="utf-8")
+    layout_data = dict(LAYOUT)
+    layout_data["kinds"] = [dict(kind) for kind in LAYOUT["kinds"]]
+    del layout_data["kinds"][0]["within"]
+    pytest.importorskip("anagraphe_read")
+    repository(tmp_path, layout_data)
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(
+        app, ["layout", "check", "--layout", "layout.yml", "--format", "sarif"]
+    )
+    assert result.exit_code == 1
+    found_rules = {
+        rule for rule, path in rule_paths(json.loads(result.output)) if path == ".config/plan.md"
+    }
+    assert found_rules == {"kind/placement", "path/retired"}
 
 
 def test_the_log_conforms_to_the_findings_profile(tmp_path: Path) -> None:

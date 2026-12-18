@@ -4,7 +4,9 @@ The rules of a layout, checked on one repository.
 The rules read the tracked files of the repository, and read the metadata, the references and the
 exemptions of its files through a `Reader`. The reader of a repository is
 `stelion.layout.anagraphe.AnagrapheReader`, which reads them through the read package of
-Anagraphe, since Anagraphe owns the metadata sources, the link syntaxes and the exemptions.
+Anagraphe, since Anagraphe owns the metadata sources, the link syntaxes and the exemptions. The
+exemptions apply only to the rules that judge the metadata or the links of a file: `kind/role`,
+`role/area` and `link/direction`. The key `exclude` of a layout exempts a file from every rule.
 
 Functions
 ---------
@@ -181,7 +183,7 @@ class _Check:
         self.root = root
         self.reader = reader
         self.tracked = [path for path in tracked_files(root) if not within(path, layout.exclude)]
-        self.files = [path for path in self.tracked if not reader.exempt(path.as_posix())]
+        self.annotated = {path for path in self.tracked if not reader.exempt(path.as_posix())}
         self.folders = self._classify()
 
     def run(self) -> list[Finding]:
@@ -198,8 +200,12 @@ class _Check:
     # --- Kinds of folder and of file -------------------------------------------------------------
 
     def _classify(self) -> dict[PurePosixPath, str]:
-        """Map each folder of a declared kind to its kind, the first matching kind winning."""
-        candidates = sorted({parent for path in self.files for parent in path.parents})
+        """Map each folder of a declared kind to its kind, the first matching kind winning.
+
+        The condition of a kind reads the metadata of an exempt file as well. Otherwise, the folder
+        would hold no kind, and each of its files would count as misplaced.
+        """
+        candidates = sorted({parent for path in self.tracked for parent in path.parents})
         kinds: dict[PurePosixPath, str] = {}
         for kind in self.layout.folders:
             pattern = glob_regex(kind.match)
@@ -229,7 +235,7 @@ class _Check:
     def _kinds(self) -> Iterator[Finding]:
         """Report the placement, role and sections of each file of a kind, then missing kinds."""
         held: dict[PurePosixPath, set[str]] = {folder: set() for folder in self.folders}
-        for path in self.files:
+        for path in self.tracked:
             kind = self._kind_of(path)
             if kind is None:
                 continue
@@ -249,7 +255,7 @@ class _Check:
 
     def _kind_content(self, path: PurePosixPath, kind: FileKind) -> Iterator[Finding]:
         """Report the role and the sections of a file of a kind, in an admitted folder."""
-        if kind.role is not None:
+        if kind.role is not None and path in self.annotated:
             role = self.reader.metadata(path.as_posix()).get(self.layout.role_key)
             if role != kind.role:
                 yield Finding(
@@ -325,7 +331,7 @@ class _Check:
         layout = self.layout
         if not (layout.roles_everywhere or layout.roles_by_area):
             return
-        for path in self.files:
+        for path in sorted(self.annotated):
             role = self.reader.metadata(path.as_posix()).get(layout.role_key)
             if not isinstance(role, str):
                 continue
@@ -347,7 +353,7 @@ class _Check:
         rules = {rule.source: rule for rule in self.layout.forbidden}
         if not rules:
             return
-        for path in self.files:
+        for path in sorted(self.annotated):
             rule = rules.get(self.layout.area_of(path) or "")
             if rule is None:
                 continue
@@ -378,7 +384,7 @@ class _Check:
                     RETIRED_PATH, retired.prefix, retired.prefix, "the retired path exists"
                 )
             stored = re.compile(r"(?<![\w.-])" + re.escape(retired.prefix))
-            for path in self.files:
+            for path in self.tracked:
                 name = path.as_posix()
                 if name in retired.retained_in or name == own:
                     continue

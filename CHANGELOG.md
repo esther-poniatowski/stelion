@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** In `stelion layout check`, the shared exclusions of Anagraphe apply only to the
+  rules that judge the metadata or the links of a file: `kind/role`, `role/area` and
+  `link/direction`. Before, an excluded file also escaped `folder/missing-kind`, `kind/placement`,
+  `kind/sections` and `path/retired`. Anagraphe always excludes the hidden files, so a check can
+  report new findings on them. To exempt a file from every rule, name it under `exclude` in the
+  layout.
 - **Breaking.** Stelion requires Hodegos, and its extra `layout` requires `anagraphe-read`, by version
   ranges instead of Git commits. pip finds these tools on no index, so a consumer that installs
   through pip names each of them at a commit of its own, together with Kleisis and Merismos, which
