@@ -167,7 +167,6 @@ class Layout:  # pylint: disable=too-many-instance-attributes
 
     path: Path
     exclude: tuple[str, ...] = ()
-    role_key: str = "role"
     areas: Mapping[str, str] = field(default_factory=dict)
     folders: tuple[FolderKind, ...] = ()
     kinds: tuple[FileKind, ...] = ()
@@ -351,7 +350,6 @@ def load_layout(path: Path) -> Layout:
     layout = Layout(
         path=path.resolve(),
         exclude=tuple(data.get("exclude", ())),
-        role_key=data.get("metadata", {}).get("role", "role"),
         areas=dict(data.get("areas", {})),
         folders=tuple(
             FolderKind(

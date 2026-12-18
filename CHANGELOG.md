@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   The check then reads the metadata, links and shared exclusions declared in that file. A missing
   file stops the check with status 2. Without the option, the check is unchanged.
 
+- The condition `when: {file: …, index_type: …}` of a kind of folder, which holds when Anagraphe
+  resolves that type for the index of the folder, from its location, its declaration or the default.
+- The option `--report-from PATH` of `stelion layout check`, which states the paths of the report from
+  a folder that holds the root, such as the repository that composes it as a submodule.
+- The environment variable `STELION_ANAGRAPHE_CONFIG`, read when `--anagraphe-config` is absent.
+
 ### Fixed
 
 - `-v`/`--version` prints the version without a command. The option was not eager, so the command
@@ -32,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** The section `metadata` leaves the format `stelion:layout@1`. The key that names the
+  role of a file comes from the configuration of Anagraphe, which binds it under
+  `indexes.field_keys`, so a consumer states it once.
 - **Breaking.** In `stelion layout check`, the shared exclusions of Anagraphe apply only to the
   rules that judge the metadata or the links of a file: `kind/role`, `role/area` and
   `link/direction`. Before, an excluded file also escaped `folder/missing-kind`, `kind/placement`,

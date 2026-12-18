@@ -12,14 +12,21 @@ A layout holds these sections, each optional:
 | --- | --- |
 | `extends` | the layout that this layout completes: the name of a shipped layout, such as `project`, or a path relative to this file |
 | `exclude` | the files outside every rule |
-| `metadata` | the key of the metadata that names the role of a file, `role` by default |
 | `areas` | each area by identifier, with the folder that holds it |
-| `folders` | the kinds of folder: the glob of their folders, an optional condition on the metadata of a file of the folder, the kinds of file that they require, and the kind of their phases |
+| `folders` | the kinds of folder: the glob of their folders, an optional condition on a file of the folder, the kinds of file that they require, and the kind of their phases |
 | `kinds` | the kinds of file: a pattern of their name, the files where the kind applies and those excepted, the kinds of folder that admit them, their role and their skeleton |
 | `roles` | the roles admitted everywhere, the roles admitted in each area, and the areas that admit every role |
 | `links` | the directions in which a file may not link, from one area into others |
 | `retired` | the path prefixes that no file may hold, and that no text may store outside its records |
 | `tree` | the entries admitted or required at the root, the files of given suffixes admitted only under given paths, the paths that Git must not track, and the largest size of a tracked file |
+
+The condition `when` of a kind of folder names one file of the folder, and takes one of two forms. With `key` and `equals`, the metadata of the file holds that value under that key. With `index_type`, Anagraphe resolves that type for the index, from the location of the index, its declaration or the default of the configuration. The second form therefore also classifies a folder whose index declares no type. A folder that lacks the file meets neither form.
+
+```yaml
+folders:
+  - {id: item, match: "items/*", when: {file: index.md, index_type: item}}
+  - {id: draft, match: "drafts/*", when: {file: index.md, key: status, equals: draft}}
+```
 
 A layout merges over the layout that it extends. Entries with an `id`, and root entries by `name`, are merged by key, the extending layout replacing an entry of the same key. Lists of names are united, mappings are merged key by key, and a scalar replaces that of the base.
 
@@ -53,7 +60,7 @@ Every finding has the level `error`. Its resource is the file, or the folder end
 
 A role that no area lists is admitted everywhere. A folder belongs to the first kind whose glob matches it, and a file to the first kind whose name pattern matches it. A link counts by the place that it names, whether or not a file exists there, so a broken link into a forbidden area is reported too.
 
-The rules on files read the tracked files of the repository, or every file of a folder without Git. Three facts of a file come through the read package of Anagraphe, which owns their sources, their syntaxes and their resolution: its metadata, its links, and whether the shared exclusions of the repository leave it out. A file that the exclusions leave out escapes the three rules that judge its metadata or its links: `kind/role`, `role/area` and `link/direction`. Every other rule reads the file, since its name, its headings and its text do not depend on Anagraphe. Anagraphe always leaves out the hidden files, so these rules also report a hidden file. The condition `when` of a kind of folder reads the metadata of an excluded file as well. To exempt a file from every rule, name it under `exclude` in the layout. Anagraphe reads its configuration `anagraphe.yml` at the root of the check, in its subfolder `.config/`, or in its subfolder `config/`. A root that holds no such file is read without shared exclusions, and a root that holds the file at two of these places stops the check with status 2. A configuration kept at another place, such as `settings/anagraphe.yml`, is read only when the option `--anagraphe-config` names it. The path is read from the current folder, as the path of `--root` is. The file must lie inside the root, and a missing file stops the check with status 2.
+The rules on files read the tracked files of the repository, or every file of a folder without Git. Four facts of a file come through the read package of Anagraphe, which owns their sources, their syntaxes and their resolution: its metadata, its links, the type of an index, and whether the shared exclusions of the repository leave it out. The key that names the role of a file is the key bound to the field `role` under `indexes.field_keys` in the configuration of Anagraphe, `role` by default. When the configuration removes that field, a layout that states roles stops the check with status 2. A file that the exclusions leave out escapes the three rules that judge its metadata or its links: `kind/role`, `role/area` and `link/direction`. Every other rule reads the file, since its name, its headings and its text do not depend on Anagraphe. Anagraphe always leaves out the hidden files, so these rules also report a hidden file. The condition `when` of a kind of folder reads the metadata of an excluded file as well. To exempt a file from every rule, name it under `exclude` in the layout. Anagraphe reads its configuration `anagraphe.yml` at the root of the check, in its subfolder `.config/`, or in its subfolder `config/`. A root that holds no such file is read without shared exclusions, and a root that holds the file at two of these places stops the check with status 2. A configuration kept at another place, such as `settings/anagraphe.yml`, is read only when the option `--anagraphe-config` names it. The path is read from the current folder, as the path of `--root` is. The file must lie inside the root, and a missing file stops the check with status 2.
 
 ## 3. Command
 
@@ -61,10 +68,15 @@ The rules on files read the tracked files of the repository, or every file of a 
 stelion layout check --layout layout.yml
 stelion layout check --layout specs/project.layout.yml --root projects/a-project --format sarif --output build/layout.sarif
 stelion layout check --layout layout.yml --anagraphe-config settings/anagraphe.yml
+stelion layout check --layout specs/project.layout.yml --root projects/a-project --report-from .
 ```
 
 The root is the folder given by `--root`, or by the environment variable `STELION_ROOT`, or the current folder. The option `--format` takes `text`, the default, or `sarif`, which writes a findings log in the profile of the gate Elenchos.
 
-The exit status is 0 without finding, 1 with findings, and 2 when the check cannot run on an unreadable or invalid layout, or on a missing or invalid configuration of Anagraphe. With `--format sarif`, the log then holds a failed run that states why.
+The option `--report-from` names a folder that holds the root, and the report then states each path from that folder. A repository that composes others as submodules uses it to check each of them, since its gate locates every finding from its own root. The rules still read the checked repository alone.
+
+The environment variable `STELION_ANAGRAPHE_CONFIG` names the configuration of Anagraphe when the option `--anagraphe-config` is absent.
+
+The exit status is 0 without finding, 1 with findings, and 2 when the check cannot run on an unreadable or invalid layout, on a missing or invalid configuration of Anagraphe, or on a folder of `--report-from` that does not hold the root. With `--format sarif`, the log then holds a failed run that states why.
 
 The command needs the extra `layout`, which installs the read package of Anagraphe and `jsonschema`: `pip install "stelion[layout]"`.

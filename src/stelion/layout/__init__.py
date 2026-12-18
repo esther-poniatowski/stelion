@@ -9,7 +9,7 @@ may extend by name.
 
 from .declaration import Layout, LayoutError, load_layout
 from .report import sarif_log, text_lines
-from .rules import RULES, Finding, Reader, Rule, check_layout
+from .rules import RULES, Finding, Reader, Rule, check_layout, relocate
 
 __all__ = [
     "RULES",
@@ -20,6 +20,7 @@ __all__ = [
     "Rule",
     "check_layout",
     "load_layout",
+    "relocate",
     "sarif_log",
     "text_lines",
 ]

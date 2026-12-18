@@ -17,7 +17,7 @@ typer.Typer
 """
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Optional
 
 import typer
@@ -57,21 +57,36 @@ def cli_layout_check(
     anagraphe_config: Optional[Path] = typer.Option(
         None,
         "--anagraphe-config",
+        envvar="STELION_ANAGRAPHE_CONFIG",
         help="Configuration of Anagraphe at another place of the root, such as"
         " settings/anagraphe.yml; by default, anagraphe.yml at the root, in .config/"
         " or in config/.",
+    ),
+    report_from: Optional[Path] = typer.Option(
+        None,
+        "--report-from",
+        help="Folder holding the root, such as the repository that composes it as a submodule;"
+        " the report states its paths from this folder. The root by default.",
     ),
 ) -> None:
     """
     Check the repository at the root against a layout of format `stelion:layout@1`.
 
     The exit status is 0 when no finding is reported, 1 when one is, and 2 when the check cannot
-    run: an unreadable or invalid layout, or a missing or invalid configuration of Anagraphe.
+    run: an unreadable or invalid layout, a missing or invalid configuration of Anagraphe, or a
+    folder of the report that does not hold the root.
     """
     try:
         # The check needs the extra `layout`, which the other commands do not.
         # pylint: disable-next=import-outside-toplevel
-        from .layout import LayoutError, check_layout, load_layout, sarif_log, text_lines
+        from .layout import (
+            LayoutError,
+            check_layout,
+            load_layout,
+            relocate,
+            sarif_log,
+            text_lines,
+        )
 
         # pylint: disable-next=import-outside-toplevel
         from .layout.anagraphe import AnagrapheReader
@@ -85,10 +100,16 @@ def cli_layout_check(
     findings = []
     try:
         root = root.resolve()
-        findings = check_layout(
-            load_layout(layout),
-            root,
-            AnagrapheReader(root, anagraphe_config.resolve() if anagraphe_config else None),
+        base = report_from.resolve() if report_from else root
+        if not root.is_relative_to(base):
+            raise ValueError(f"--report-from {report_from} does not hold the root {root}")
+        findings = relocate(
+            check_layout(
+                load_layout(layout),
+                root,
+                AnagrapheReader(root, anagraphe_config.resolve() if anagraphe_config else None),
+            ),
+            PurePosixPath(root.relative_to(base).as_posix()),
         )
     except (LayoutError, ValueError) as error:
         stopped = str(error)

@@ -42,3 +42,11 @@ class AnagrapheReader:
     def exempt(self, path: str) -> bool:
         """Whether the shared exclusions of the repository leave a path out."""
         return self._repository.exempt(path)
+
+    def index_type(self, path: str) -> str:
+        """Return the type that the location of an index, its declaration or the default gives."""
+        return self._repository.index_type(path)
+
+    def role_key(self) -> str | None:
+        """Return the metadata key bound to the field `role`, None when the field is removed."""
+        return self._repository.field_key("role")

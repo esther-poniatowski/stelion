@@ -1,10 +1,11 @@
 """Tests of the check of a layout on a repository where each rule is broken once."""
 
+import copy
 import json
 import posixpath
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import pytest
 import yaml
@@ -12,7 +13,7 @@ from typer.testing import CliRunner
 
 from stelion.cli import app
 from stelion.layout import LayoutError, check_layout, load_layout, sarif_log
-from stelion.layout.rules import headings
+from stelion.layout.rules import Finding, headings
 
 
 @dataclass(frozen=True)
@@ -29,9 +30,18 @@ class Pointer:
 class FakeReader:
     """Reads the frontmatter of notes and the Markdown links of a repository, for the tests."""
 
-    def __init__(self, root: Path, exempt: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        root: Path,
+        exempt: tuple[str, ...] = (),
+        *,
+        types: Mapping[str, str] | None = None,
+        role_key: str | None = "role",
+    ) -> None:
         self.root = root
         self.exempt_prefixes = exempt
+        self.types = types or {}
+        self._role_key = role_key
 
     def metadata(self, path: str) -> Mapping[str, Any]:
         file = self.root / path
@@ -64,6 +74,12 @@ class FakeReader:
 
     def exempt(self, path: str) -> bool:
         return path.startswith(self.exempt_prefixes)
+
+    def index_type(self, path: str) -> str:
+        return self.types.get(path, "default")
+
+    def role_key(self) -> str | None:
+        return self._role_key
 
 
 LAYOUT = {
@@ -232,12 +248,29 @@ def test_the_log_conforms_to_the_findings_profile(tmp_path: Path) -> None:
         (lambda data: data["links"]["forbidden"][0].update(to=["elsewhere"]), "elsewhere"),
         (lambda data: data.update(extends="missing.yml"), "absent"),
         (lambda data: data.update(unknown=1), "unknown"),
+        (lambda data: data.update(metadata={"role": "kind"}), "metadata"),
+        (lambda data: data["folders"][0]["when"].update(index_type="item"), "when"),
+        (lambda data: data["folders"][0].update(when={"file": "index.md"}), "when"),
+        (
+            lambda data: data["folders"][0].update(
+                when={"file": "index.md", "index_type": "item", "key": "type"}
+            ),
+            "when",
+        ),
     ],
-    ids=["unknown-kind", "unknown-folder-kind", "unknown-area", "absent-parent", "unknown-key"],
+    ids=[
+        "unknown-kind",
+        "unknown-folder-kind",
+        "unknown-area",
+        "absent-parent",
+        "unknown-key",
+        "retired-role-key",
+        "both-conditions",
+        "no-condition",
+        "half-condition",
+    ],
 )
 def test_an_invalid_layout_is_refused(tmp_path: Path, edit, message: str) -> None:
-    import copy
-
     data = copy.deepcopy(LAYOUT)
     edit(data)
     with pytest.raises(LayoutError, match=message):
@@ -319,3 +352,143 @@ def test_a_missing_configuration_of_anagraphe_stops_the_check(
     invocation = log["runs"][0]["invocations"][0]
     assert invocation["executionSuccessful"] is False
     assert "settings/missing.yml" in invocation["toolExecutionNotifications"][0]["message"]["text"]
+
+
+# --- Condition on the type of an index, and key of the role ------------------------------------------
+
+
+def typed_layout(index_type: str) -> dict:
+    """Return the layout whose items are classified by the type of their index."""
+    data = copy.deepcopy(LAYOUT)
+    data["folders"][0]["when"] = {"file": "index.md", "index_type": index_type}
+    return data
+
+
+def missing_kinds(findings: Sequence[Finding]) -> set[str]:
+    return {item.path for item in findings if item.rule.identifier == "folder/missing-kind"}
+
+
+def test_a_folder_is_classified_by_the_type_of_its_index(tmp_path: Path) -> None:
+    """The resolved type decides, whatever the metadata of the index declares."""
+    layout = load_layout(repository(tmp_path, typed_layout("item")))
+    resolved = FakeReader(tmp_path, types={"items/talk/index.md": "item"})
+    assert missing_kinds(check_layout(layout, tmp_path, resolved)) == {"items/talk/"}
+    assert not missing_kinds(check_layout(layout, tmp_path, FakeReader(tmp_path)))
+
+
+def test_a_folder_without_the_index_meets_no_condition(tmp_path: Path) -> None:
+    """A default type applies to an index, so a folder without index has no type."""
+    layout = load_layout(repository(tmp_path, typed_layout("default")))
+    findings = check_layout(layout, tmp_path, FakeReader(tmp_path))
+    assert missing_kinds(findings) == {"items/talk/"}
+
+
+def test_an_excluded_index_still_classifies_its_folder(tmp_path: Path) -> None:
+    data = typed_layout("default")
+    data["exclude"] = [*data["exclude"], "**/index.md"]
+    layout = load_layout(repository(tmp_path, data))
+    assert missing_kinds(check_layout(layout, tmp_path, FakeReader(tmp_path))) == {"items/talk/"}
+
+
+def test_anagraphe_names_the_key_of_the_role(tmp_path: Path) -> None:
+    """Under another key, the notes that declare `role` declare no role."""
+    layout = load_layout(repository(tmp_path))
+    (tmp_path / "work/b.md").write_text("---\nposition: term\n---\n", encoding="utf-8")
+    findings = check_layout(layout, tmp_path, FakeReader(tmp_path, role_key="position"))
+    roles = {item.path for item in findings if item.rule.identifier == "role/area"}
+    assert roles == {"work/b.md"}
+
+
+def test_a_layout_stating_roles_needs_the_field(tmp_path: Path) -> None:
+    layout = load_layout(repository(tmp_path))
+    with pytest.raises(LayoutError, match="removes the field role"):
+        check_layout(layout, tmp_path, FakeReader(tmp_path, role_key=None))
+
+
+def test_a_layout_without_role_needs_no_field(tmp_path: Path) -> None:
+    data = copy.deepcopy(LAYOUT)
+    del data["roles"], data["kinds"][0]["role"]
+    layout = load_layout(repository(tmp_path, data))
+    assert check_layout(layout, tmp_path, FakeReader(tmp_path, role_key=None))
+
+
+# --- Report of a repository that another one holds ----------------------------------------------------
+
+
+CONFIGURED = """\
+_schema: anagraphe:configuration@4
+indexes:
+  field_keys:
+    role: position
+"""
+
+
+def composed(root: Path, layout: dict = LAYOUT) -> Path:
+    """Place the repository under a holder that keeps the layout, and return the layout."""
+    path = repository(root / "held" / "one", layout)
+    (root / "settings").mkdir()
+    config = root / "held" / "one" / ANAGRAPHE_CONFIG
+    config.parent.mkdir()
+    config.write_text(CONFIGURED, encoding="utf-8")
+    return path.rename(root / "held.layout.yml")
+
+
+def run_check(*options: str) -> Any:
+    pytest.importorskip("anagraphe_read")
+    return CliRunner().invoke(app, ["layout", "check", "--format", "sarif", *options])
+
+
+def test_the_report_states_the_paths_from_the_holder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The findings are the same, each path gaining the place of the root in the holder."""
+    composed(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    options = ("--layout", "held.layout.yml", "--root", "held/one")
+    plain = run_check(*options)
+    held = run_check(*options, "--report-from", ".")
+    assert (plain.exit_code, held.exit_code) == (1, 1)
+    expected = {(rule, f"held/one/{path}") for rule, path in rule_paths(json.loads(plain.output))}
+    assert rule_paths(json.loads(held.output)) == expected
+
+
+def test_a_report_from_a_folder_outside_the_root_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    composed(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = run_check(
+        "--layout", "held.layout.yml", "--root", "held/one", "--report-from", "settings"
+    )
+    assert result.exit_code == 2
+    assert "--report-from settings does not hold the root" in result.output
+
+
+@pytest.mark.parametrize("through_variable", [False, True], ids=["option", "variable"])
+def test_a_relative_configuration_is_read_from_the_current_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, through_variable: bool
+) -> None:
+    """With another root, the path resolves from the current folder, and its role key applies."""
+    composed(tmp_path)
+    (tmp_path / "held/one/work/b.md").write_text("---\nposition: term\n---\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    options = ["--layout", "held.layout.yml", "--root", "held/one"]
+    config = f"held/one/{ANAGRAPHE_CONFIG}"
+    if through_variable:
+        monkeypatch.setenv("STELION_ANAGRAPHE_CONFIG", config)
+    else:
+        options += ["--anagraphe-config", config]
+    result = run_check(*options)
+    assert result.exit_code == 1, result.output
+    roles = {path for rule, path in rule_paths(json.loads(result.output)) if rule == "role/area"}
+    assert roles == {"work/b.md"}
+
+
+def test_anagraphe_resolves_the_type_of_an_undeclared_index(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without a section `indexes`, every index takes the built-in type `plain`."""
+    composed(tmp_path, typed_layout("plain"))
+    monkeypatch.chdir(tmp_path)
+    result = run_check("--layout", "held.layout.yml", "--root", "held/one")
+    assert ("folder/missing-kind", "items/talk/") in rule_paths(json.loads(result.output))

@@ -232,6 +232,30 @@ stelion compare files <paths...> [--granularity/-g survey|detail] [--reference P
 | `--git-only` | Only projects with a git repository. | Off |
 | `--exclude x,y` / `-e` | Comma-separated project names to exclude. | None |
 
+## Layout Commands
+
+### `stelion layout check`
+
+Check a repository against the layout that its consumer declares. The
+[layout guide](layout.md) describes the format of a layout and the rules. The command needs the
+extra `layout` and reads no configuration file of a workspace.
+
+```sh
+stelion layout check --layout/-l PATH [--root/-r PATH] [--anagraphe-config PATH]
+                     [--report-from PATH] [--format text|sarif] [--output/-o FILE]
+```
+
+| Option | Description | Default |
+| ------ | ----------- | ------- |
+| `--layout PATH` / `-l` | Layout of format `stelion:layout@1`. Required. | None |
+| `--root PATH` / `-r` | Root of the checked repository. The environment variable `STELION_ROOT` also sets it. | `.` |
+| `--anagraphe-config PATH` | Configuration of Anagraphe outside the places that Anagraphe searches. The environment variable `STELION_ANAGRAPHE_CONFIG` also sets it. | None |
+| `--report-from PATH` | Folder holding the root, from which the report states its paths. | The root |
+| `--format FORMAT` | Format of the report: `text`, or `sarif` for a findings log. | `text` |
+| `--output FILE` / `-o` | Save the report to a file instead of printing it. | None |
+
+The exit status is 0 without finding, 1 with findings, and 2 when the check cannot run.
+
 ### `stelion info`
 
 Display version and platform diagnostics.

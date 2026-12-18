@@ -12,6 +12,8 @@ Functions
 ---------
 check_layout(layout, root, reader) -> list[Finding]
     Check every rule of a layout on the repository at `root`.
+relocate(findings, prefix) -> list[Finding]
+    State the paths of findings from a folder that holds the checked repository.
 
 Classes
 -------
@@ -24,11 +26,11 @@ Reader
 import importlib.resources
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterator, Mapping, Protocol, Sequence
 
-from .declaration import FileKind, Layout, glob_regex, within
+from .declaration import FileKind, FolderKind, Layout, LayoutError, glob_regex, within
 
 
 @dataclass(frozen=True)
@@ -94,6 +96,12 @@ class Reader(Protocol):
     def exempt(self, path: str) -> bool:
         """Whether the shared exclusions of the repository leave a path out."""
 
+    def index_type(self, path: str) -> str:
+        """Return the type of the index at a path, as the configuration of Anagraphe resolves it."""
+
+    def role_key(self) -> str | None:
+        """Return the metadata key that names the role of a file, None when the field is removed."""
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -135,6 +143,30 @@ def tracked_files(root: Path) -> list[PurePosixPath]:
             if path.is_file() and ".git" not in path.relative_to(root).parts
         ]
     return sorted(PurePosixPath(name) for name in names)
+
+
+def relocate(findings: Sequence[Finding], prefix: PurePosixPath) -> list[Finding]:
+    """
+    State the paths of findings from a folder that holds the checked repository.
+
+    Parameters
+    ----------
+    findings : Sequence[Finding]
+        The findings, each located from the root of the checked repository.
+    prefix : PurePosixPath
+        The path of that root from the folder.
+
+    Examples
+    --------
+    >>> found = Finding(OVERSIZED, "data/", "data", "large")
+    >>> relocate([found], PurePosixPath("projects/one"))[0].path
+    'projects/one/data/'
+    >>> relocate([found], PurePosixPath("."))[0].path
+    'data/'
+    """
+    if prefix == PurePosixPath("."):
+        return list(findings)
+    return [replace(finding, path=f"{prefix.as_posix()}/{finding.path}") for finding in findings]
 
 
 def headings(text: str) -> list[str]:
@@ -182,7 +214,9 @@ class _Check:
         self.layout = layout
         self.root = root
         self.reader = reader
-        self.tracked = [path for path in tracked_files(root) if not within(path, layout.exclude)]
+        self.role_key = self._role_key()
+        self.held = frozenset(tracked_files(root))
+        self.tracked = sorted(path for path in self.held if not within(path, layout.exclude))
         self.annotated = {path for path in self.tracked if not reader.exempt(path.as_posix())}
         self.folders = self._classify()
 
@@ -196,6 +230,22 @@ class _Check:
             *self._root_entries(),
             *self._tree(),
         ]
+
+    def _role_key(self) -> str:
+        """Return the key of the role of a file, which a layout stating roles needs."""
+        key = self.reader.role_key()
+        layout = self.layout
+        stated = (
+            layout.roles_everywhere
+            or layout.roles_by_area
+            or any(kind.role is not None for kind in layout.kinds)
+        )
+        if key is None and stated:
+            raise LayoutError(
+                f"{layout.path}: the layout states roles, and the configuration of Anagraphe"
+                " removes the field role"
+            )
+        return key or ""
 
     # --- Kinds of folder and of file -------------------------------------------------------------
 
@@ -214,12 +264,22 @@ class _Check:
                     continue
                 if not pattern.fullmatch(folder.as_posix()) or within(folder, kind.exclude):
                     continue
-                if kind.when is not None:
-                    data = self.reader.metadata((folder / kind.when["file"]).as_posix())
-                    if data.get(kind.when["key"]) != kind.when["equals"]:
-                        continue
+                if not self._meets(folder, kind):
+                    continue
                 kinds[folder] = kind.identifier
         return kinds
+
+    def _meets(self, folder: PurePosixPath, kind: FolderKind) -> bool:
+        """Whether a folder meets the condition of a kind, on a file that the folder holds."""
+        if kind.when is None:
+            return True
+        path = folder / kind.when["file"]
+        if path not in self.held:
+            return False
+        if "index_type" in kind.when:
+            return self.reader.index_type(path.as_posix()) == str(kind.when["index_type"])
+        data = self.reader.metadata(path.as_posix())
+        return bool(data.get(kind.when["key"]) == kind.when["equals"])
 
     def _kind_of(self, path: PurePosixPath) -> FileKind | None:
         """Return the kind of a file: the first kind whose pattern and scope match it."""
@@ -256,7 +316,7 @@ class _Check:
     def _kind_content(self, path: PurePosixPath, kind: FileKind) -> Iterator[Finding]:
         """Report the role and the sections of a file of a kind, in an admitted folder."""
         if kind.role is not None and path in self.annotated:
-            role = self.reader.metadata(path.as_posix()).get(self.layout.role_key)
+            role = self.reader.metadata(path.as_posix()).get(self.role_key)
             if role != kind.role:
                 yield Finding(
                     KIND_ROLE,
@@ -332,7 +392,7 @@ class _Check:
         if not (layout.roles_everywhere or layout.roles_by_area):
             return
         for path in sorted(self.annotated):
-            role = self.reader.metadata(path.as_posix()).get(layout.role_key)
+            role = self.reader.metadata(path.as_posix()).get(self.role_key)
             if not isinstance(role, str):
                 continue
             area = layout.area_of(path)
@@ -479,5 +539,10 @@ def check_layout(layout: Layout, root: Path, reader: Reader) -> list[Finding]:
     -------
     list[Finding]
         The findings, rule by rule in the order of `RULES`, then file by file.
+
+    Raises
+    ------
+    LayoutError
+        If the layout states roles, and the configuration of Anagraphe removes the field `role`.
     """
     return _Check(layout, root, reader).run()
