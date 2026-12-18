@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   paths and size limit of the tree. The report is text or a findings log in the profile of
   Elenchos. The package ships the schema of the format and the default layout `project`, which a
   layout extends by name.
+- The schema registry `specs/schema-registry.yml`, which exports the contract `stelion:layout@1`. A
+  consumer selects the schema of its layout from it through Kleisis.
 - The extra `layout`, which installs the read package of Anagraphe and `jsonschema`, and the extra
   `test`, which installs Elenchos.
 - The option `--anagraphe-config PATH` of `stelion layout check`, which names a configuration of

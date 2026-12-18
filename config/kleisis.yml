@@ -1,0 +1,9 @@
+# Inputs of the schema registry, which `kleisis materialize` generates from the published schemas.
+_schema: kleisis:configuration@1
+
+paths:
+  owned_schemas: src/stelion/schemas
+  registry: specs/schema-registry.yml
+
+exports:
+  - stelion:layout@1
