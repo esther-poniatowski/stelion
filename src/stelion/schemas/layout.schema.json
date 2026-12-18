@@ -161,7 +161,7 @@
             "minLength": 1
           },
           "skeleton": {
-            "description": "the skeleton of the kind, whose level-2 headings a file follows in order: a path from the root, or <package>:<resource> of an installed package",
+            "description": "the skeleton of the kind, whose level-2 headings a file follows in order: a path relative to this file, or <package>:<resource> of an installed package",
             "type": "string",
             "minLength": 1
           }

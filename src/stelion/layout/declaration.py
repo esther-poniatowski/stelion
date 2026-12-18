@@ -107,14 +107,19 @@ class FolderKind:
 
 @dataclass(frozen=True)
 class FileKind:
-    """A kind of file named by a fixed pattern, held by any folder when it names no admitted kind."""
+    """
+    A kind of file named by a fixed pattern, held by any folder when it names no admitted kind.
+
+    The skeleton is the file that a path of the layout names, or the reference
+    ``<package>:<resource>`` to a resource of an installed package.
+    """
 
     identifier: str
     name: re.Pattern[str]
     admitted: tuple[str, ...]
     within: tuple[str, ...] = ()
     role: str | None = None
-    skeleton: str | None = None
+    skeleton: Path | str | None = None
     exceptions: tuple[str, ...] = ()
 
 
@@ -264,11 +269,28 @@ def merge(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str, Any]:
     return merged
 
 
+def _located(path: Path, data: dict[str, Any]) -> dict[str, Any]:
+    """Return a layout with each skeleton path resolved from the folder of the layout.
+
+    The paths are resolved before the merge, since each layout of a chain names its own skeletons.
+    """
+    kinds = []
+    for entry in data.get("kinds", []):
+        name, reference = entry["id"], entry.get("skeleton")
+        if reference is not None and ":" not in reference:
+            skeleton = (path.parent / reference).resolve()
+            if not skeleton.is_file():
+                raise LayoutError(f"{path}: the skeleton {reference} of the kind {name} is absent")
+            entry = {**entry, "skeleton": skeleton}
+        kinds.append(entry)
+    return {**data, "kinds": kinds} if kinds else data
+
+
 def _resolved(path: Path, seen: tuple[Path, ...] = ()) -> dict[str, Any]:
     """Read a layout and the chain of layouts that it extends, merged from the base."""
     if path in seen:
         raise LayoutError(f"{path}: the layout extends itself through {seen[-1]}")
-    data = _read(path)
+    data = _located(path, _read(path))
     name = data.get("extends")
     if name is None:
         return data
@@ -326,7 +348,8 @@ def load_layout(path: Path) -> Layout:
     ------
     LayoutError
         If a file of the chain cannot be read or breaks the schema, the chain loops, a name pattern
-        is invalid, or the layout names a kind or an area that it does not declare.
+        is invalid, a skeleton is absent, or the layout names a kind or an area that it does not
+        declare.
     """
     data = _resolved(path.resolve())
     roles = data.get("roles", {})

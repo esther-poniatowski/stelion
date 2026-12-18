@@ -28,6 +28,8 @@ folders:
   - {id: draft, match: "drafts/*", when: {file: index.md, key: status, equals: draft}}
 ```
 
+The key `skeleton` of a kind of file names a path relative to the layout, or `<package>:<resource>` for a resource of an installed package. A layout kept in one repository can therefore check others that do not hold the skeletons. A skeleton that cannot be read stops the check with status 2.
+
 A layout merges over the layout that it extends. Entries with an `id`, and root entries by `name`, are merged by key, the extending layout replacing an entry of the same key. Lists of names are united, mappings are merged key by key, and a scalar replaces that of the base.
 
 The shipped layout `project` holds the practices recommended for every project repository:

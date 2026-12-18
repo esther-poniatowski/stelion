@@ -248,6 +248,7 @@ def test_the_log_conforms_to_the_findings_profile(tmp_path: Path) -> None:
         (lambda data: data["links"]["forbidden"][0].update(to=["elsewhere"]), "elsewhere"),
         (lambda data: data.update(extends="missing.yml"), "absent"),
         (lambda data: data.update(unknown=1), "unknown"),
+        (lambda data: data["kinds"][0].update(skeleton="skeletons/gone.md"), "gone.md"),
         (lambda data: data.update(metadata={"role": "kind"}), "metadata"),
         (lambda data: data["folders"][0]["when"].update(index_type="item"), "when"),
         (lambda data: data["folders"][0].update(when={"file": "index.md"}), "when"),
@@ -264,6 +265,7 @@ def test_the_log_conforms_to_the_findings_profile(tmp_path: Path) -> None:
         "unknown-area",
         "absent-parent",
         "unknown-key",
+        "absent-skeleton",
         "retired-role-key",
         "both-conditions",
         "no-condition",
@@ -430,6 +432,7 @@ def composed(root: Path, layout: dict = LAYOUT) -> Path:
     config = root / "held" / "one" / ANAGRAPHE_CONFIG
     config.parent.mkdir()
     config.write_text(CONFIGURED, encoding="utf-8")
+    (root / "held" / "one" / "skeletons").rename(root / "skeletons")
     return path.rename(root / "held.layout.yml")
 
 
@@ -506,3 +509,33 @@ def test_a_kind_without_admitted_folders_belongs_in_every_folder(tmp_path: Path)
         (item.rule.identifier, item.path) for item in findings if item.discriminator == "tasks"
     }
     assert reported == {("kind/role", "tasks.md")}
+
+
+def test_a_layout_kept_elsewhere_names_its_own_skeletons(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The holder keeps the skeleton, which the checked repository lacks."""
+    composed(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = run_check("--layout", "held.layout.yml", "--root", "held/one")
+    assert not (tmp_path / "held/one/skeletons").exists()
+    assert ("kind/sections", "items/talk/plan.md") in rule_paths(json.loads(result.output))
+
+
+def test_each_layout_of_a_chain_names_its_own_skeletons(tmp_path: Path) -> None:
+    base = repository(tmp_path / "base")
+    extending = tmp_path / "extending.yml"
+    extending.write_text(
+        yaml.safe_dump({"_schema": "stelion:layout@1", "extends": "base/layout.yml"}),
+        encoding="utf-8",
+    )
+    skeletons = {kind.skeleton for kind in load_layout(extending).kinds if kind.skeleton}
+    assert skeletons == {(base.parent / "skeletons/plan.md").resolve()}
+
+
+def test_a_resource_of_an_absent_package_stops_the_check(tmp_path: Path) -> None:
+    data = copy.deepcopy(LAYOUT)
+    data["kinds"][0]["skeleton"] = "absent_package:plan.md"
+    layout = load_layout(repository(tmp_path, data))
+    with pytest.raises(LayoutError, match="absent_package:plan.md cannot be read"):
+        check_layout(layout, tmp_path, FakeReader(tmp_path))

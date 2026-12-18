@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** The path of a `skeleton` starts from the folder of the layout that names it, as the
+  path of `extends` does, and no longer from the root of the checked repository. A missing skeleton
+  stops the check with status 2.
 - **Breaking.** The section `metadata` leaves the format `stelion:layout@1`. The key that names the
   role of a file comes from the configuration of Anagraphe, which binds it under
   `indexes.field_keys`, so a consumer states it once.

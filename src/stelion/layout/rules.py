@@ -358,12 +358,17 @@ class _Check:
                             f"no file of kind {required}, in the folder or in each of its phases",
                         )
 
-    def _skeleton(self, reference: str) -> str:
-        """Read a skeleton: a path from the root, or a resource of an installed package."""
-        package, separator, resource = reference.partition(":")
-        if separator:
+    def _skeleton(self, reference: Path | str) -> str:
+        """Read a skeleton: a file, or a resource of an installed package."""
+        try:
+            if isinstance(reference, Path):
+                return reference.read_text(encoding="utf-8")
+            package, _, resource = reference.partition(":")
             return importlib.resources.files(package).joinpath(resource).read_text("utf-8")
-        return (self.root / reference).read_text(encoding="utf-8")
+        except (ImportError, OSError, UnicodeDecodeError) as error:
+            raise LayoutError(
+                f"{self.layout.path}: the skeleton {reference} cannot be read: {error}"
+            ) from error
 
     def _text(self, path: PurePosixPath) -> str:
         """Read the text of a file of the repository, empty when it cannot be read."""
@@ -543,6 +548,7 @@ def check_layout(layout: Layout, root: Path, reader: Reader) -> list[Finding]:
     Raises
     ------
     LayoutError
-        If the layout states roles, and the configuration of Anagraphe removes the field `role`.
+        If the layout states roles, and the configuration of Anagraphe removes the field `role`, or
+        if a skeleton cannot be read.
     """
     return _Check(layout, root, reader).run()
