@@ -3,7 +3,8 @@
 ## Prerequisites
 
 - Python >= 3.12
-- conda (recommended) or pip
+- pip
+- conda, for the environment of a development clone
 
 ## Using pip
 
@@ -15,13 +16,7 @@ pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea431694
   git+https://github.com/esther-poniatowski/stelion.git
 ```
 
-## Using conda
-
-The package is available on the `eresthanaconda` channel:
-
-```sh
-conda install -c eresthanaconda stelion
-```
+No conda channel provides Stelion. In a conda environment, install it with the same pip command.
 
 ## From Source
 

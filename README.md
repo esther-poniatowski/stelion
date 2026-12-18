@@ -1,6 +1,5 @@
 # stelion
 
-[![Conda](https://img.shields.io/badge/conda-eresthanaconda--channel-blue)](docs/guide/installation.md)
 [![Maintenance](https://img.shields.io/maintenance/yes/2026)]()
 [![Last Commit](https://img.shields.io/github/last-commit/esther-poniatowski/stelion)](https://github.com/esther-poniatowski/stelion/commits/main)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.12-blue)](https://www.python.org/)
@@ -168,7 +167,7 @@ stelion workspace sync
 
 | Guide | Content |
 | ----- | ------- |
-| [Installation](docs/guide/installation.md) | Prerequisites, pip/conda/source setup |
+| [Installation](docs/guide/installation.md) | Prerequisites, setup through pip or from source |
 | [Usage](docs/guide/usage.md) | Workflows and command overview |
 | [CLI Reference](docs/guide/cli-reference.md) | Full command registry and options |
 | [Bulk Operations](docs/guide/bulk-operations.md) | exec, commit, push across projects |
