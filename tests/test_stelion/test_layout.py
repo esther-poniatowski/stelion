@@ -492,3 +492,17 @@ def test_anagraphe_resolves_the_type_of_an_undeclared_index(
     monkeypatch.chdir(tmp_path)
     result = run_check("--layout", "held.layout.yml", "--root", "held/one")
     assert ("folder/missing-kind", "items/talk/") in rule_paths(json.loads(result.output))
+
+
+def test_a_kind_without_admitted_folders_belongs_in_every_folder(tmp_path: Path) -> None:
+    """The root belongs to no kind of folder, and its files still answer to their kind."""
+    data = copy.deepcopy(LAYOUT)
+    data["kinds"].append({"id": "tasks", "name": "^tasks\\.md$", "role": "worklog"})
+    layout = load_layout(repository(tmp_path, data))
+    (tmp_path / "tasks.md").write_text("---\nrole: note\n---\n", encoding="utf-8")
+    (tmp_path / "work/tasks.md").write_text("---\nrole: worklog\n---\n", encoding="utf-8")
+    findings = check_layout(layout, tmp_path, FakeReader(tmp_path))
+    reported = {
+        (item.rule.identifier, item.path) for item in findings if item.discriminator == "tasks"
+    }
+    assert reported == {("kind/role", "tasks.md")}

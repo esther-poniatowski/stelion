@@ -301,7 +301,7 @@ class _Check:
                 continue
             folder_kind = self.folders.get(path.parent)
             shown = folder_kind or "no kind"
-            if folder_kind not in kind.admitted:
+            if kind.admitted and folder_kind not in kind.admitted:
                 yield Finding(
                     KIND_PLACEMENT,
                     path.as_posix(),
@@ -309,7 +309,7 @@ class _Check:
                     f"a file of kind {kind.identifier} sits in a folder of kind {shown}",
                 )
                 continue
-            held[path.parent].add(kind.identifier)
+            held.setdefault(path.parent, set()).add(kind.identifier)
             yield from self._kind_content(path, kind)
         yield from self._missing(held)
 

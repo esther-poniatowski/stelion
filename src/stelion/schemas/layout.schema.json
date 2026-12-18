@@ -123,8 +123,7 @@
         "type": "object",
         "required": [
           "id",
-          "name",
-          "in"
+          "name"
         ],
         "additionalProperties": false,
         "properties": {
@@ -148,7 +147,7 @@
             "$ref": "#/$defs/globs"
           },
           "in": {
-            "description": "the kinds of folder that may hold a file of the kind",
+            "description": "the kinds of folder that may hold a file of the kind; every folder by default",
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,

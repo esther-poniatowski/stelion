@@ -107,7 +107,7 @@ class FolderKind:
 
 @dataclass(frozen=True)
 class FileKind:
-    """A kind of file named by a fixed pattern."""
+    """A kind of file named by a fixed pattern, held by any folder when it names no admitted kind."""
 
     identifier: str
     name: re.Pattern[str]
@@ -336,7 +336,7 @@ def load_layout(path: Path) -> Layout:
             FileKind(
                 entry["id"],
                 re.compile(entry["name"]),
-                tuple(entry["in"]),
+                tuple(entry.get("in", ())),
                 tuple(entry.get("within", ())),
                 entry.get("role"),
                 entry.get("skeleton"),

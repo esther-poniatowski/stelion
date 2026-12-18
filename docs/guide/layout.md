@@ -14,7 +14,7 @@ A layout holds these sections, each optional:
 | `exclude` | the files outside every rule |
 | `areas` | each area by identifier, with the folder that holds it |
 | `folders` | the kinds of folder: the glob of their folders, an optional condition on a file of the folder, the kinds of file that they require, and the kind of their phases |
-| `kinds` | the kinds of file: a pattern of their name, the files where the kind applies and those excepted, the kinds of folder that admit them, their role and their skeleton |
+| `kinds` | the kinds of file: a pattern of their name, the files where the kind applies and those excepted, the kinds of folder that admit them, every folder by default, their role and their skeleton |
 | `roles` | the roles admitted everywhere, the roles admitted in each area, and the areas that admit every role |
 | `links` | the directions in which a file may not link, from one area into others |
 | `retired` | the path prefixes that no file may hold, and that no text may store outside its records |
