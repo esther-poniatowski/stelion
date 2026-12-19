@@ -169,7 +169,7 @@
       }
     },
     "roles": {
-      "description": "the roles admitted in each area; a role listed nowhere is admitted everywhere",
+      "description": "the roles admitted in each area and by each file name; a role listed in no area is admitted in every area",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -188,6 +188,33 @@
         "open": {
           "description": "the areas that admit every role",
           "$ref": "#/$defs/names"
+        },
+        "by_name": {
+          "description": "the roles of the files of each name, such as the index of a folder, whatever their area",
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1,
+            "not": {
+              "pattern": "/"
+            }
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "admits": {
+                "description": "the only roles that a file of the name may declare; every role by default",
+                "$ref": "#/$defs/names",
+                "minItems": 1
+              },
+              "reserves": {
+                "description": "the roles that no file of another name may declare",
+                "$ref": "#/$defs/names",
+                "minItems": 1
+              }
+            }
+          }
         }
       }
     },

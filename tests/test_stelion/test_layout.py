@@ -192,15 +192,16 @@ def test_a_kind_declaring_another_role_is_reported(tmp_path: Path) -> None:
     }
 
 
-JUDGED_BY_ANAGRAPHE = {"kind/role", "role/area", "link/direction"}
+JUDGED_BY_ANAGRAPHE = {"kind/role", "role/area", "role/name", "link/direction"}
 """The rules on the metadata and the links of a file, which the exemptions restrict."""
 
 
 def test_exemptions_apply_to_the_rules_on_metadata_and_links_only(tmp_path: Path) -> None:
-    """An exempt file escapes three rules; each other rule reports the same findings."""
+    """An exempt file escapes four rules; each other rule reports the same findings."""
     layout_data = dict(LAYOUT)
     layout_data["kinds"] = [dict(kind) for kind in LAYOUT["kinds"]]
     layout_data["kinds"][1]["role"] = "memo"
+    layout_data["roles"] = {**LAYOUT["roles"], "by_name": {"plan.md": {"reserves": ["term"]}}}
     layout = load_layout(repository(tmp_path, layout_data))
     every = check_layout(layout, tmp_path, FakeReader(tmp_path))
     exempt = FakeReader(tmp_path, exempt=("work/", "items/", "notes/"))
@@ -539,3 +540,65 @@ def test_a_resource_of_an_absent_package_stops_the_check(tmp_path: Path) -> None
     layout = load_layout(repository(tmp_path, data))
     with pytest.raises(LayoutError, match="absent_package:plan.md cannot be read"):
         check_layout(layout, tmp_path, FakeReader(tmp_path))
+
+
+# --- Roles of a file name ----------------------------------------------------------------------------
+
+
+def by_name(tmp_path: Path, names: Mapping[str, Any], files: Mapping[str, str | None]) -> set[str]:
+    """Return the files that `role/name` reports, each file declaring the role given."""
+    data = {"_schema": "stelion:layout@1", "roles": {"by_name": names}}
+    path = tmp_path / "layout.yml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    for name, role in files.items():
+        file = tmp_path / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(f"---\nrole: {role}\n---\n" if role else "# No role\n", encoding="utf-8")
+    findings = check_layout(load_layout(path), tmp_path, FakeReader(tmp_path))
+    assert {finding.rule.identifier for finding in findings} <= {"role/name"}
+    return {finding.path for finding in findings}
+
+
+INDEX_ROLES = {"index.md": {"admits": ["index", "study"], "reserves": ["index"]}}
+
+
+def test_a_name_admits_and_reserves_roles(tmp_path: Path) -> None:
+    """A file of the name declares an admitted role, and no other file a reserved one."""
+    files = {
+        "a/index.md": "index",
+        "b/index.md": "study",
+        "c/index.md": "memo",
+        "d/index.md": None,
+        "a/note.md": "index",
+        "b/note.md": "study",
+        "c/note.md": "memo",
+    }
+    assert by_name(tmp_path, INDEX_ROLES, files) == {"c/index.md", "a/note.md"}
+
+
+def test_each_key_of_a_name_applies_alone(tmp_path: Path) -> None:
+    """A name that only reserves admits every role, and a name that only admits reserves none."""
+    files = {"index.md": "memo", "note.md": "index", "log.md": "memo", "other.md": "log"}
+    names = {"index.md": {"reserves": ["index"]}, "log.md": {"admits": ["log"]}}
+    assert by_name(tmp_path, names, files) == {"note.md", "log.md"}
+
+
+def test_two_names_may_reserve_one_role(tmp_path: Path) -> None:
+    """A role reserved for two names is admitted in a file of either name."""
+    names = {"index.md": {"reserves": ["index"]}, "_index.md": {"reserves": ["index"]}}
+    files = {"index.md": "index", "_index.md": "index", "note.md": "index"}
+    assert by_name(tmp_path, names, files) == {"note.md"}
+
+
+@pytest.mark.parametrize(
+    ("names", "message"),
+    [
+        ({"index.md": {"admits": ["study"], "reserves": ["index"]}}, "does not admit"),
+        ({"index.md": {}}, "index.md"),
+        ({"a/index.md": {"reserves": ["index"]}}, "by_name"),
+    ],
+)
+def test_an_invalid_name_is_rejected(tmp_path: Path, names: Any, message: str) -> None:
+    """A name reserves only a role that it admits, states one list, and holds no folder."""
+    with pytest.raises(LayoutError, match=message):
+        by_name(tmp_path, names, {})

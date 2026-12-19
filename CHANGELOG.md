@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The condition `when: {file: …, index_type: …}` of a kind of folder, which holds when Anagraphe
   resolves that type for the index of the folder, from its location, its declaration or the default.
+- The key `by_name` of the section `roles` of a layout, which states the roles that a file name admits
+  and the roles that it reserves. The new rule `role/name` reports a file that breaks either list.
 - A kind of file may omit `in`. Every folder then admits it, the root of the repository included.
 - The option `--report-from PATH` of `stelion layout check`, which states the paths of the report from
   a folder that holds the root, such as the repository that composes it as a submodule.

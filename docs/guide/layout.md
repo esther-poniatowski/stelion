@@ -15,7 +15,7 @@ A layout holds these sections, each optional:
 | `areas` | each area by identifier, with the folder that holds it |
 | `folders` | the kinds of folder: the glob of their folders, an optional condition on a file of the folder, the kinds of file that they require, and the kind of their phases |
 | `kinds` | the kinds of file: a pattern of their name, the files where the kind applies and those excepted, the kinds of folder that admit them, every folder by default, their role and their skeleton |
-| `roles` | the roles admitted everywhere, the roles admitted in each area, and the areas that admit every role |
+| `roles` | the roles admitted everywhere, the roles admitted in each area, the areas that admit every role, and the roles that a file name admits or reserves |
 | `links` | the directions in which a file may not link, from one area into others |
 | `retired` | the path prefixes that no file may hold, and that no text may store outside its records |
 | `tree` | the entries admitted or required at the root, the files of given suffixes admitted only under given paths, the paths that Git must not track, and the largest size of a tracked file |
@@ -26,6 +26,14 @@ The condition `when` of a kind of folder names one file of the folder, and takes
 folders:
   - {id: item, match: "items/*", when: {file: index.md, index_type: item}}
   - {id: draft, match: "drafts/*", when: {file: index.md, key: status, equals: draft}}
+```
+
+The key `by_name` of the section `roles` maps the name of a file to its roles, whatever the area of the file. Under `admits`, the name lists the only roles that a file of that name may declare. Under `reserves`, it lists the roles that no file of another name may declare. Several names may reserve one role, which a file of any of these names may then declare. A name that reserves a role absent from its own list `admits` stops the check with status 2.
+
+```yaml
+roles:
+  by_name:
+    index.md: {admits: [index, study], reserves: [index]}
 ```
 
 The key `skeleton` of a kind of file names a path relative to the layout, or `<package>:<resource>` for a resource of an installed package. A layout kept in one repository can therefore check others that do not hold the skeletons. A skeleton that cannot be read stops the check with status 2.
@@ -52,6 +60,7 @@ Every finding has the level `error`. Its resource is the file, or the folder end
 | `kind/role` | a file of a kind declares another role than its kind |
 | `kind/sections` | the level-2 headings of a file are no subsequence, in order, of the headings of its skeleton |
 | `role/area` | a file declares a role that its area does not admit |
+| `role/name` | a file declares a role that its name does not admit, or a role reserved for another name |
 | `link/direction` | a file links into an area that its area may not link into |
 | `path/retired` | a retired path exists, or a file outside its records stores it |
 | `tree/unknown-root-entry` | a tracked root entry is absent from the layout |
@@ -60,9 +69,9 @@ Every finding has the level `error`. Its resource is the file, or the folder end
 | `tree/tracked` | Git tracks a path that the layout keeps untracked |
 | `tree/oversized` | a tracked file exceeds the size limit of the layout |
 
-A role that no area lists is admitted everywhere. A folder belongs to the first kind whose glob matches it, and a file to the first kind whose name pattern matches it. A link counts by the place that it names, whether or not a file exists there, so a broken link into a forbidden area is reported too.
+A role that no area lists is admitted in every area. A folder belongs to the first kind whose glob matches it, and a file to the first kind whose name pattern matches it. A link counts by the place that it names, whether or not a file exists there, so a broken link into a forbidden area is reported too.
 
-The rules on files read the tracked files of the repository, or every file of a folder without Git. Four facts of a file come through the read package of Anagraphe, which owns their sources, their syntaxes and their resolution: its metadata, its links, the type of an index, and whether the shared exclusions of the repository leave it out. The key that names the role of a file is the key bound to the field `role` under `indexes.field_keys` in the configuration of Anagraphe, `role` by default. When the configuration removes that field, a layout that states roles stops the check with status 2. A file that the exclusions leave out escapes the three rules that judge its metadata or its links: `kind/role`, `role/area` and `link/direction`. Every other rule reads the file, since its name, its headings and its text do not depend on Anagraphe. Anagraphe always leaves out the hidden files, so these rules also report a hidden file. The condition `when` of a kind of folder reads the metadata of an excluded file as well. To exempt a file from every rule, name it under `exclude` in the layout. Anagraphe reads its configuration `anagraphe.yml` at the root of the check, in its subfolder `.config/`, or in its subfolder `config/`. A root that holds no such file is read without shared exclusions, and a root that holds the file at two of these places stops the check with status 2. A configuration kept at another place, such as `settings/anagraphe.yml`, is read only when the option `--anagraphe-config` names it. The path is read from the current folder, as the path of `--root` is. The file must lie inside the root, and a missing file stops the check with status 2.
+The rules on files read the tracked files of the repository, or every file of a folder without Git. Four facts of a file come through the read package of Anagraphe, which owns their sources, their syntaxes and their resolution: its metadata, its links, the type of an index, and whether the shared exclusions of the repository leave it out. The key that names the role of a file is the key bound to the field `role` under `indexes.field_keys` in the configuration of Anagraphe, `role` by default. When the configuration removes that field, a layout that states roles stops the check with status 2. A file that the exclusions leave out escapes the four rules that judge its metadata or its links: `kind/role`, `role/area`, `role/name` and `link/direction`. Every other rule reads the file, since its name, its headings and its text do not depend on Anagraphe. Anagraphe always leaves out the hidden files, so these rules also report a hidden file. The condition `when` of a kind of folder reads the metadata of an excluded file as well. To exempt a file from every rule, name it under `exclude` in the layout. Anagraphe reads its configuration `anagraphe.yml` at the root of the check, in its subfolder `.config/`, or in its subfolder `config/`. A root that holds no such file is read without shared exclusions, and a root that holds the file at two of these places stops the check with status 2. A configuration kept at another place, such as `settings/anagraphe.yml`, is read only when the option `--anagraphe-config` names it. The path is read from the current folder, as the path of `--root` is. The file must lie inside the root, and a missing file stops the check with status 2.
 
 ## 3. Command
 

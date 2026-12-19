@@ -16,7 +16,7 @@ within(path, patterns) -> bool
 
 Classes
 -------
-Layout, FolderKind, FileKind, Placement, RootEntry, Retired, Forbidden
+Layout, FolderKind, FileKind, NamedRoles, Placement, RootEntry, Retired, Forbidden
     The checked content of a layout.
 LayoutError
     A layout that cannot be read, breaks its schema, or names what it lacks.
@@ -124,6 +124,15 @@ class FileKind:
 
 
 @dataclass(frozen=True)
+class NamedRoles:
+    """The roles of the files of one name: those that the name admits, None when it admits every
+    role, and those that no file of another name may declare."""
+
+    admitted: frozenset[str] | None = None
+    reserved: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
 class Forbidden:
     """A direction in which a file may not link, from one area into others."""
 
@@ -178,6 +187,7 @@ class Layout:  # pylint: disable=too-many-instance-attributes
     roles_everywhere: frozenset[str] = frozenset()
     roles_by_area: Mapping[str, frozenset[str]] = field(default_factory=dict)
     open_areas: frozenset[str] = frozenset()
+    roles_by_name: Mapping[str, NamedRoles] = field(default_factory=dict)
     forbidden: tuple[Forbidden, ...] = ()
     retired: tuple[Retired, ...] = ()
     root: tuple[RootEntry, ...] = ()
@@ -303,7 +313,8 @@ def _resolved(path: Path, seen: tuple[Path, ...] = ()) -> dict[str, Any]:
 
 
 def _check(layout: Layout) -> None:
-    """Raise `LayoutError` when the layout names a kind or an area that it does not declare."""
+    """Raise `LayoutError` when the layout names a kind or an area that it does not declare, or
+    reserves a role for a file name that does not admit it."""
     folders = {kind.identifier for kind in layout.folders}
     files_kinds = {kind.identifier for kind in layout.kinds}
     for folder in layout.folders:
@@ -328,6 +339,9 @@ def _check(layout: Layout) -> None:
     named |= {target for rule in layout.forbidden for target in rule.targets}
     for area in sorted(named - areas):
         raise LayoutError(f"the layout names the area {area}, which it does not declare")
+    for name, roles in layout.roles_by_name.items():
+        for role in sorted(roles.reserved - (roles.admitted or roles.reserved)):
+            raise LayoutError(f"the name {name} reserves the role {role}, which it does not admit")
 
 
 def load_layout(path: Path) -> Layout:
@@ -348,8 +362,8 @@ def load_layout(path: Path) -> Layout:
     ------
     LayoutError
         If a file of the chain cannot be read or breaks the schema, the chain loops, a name pattern
-        is invalid, a skeleton is absent, or the layout names a kind or an area that it does not
-        declare.
+        is invalid, a skeleton is absent, the layout names a kind or an area that it does not
+        declare, or it reserves a role for a file name that does not admit the role.
     """
     data = _resolved(path.resolve())
     roles = data.get("roles", {})
@@ -389,6 +403,13 @@ def load_layout(path: Path) -> Layout:
         roles_everywhere=frozenset(roles.get("everywhere", ())),
         roles_by_area={area: frozenset(names) for area, names in roles.get("by_area", {}).items()},
         open_areas=frozenset(roles.get("open", ())),
+        roles_by_name={
+            name: NamedRoles(
+                frozenset(entry["admits"]) if "admits" in entry else None,
+                frozenset(entry.get("reserves", ())),
+            )
+            for name, entry in roles.get("by_name", {}).items()
+        },
         forbidden=tuple(
             Forbidden(entry["id"], entry["from"], tuple(entry["to"]), entry.get("reason", ""))
             for entry in data.get("links", {}).get("forbidden", [])

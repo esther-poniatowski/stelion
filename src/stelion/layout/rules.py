@@ -6,7 +6,8 @@ exemptions of its files through a `Reader`. The reader of a repository is
 `stelion.layout.anagraphe.AnagrapheReader`, which reads them through the read package of
 Anagraphe, since Anagraphe owns the metadata sources, the link syntaxes and the exemptions. The
 exemptions apply only to the rules that judge the metadata or the links of a file: `kind/role`,
-`role/area` and `link/direction`. The key `exclude` of a layout exempts a file from every rule.
+`role/area`, `role/name` and `link/direction`. The key `exclude` of a layout exempts a file from
+every rule.
 
 Functions
 ---------
@@ -48,6 +49,10 @@ KIND_PLACEMENT = Rule(
 KIND_ROLE = Rule("kind/role", "A file of a kind declares another role than its kind.")
 KIND_SECTIONS = Rule("kind/sections", "The level-2 headings of a file do not follow its skeleton.")
 ROLE_AREA = Rule("role/area", "A file declares a role that its area does not admit.")
+ROLE_NAME = Rule(
+    "role/name",
+    "A file declares a role that its name does not admit, or a role reserved for another name.",
+)
 LINK_DIRECTION = Rule(
     "link/direction", "A file links into an area that its area may not link into."
 )
@@ -68,6 +73,7 @@ RULES = (
     KIND_ROLE,
     KIND_SECTIONS,
     ROLE_AREA,
+    ROLE_NAME,
     LINK_DIRECTION,
     RETIRED_PATH,
     UNKNOWN_ROOT_ENTRY,
@@ -238,6 +244,7 @@ class _Check:
         stated = (
             layout.roles_everywhere
             or layout.roles_by_area
+            or layout.roles_by_name
             or any(kind.role is not None for kind in layout.kinds)
         )
         if key is None and stated:
@@ -391,10 +398,22 @@ class _Check:
             return False
         return area in layout.open_areas or role in layout.roles_by_area.get(area, frozenset())
 
+    def _name_breach(self, name: str, role: str) -> str | None:
+        """Return why a file of a name may not declare a role, None when it may."""
+        by_name = self.layout.roles_by_name
+        own = by_name.get(name)
+        if own is not None and own.admitted is not None and role not in own.admitted:
+            return f"role {role} is not admitted in a file named {name}"
+        holders = [other for other, roles in by_name.items() if role in roles.reserved]
+        if holders and name not in holders:
+            names = " or ".join(holders)
+            return f"role {role} is reserved for a file named {names}"
+        return None
+
     def _roles(self) -> Iterator[Finding]:
-        """Report each file whose role its area does not admit."""
+        """Report each file whose role its area or its name does not admit."""
         layout = self.layout
-        if not (layout.roles_everywhere or layout.roles_by_area):
+        if not (layout.roles_everywhere or layout.roles_by_area or layout.roles_by_name):
             return
         for path in sorted(self.annotated):
             role = self.reader.metadata(path.as_posix()).get(self.role_key)
@@ -412,6 +431,9 @@ class _Check:
                         else f"role {role} is not admitted outside every area"
                     ),
                 )
+            breach = self._name_breach(path.name, role)
+            if breach is not None:
+                yield Finding(ROLE_NAME, path.as_posix(), role, breach)
 
     def _links(self) -> Iterator[Finding]:
         """Report each link from an area into an area that it may not link into."""
