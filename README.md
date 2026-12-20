@@ -21,52 +21,29 @@ Keeps multiple Python projects consistent within a shared workspace.
 
 ## Overview
 
-Stelion manages consistency across a multi-project Python ecosystem. The tool operates
-at five levels:
+Stelion manages consistency across a multi-project Python ecosystem. The tool operates at five levels:
 
-1. **Workspace management** — discovers projects on disk, generates a unified VS Code
-   workspace, a project registry, a dependency graph, and a shared Conda environment
-   from a single declarative manifest (`stelion.yml`). Bootstraps new projects from a
-   template repository with placeholder substitution.
-2. **Submodule synchronization** — propagates a commit across all replicas of a
-   dependency: local clone, superproject submodule pointers, and remote.
-3. **Bulk operations** — runs commands across all or a filtered subset of discovered
-   projects, including structured git operations (commit, push) with per-project
-   outcome reporting.
-4. **Cross-project comparison** — compares directory structures or file contents across
-   selected projects with hierarchical matching, variant grouping, and structured
-   field-level diffing.
-5. **Repository synchronization** (planned) — synchronizes shared files across
-   repositories while preserving project-specific modifications, with token-level
-   diffing, three-way merge, and configurable template substitution.
+1. **Workspace management** — discovers projects on disk, generates a unified VS Code workspace, a project registry, a dependency graph, and a shared Conda environment from a single declarative manifest (`stelion.yml`). Bootstraps new projects from a template repository with placeholder substitution.
+2. **Submodule synchronization** — propagates a commit across all replicas of a dependency: local clone, superproject submodule pointers, and remote.
+3. **Bulk operations** — runs commands across all or a filtered subset of discovered projects, including structured git operations (commit, push) with per-project outcome reporting.
+4. **Cross-project comparison** — compares directory structures or file contents across selected projects with hierarchical matching, variant grouping, and structured field-level diffing.
+5. **Repository synchronization** (planned) — synchronizes shared files across repositories while preserving project-specific modifications, with token-level diffing, three-way merge, and configurable template substitution.
 
 ### Motivation
 
-Distinct development projects often share configurations, environments, and tool
-settings. Keeping files consistent while supporting project-specific adjustments is
-a recurring challenge:
+Distinct development projects often share configurations, environments, and tool settings. Keeping files consistent while supporting project-specific adjustments is a recurring challenge:
 
-- Duplicating files manually with targeted edits becomes unsustainable as projects
-  evolve.
-- Templates replicate files automatically but cannot handle precise adjustments specific
-  to each project.
-- Standard diff tools cannot compare individual files across projects, and their diffs
-  miss structural changes such as reordered blocks or substituted placeholders.
+- Duplicating files manually with targeted edits becomes unsustainable as projects evolve.
+- Templates replicate files automatically but cannot handle precise adjustments specific to each project.
+- Standard diff tools cannot compare individual files across projects, and their diffs miss structural changes such as reordered blocks or substituted placeholders.
 
 ### Advantages
 
-- **Workspace generation** — a single `stelion.yml` manifest drives the creation of
-  VS Code workspace files, project indexes, dependency graphs, and shared Conda
-  environments.
-- **Project bootstrapping** — new projects inherit their structure from a template
-  repository with automated placeholder substitution and registration.
-- **Bulk operations** — commit, push, or run arbitrary commands across all projects
-  (or a filtered subset) in a single invocation.
-- **Cross-project comparison** — compare directory layouts or specific files (TOML,
-  YAML, JSON, Markdown) across projects with hierarchical matching, variant grouping,
-  and structured field-level diffing.
-- **Cross-project coherence** — shared configuration files stay consistent across
-  projects while permitting local deviations.
+- **Workspace generation** — a single `stelion.yml` manifest drives the creation of VS Code workspace files, project indexes, dependency graphs, and shared Conda environments.
+- **Project bootstrapping** — new projects inherit their structure from a template repository with automated placeholder substitution and registration.
+- **Bulk operations** — commit, push, or run arbitrary commands across all projects (or a filtered subset) in a single invocation.
+- **Cross-project comparison** — compare directory layouts or specific files (TOML, YAML, JSON, Markdown) across projects with hierarchical matching, variant grouping, and structured field-level diffing.
+- **Cross-project coherence** — shared configuration files stay consistent across projects while permitting local deviations.
 
 ---
 
@@ -76,13 +53,11 @@ a recurring challenge:
 
 - [X] Discover projects by scanning directories for `pyproject.toml`.
 - [X] Generate VS Code multi-root workspace files from discovered projects.
-- [X] Generate project registry (`projects.yml`) with description, status, and language
-  detection.
+- [X] Generate project registry (`projects.yml`) with description, status, and language detection.
 - [X] Generate a typed dependency graph with self-contained edge records.
 - [X] Generate shared Conda environment from merged project environments.
 - [X] Bootstrap new projects from a configured template by replacing placeholders.
-- [X] Register existing projects into workspace artifacts and persist discovery config
-  when needed.
+- [X] Register existing projects into workspace artifacts and persist discovery config when needed.
 - [X] Detect drift between generated files and current project state.
 - [X] Auto-generate a consumer-agnostic manifest with destination-derived defaults.
 - [X] Compose consumer overlays with canonical defaults and validate the complete manifest.
@@ -90,12 +65,9 @@ a recurring challenge:
 
 ### Submodule Synchronization (implemented)
 
-- [X] Propagate a commit from a local repo to all superproject submodule pointers and
-  the remote.
-- [X] Propagate a commit from one superproject's submodule to the local clone, the
-  remote, and all other superprojects.
-- [X] Fetch and propagate a remote HEAD to the local clone and all superproject
-  submodule pointers.
+- [X] Propagate a commit from a local repo to all superproject submodule pointers and the remote.
+- [X] Propagate a commit from one superproject's submodule to the local clone, the remote, and all other superprojects.
+- [X] Fetch and propagate a remote HEAD to the local clone and all superproject submodule pointers.
 - [X] Dry-run mode for safe inspection of planned updates.
 - [X] Optional auto-commit of submodule pointer changes in each superproject.
 - [X] Per-action error resilience: failures in one replica do not abort the rest.
@@ -112,27 +84,19 @@ a recurring challenge:
 
 ### Cross-Project Comparison (implemented)
 
-- [X] Compare directory structures across projects with hierarchical matching
-  (directories first, then files).
-- [X] Infer file correspondence via three-pass matching: exact, case-insensitive, and
-  fuzzy.
-- [X] Report per-project presence and absence for every matched node (N-way, not
-  pairwise).
-- [X] Compare structured files (TOML, YAML, JSON) field by field with dotted-path
-  diffing.
-- [X] Compare unstructured files (Markdown, text) via variant grouping and pairwise
-  similarity.
-- [X] Filter compared fields with selectors and remap project-specific paths with
-  overrides.
+- [X] Compare directory structures across projects with hierarchical matching (directories first, then files).
+- [X] Infer file correspondence via three-pass matching: exact, case-insensitive, and fuzzy.
+- [X] Report per-project presence and absence for every matched node (N-way, not pairwise).
+- [X] Compare structured files (TOML, YAML, JSON) field by field with dotted-path diffing.
+- [X] Compare unstructured files (Markdown, text) via variant grouping and pairwise similarity.
+- [X] Filter compared fields with selectors and remap project-specific paths with overrides.
 - [X] Load complex comparison specifications from a declarative YAML instruction file.
 - [X] Output as Rich terminal tables or machine-parseable YAML.
 - [X] Per-file error resilience: read or parse failures do not abort the comparison.
 
 ### Repository Layout (implemented)
 
-- [X] Check a repository against a [layout](docs/guide/layout.md) that its consumer declares, in
-  the format `stelion:layout@1`: kinds of folder and of file, roles per area, forbidden link
-  directions, retired paths, and the root entries, placements and limits of the tree.
+- [X] Check a repository against a [layout](docs/guide/layout.md) that its consumer declares, in the format `stelion:layout@1`: kinds of folder and of file, roles per area, forbidden link directions, retired paths, and the root entries, placements and limits of the tree.
 - [X] Ship the schema of the format and a default `project` layout, which a layout extends by name.
 
 ### Repository Synchronization (planned)
@@ -176,8 +140,7 @@ stelion workspace sync
 | [Comparison](docs/guide/comparison.md) | Tree and file comparison commands |
 | [Integration Policy](docs/guide/integration-policy.md) | Mechanisms, pinning, optional dependencies |
 
-Full API documentation and rendered guides are also available at
-[esther-poniatowski.github.io/stelion](https://esther-poniatowski.github.io/stelion/).
+Full API documentation and rendered guides are also available at [esther-poniatowski.github.io/stelion](https://esther-poniatowski.github.io/stelion/).
 
 ---
 
@@ -193,8 +156,7 @@ Contribution guidelines are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Author**: @esther-poniatowski
 
-For academic use, the GitHub "Cite this repository" feature generates citations in
-various formats. The [citation metadata](CITATION.cff) file is also available.
+For academic use, the GitHub "Cite this repository" feature generates citations in various formats. The [citation metadata](CITATION.cff) file is also available.
 
 ### Third-Party Dependencies
 
@@ -207,5 +169,4 @@ various formats. The [citation metadata](CITATION.cff) file is also available.
 
 ## License
 
-This project is licensed under the terms of the
-[GNU General Public License v3.0](LICENSE).
+This project is licensed under the terms of the [GNU General Public License v3.0](LICENSE).

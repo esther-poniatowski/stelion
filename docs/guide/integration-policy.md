@@ -1,8 +1,6 @@
 # Integration Policy
 
-Guidelines for integrating packages across a multi-project ecosystem. Governs
-the choice of integration mechanism, version pinning strategy, optional
-dependency patterns, and integration module design.
+Guidelines for integrating packages across a multi-project ecosystem. Governs the choice of integration mechanism, version pinning strategy, optional dependency patterns, and integration module design.
 
 This guide selects an integration mechanism. The [dependency graph guide](dependency-graph.md) defines how each edge records its semantic kind and source.
 
@@ -47,8 +45,7 @@ This guide selects an integration mechanism. The [dependency graph guide](depend
 - `vendor/` -- standalone tools invoked by the consumer.
 - `common/` -- shared content included into the consumer's source tree.
 
-Use `vendor/` as the default. Use `common/` only when the submodule provides content
-that is directly `\input`-ed or `\usepackage`-d from the consumer's source tree.
+Use `vendor/` as the default. Use `common/` only when the submodule provides content that is directly `\input`-ed or `\usepackage`-d from the consumer's source tree.
 
 ## 2. Version Pinning
 
@@ -62,22 +59,16 @@ that is directly `\input`-ed or `\usepackage`-d from the consumer's source tree.
 
 ### 2.2 Rules
 
-- **Research consumers** may use floating versions for all ecosystem packages. The
-  development pace makes strict pinning counterproductive.
-- **Teaching and production consumers** should pin conda packages to the channel version
-  at environment creation time. Use `conda-lock` if multi-machine reproducibility is
-  required.
-- **Git submodules** should be updated explicitly with `git submodule update --remote`
-  and committed. The commit hash in the parent repository serves as the version pin.
-- **Never leave submodules floating** in production or teaching repositories. Always
-  commit submodule updates as discrete changes with descriptive messages.
+- **Research consumers** may use floating versions for all ecosystem packages. The development pace makes strict pinning counterproductive.
+- **Teaching and production consumers** should pin conda packages to the channel version at environment creation time. Use `conda-lock` if multi-machine reproducibility is required.
+- **Git submodules** should be updated explicitly with `git submodule update --remote` and committed. The commit hash in the parent repository serves as the version pin.
+- **Never leave submodules floating** in production or teaching repositories. Always commit submodule updates as discrete changes with descriptive messages.
 
 ## 3. Optional Dependencies
 
 ### 3.1 When to Declare
 
-Declare optional dependencies in `pyproject.toml` under `[project.optional-dependencies]`
-when:
+Declare optional dependencies in `pyproject.toml` under `[project.optional-dependencies]` when:
 
 - A library provides integration modules for another ecosystem package.
 - The integration is meaningful to external users (not just internal development).
@@ -89,15 +80,13 @@ Do not declare optional dependencies when:
 
 - The integration is experimental or undocumented.
 - The dependency is only used in tests (use dev extras instead).
-- The consumer installs the library through a different mechanism (e.g., editable pip
-  in an `environment.yml`).
+- The consumer installs the library through a different mechanism (e.g., editable pip in an `environment.yml`).
 
 ## 4. Integration Module Pattern
 
 ### 4.1 Structure
 
-Cross-library integrations should use a dedicated `integration/` subpackage within the
-consuming library:
+Cross-library integrations should use a dedicated `integration/` subpackage within the consuming library:
 
 ```
 src/<package>/
@@ -107,14 +96,11 @@ src/<package>/
         <library_b>.py
 ```
 
-Each integration module bridges the consuming library's domain with the external
-library's API. The `integration/` package is part of the consuming library's source
-tree, not a separate package.
+Each integration module bridges the consuming library's domain with the external library's API. The `integration/` package is part of the consuming library's source tree, not a separate package.
 
 ### 4.2 Import Strategy
 
-Use `TYPE_CHECKING` guards for type annotations and lazy runtime imports for actual
-usage:
+Use `TYPE_CHECKING` guards for type annotations and lazy runtime imports for actual usage:
 
 ```python
 from __future__ import annotations
@@ -133,11 +119,9 @@ class IntegrationHandler:
 
 This pattern ensures:
 
-- **No hard dependency**: the consuming library installs and works without the external
-  library present.
+- **No hard dependency**: the consuming library installs and works without the external library present.
 - **Type safety**: type checkers resolve annotations via the `TYPE_CHECKING` block.
-- **Graceful degradation**: runtime `ImportError` can be caught and logged, or the
-  integration module can simply remain unused.
+- **Graceful degradation**: runtime `ImportError` can be caught and logged, or the integration module can simply remain unused.
 
 ### 4.3 Testing Integration Modules
 
@@ -154,12 +138,9 @@ Integration tests should:
 
 Each library should be declared in exactly one location per consumer:
 
-- Python packages: `environment.yml` (pip section) **or** `environment.yml`
-  (dependencies section). Never both.
+- Python packages: `environment.yml` (pip section) **or** `environment.yml` (dependencies section). Never both.
 - Submodules: `.gitmodules` only.
-- Never declare the same library in both `pyproject.toml` dependencies and
-  `environment.yml` unless one is an optional dependency and the other is a concrete
-  install for a specific environment.
+- Never declare the same library in both `pyproject.toml` dependencies and `environment.yml` unless one is an optional dependency and the other is a concrete install for a specific environment.
 
 ### 5.2 Path Conventions for Editable Installs
 
@@ -170,5 +151,4 @@ pip:
   - -e ../morpha[dev]
 ```
 
-Absolute paths are acceptable for single-developer workflows. If portability becomes a
-requirement, switch to relative paths from the consumer's root.
+Absolute paths are acceptable for single-developer workflows. If portability becomes a requirement, switch to relative paths from the consumer's root.

@@ -1,10 +1,6 @@
 # Bulk Operations
 
-When managing a multi-project workspace, routine git operations --- committing a
-shared change, pushing all repositories, or running a diagnostic command ---
-must be repeated in each project directory. The `stelion workspace` bulk commands
-automate this by iterating over discovered projects and reporting per-project
-outcomes.
+When managing a multi-project workspace, routine git operations --- committing a shared change, pushing all repositories, or running a diagnostic command --- must be repeated in each project directory. The `stelion workspace` bulk commands automate this by iterating over discovered projects and reporting per-project outcomes.
 
 ## Commands
 
@@ -14,8 +10,7 @@ outcomes.
 stelion workspace exec <command> [FILTER OPTIONS] [--dry-run] [--root PATH] [--config PATH]
 ```
 
-Run an arbitrary shell command in each project directory. The command is passed
-to the shell (`sh -c`), so compound expressions and pipes work:
+Run an arbitrary shell command in each project directory. The command is passed to the shell (`sh -c`), so compound expressions and pipes work:
 
 ```sh
 stelion workspace exec "git log --oneline -3"
@@ -28,9 +23,7 @@ stelion workspace exec "git stash list | head -5"
 stelion workspace commit -m <message> [FILTER OPTIONS] [--dry-run] [--root PATH] [--config PATH]
 ```
 
-Stage tracked changes (`git add --update`) and commit with the given message.
-Projects without a git repository or with a clean working tree are skipped
-automatically. Untracked files are not staged --- use `exec "git add -A && git
+Stage tracked changes (`git add --update`) and commit with the given message. Projects without a git repository or with a clean working tree are skipped automatically. Untracked files are not staged --- use `exec "git add -A && git
 commit -m '...'"` when untracked files must be included.
 
 ```sh
@@ -53,8 +46,7 @@ stelion workspace push --remote upstream --branch develop --git-only
 
 ## Filter Options
 
-All bulk commands accept the same set of filter options to select a subset of
-the discovered project inventory.
+All bulk commands accept the same set of filter options to select a subset of the discovered project inventory.
 
 | Option | Description |
 | --- | --- |
@@ -66,9 +58,7 @@ the discovered project inventory.
 | `--root PATH` / `-r` | Root of the workspace. Defaults to `STELION_ROOT`, else to the nearest folder, from the current one upward, holding `stelion.yml` at one of its places, else to the current directory. |
 | `--config PATH` / `-c` | Configuration file. Defaults to `stelion.yml` at the root, in `.config/`, or in `config/`, as the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states. |
 
-Filters compose as an intersection: `--names a,b,c --git-only` selects only the
-named projects that also have git. Projects are always processed in alphabetical
-order.
+Filters compose as an intersection: `--names a,b,c --git-only` selects only the named projects that also have git. Projects are always processed in alphabetical order.
 
 If no filter is specified, all discovered projects are included.
 
@@ -98,29 +88,20 @@ Three statuses are possible:
 | **skipped** | The operation was not applicable (no git repo, clean working tree, or dry-run mode). |
 | **failed** | The operation executed but returned a non-zero exit code. The error message is shown in the detail column. |
 
-The CLI exits with code 0 if no project failed, and code 1 if any project
-failed. Skipped projects are not counted as failures.
+The CLI exits with code 0 if no project failed, and code 1 if any project failed. Skipped projects are not counted as failures.
 
 ## Error Handling
 
-Each project is processed independently. A failure in one project (e.g. a merge
-conflict preventing a commit, or a rejected push) is recorded in the outcome
-table but does not abort the remaining projects. This matches the behavior of
-`stelion submodule sync`, where per-replica errors are captured without
-short-circuiting the operation.
+Each project is processed independently. A failure in one project (e.g. a merge conflict preventing a commit, or a rejected push) is recorded in the outcome table but does not abort the remaining projects. This matches the behavior of `stelion submodule sync`, where per-replica errors are captured without short-circuiting the operation.
 
 ## Structured Operations vs. Generic exec
 
 The `commit` and `push` commands provide validation that `exec` does not:
 
-- **commit** checks for a git repository and a clean working tree before
-  attempting the operation. Clean projects are skipped rather than producing a
-  confusing "nothing to commit" error.
+- **commit** checks for a git repository and a clean working tree before attempting the operation. Clean projects are skipped rather than producing a confusing "nothing to commit" error.
 - **push** checks for a git repository before attempting the operation.
 
-For operations beyond commit and push, use `exec` with the full shell command.
-The structured commands exist for the most common workflows where validation and
-clear skip-reporting improve the experience.
+For operations beyond commit and push, use `exec` with the full shell command. The structured commands exist for the most common workflows where validation and clear skip-reporting improve the experience.
 
 ## Examples
 

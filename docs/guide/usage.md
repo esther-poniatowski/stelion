@@ -1,8 +1,6 @@
 # Usage
 
-Stelion operates through four command groups: workspace management, submodule
-synchronization, bulk operations, and cross-project comparison. Each group is
-documented in detail in a dedicated guide.
+Stelion operates through four command groups: workspace management, submodule synchronization, bulk operations, and cross-project comparison. Each group is documented in detail in a dedicated guide.
 
 For the exhaustive command registry, refer to [CLI Reference](cli-reference.md).
 
@@ -63,16 +61,14 @@ stelion workspace status
 
 ## Submodule Synchronization
 
-After committing changes in a library consumed as a git submodule, propagate the
-commit to all replicas:
+After committing changes in a library consumed as a git submodule, propagate the commit to all replicas:
 
 ```sh
 stelion submodule sync scholia --dry-run   # preview
 stelion submodule sync scholia             # apply
 ```
 
-The `--from` flag selects the source replica (local, a superproject name, or remote).
-See [Submodule Sync](submodule-sync.md) for the full reference.
+The `--from` flag selects the source replica (local, a superproject name, or remote). See [Submodule Sync](submodule-sync.md) for the full reference.
 
 ## Bulk Operations
 
@@ -94,9 +90,7 @@ Run any shell command across a subset of projects:
 stelion workspace exec "git status --short" --names stelion,morpha,glossa
 ```
 
-All bulk commands accept filter options (`--names`, `--pattern`, `--git-only`,
-`--exclude`) and `--dry-run`. See [Bulk Operations](bulk-operations.md) for the
-full reference.
+All bulk commands accept filter options (`--names`, `--pattern`, `--git-only`, `--exclude`) and `--dry-run`. See [Bulk Operations](bulk-operations.md) for the full reference.
 
 ## Cross-Project Comparison
 
@@ -112,8 +106,7 @@ Compare a specific configuration file field by field:
 stelion compare files pyproject.toml --names architekta,morpha
 ```
 
-For machine-parseable output, add `--format yaml`. For complex comparisons with
-path overrides and field selectors, use a declarative instruction file:
+For machine-parseable output, add `--format yaml`. For complex comparisons with path overrides and field selectors, use a declarative instruction file:
 
 ```sh
 stelion compare files --instruction compare-instructions.yml

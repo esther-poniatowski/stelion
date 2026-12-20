@@ -1,8 +1,6 @@
 # COMPONENT AUDIT REPORT — stelion
 
-**Audit date:** 2026-03-31
-**Auditor posture:** Adversarial — architecture is presumed defective until the code disproves it.
-**Scope:** Component-level structural audit of all Python source under `src/stelion/`.
+**Audit date:** 2026-03-31 **Auditor posture:** Adversarial — architecture is presumed defective until the code disproves it. **Scope:** Component-level structural audit of all Python source under `src/stelion/`.
 
 ---
 

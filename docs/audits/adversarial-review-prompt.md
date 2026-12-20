@@ -1,8 +1,6 @@
 # Adversarial Architecture Review — Agent Prompt
 
-> System prompt for an AI agent tasked with performing a rigorous adversarial review
-> of the stelion codebase. Designed following the methodology in
-> `eutaxis/docs/prompt-writing-methods.md`.
+> System prompt for an AI agent tasked with performing a rigorous adversarial review of the stelion codebase. Designed following the methodology in `eutaxis/docs/prompt-writing-methods.md`.
 
 ---
 

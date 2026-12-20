@@ -1,7 +1,6 @@
 # Workspace Infrastructure
 
-Infrastructure implementations of the application-layer protocols: filesystem,
-git, parsers, renderers, and other concrete collaborators.
+Infrastructure implementations of the application-layer protocols: filesystem, git, parsers, renderers, and other concrete collaborators.
 
 ## File Operations
 

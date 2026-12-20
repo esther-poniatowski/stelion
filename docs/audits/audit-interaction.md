@@ -1,8 +1,6 @@
 # INTERACTION AUDIT REPORT — stelion
 
-**Date:** 2026-03-31
-**Auditor posture:** Adversarial
-**Scope:** Interaction boundaries only (coordination, data flows, sequencing, shared computation)
+**Date:** 2026-03-31 **Auditor posture:** Adversarial **Scope:** Interaction boundaries only (coordination, data flows, sequencing, shared computation)
 
 ---
 

@@ -20,26 +20,17 @@ Every command that reads the configuration file of a workspace takes two options
 | `--root PATH` / `-r` | Root of the workspace: the folder from which Stelion finds its configuration file and resolves the paths written in that file. |
 | `--config PATH` / `-c` | Configuration file. A file named by this option must exist. |
 
-Hodegos resolves the root and the configuration file, as its
-[specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states.
+Hodegos resolves the root and the configuration file, as its [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states.
 
-The root is the first of these answers: the option `--root`; the environment variable
-`STELION_ROOT`; the nearest folder, from the current folder upward, that holds `stelion.yml` at one
-of its places; the current folder. A command can therefore run from any subfolder of the workspace.
+The root is the first of these answers: the option `--root`; the environment variable `STELION_ROOT`; the nearest folder, from the current folder upward, that holds `stelion.yml` at one of its places; the current folder. A command can therefore run from any subfolder of the workspace.
 
-The places of `stelion.yml` are, in order, the root itself, its subfolder `.config/`, and its
-subfolder `config/`. Stelion searches no other folder. A workspace that keeps its configuration file
-in another folder, such as `config/tools/`, names the file with `--config`:
+The places of `stelion.yml` are, in order, the root itself, its subfolder `.config/`, and its subfolder `config/`. Stelion searches no other folder. A workspace that keeps its configuration file in another folder, such as `config/tools/`, names the file with `--config`:
 
 ```sh
 stelion workspace status --config config/tools/stelion.yml
 ```
 
-When two places hold the file, the command stops with status 2 and names both files. Without any
-configuration file, Stelion runs on its canonical defaults, and `workspace init` writes
-`stelion.yml` at the root. A path written in the configuration file is relative to the root, so the
-file moves between its places without an edit. A path given on the command line is relative to the
-current folder.
+When two places hold the file, the command stops with status 2 and names both files. Without any configuration file, Stelion runs on its canonical defaults, and `workspace init` writes `stelion.yml` at the root. A path written in the configuration file is relative to the root, so the file moves between its places without an edit. A path given on the command line is relative to the current folder.
 
 ## Exit Statuses
 
@@ -75,8 +66,7 @@ stelion workspace init [--root/-r PATH] [--config/-c PATH] [--dry-run]
 
 ### `stelion workspace sync`
 
-Re-scan projects and update generated files. The generated files are derived, so the command
-overwrites each one whose content changes, and leaves the others untouched.
+Re-scan projects and update generated files. The generated files are derived, so the command overwrites each one whose content changes, and leaves the others untouched.
 
 ```sh
 stelion workspace sync [--root/-r PATH] [--config/-c PATH] [--target/-t TARGET] [--dry-run]
@@ -89,8 +79,7 @@ stelion workspace sync [--root/-r PATH] [--config/-c PATH] [--target/-t TARGET] 
 
 ### `stelion workspace new`
 
-Bootstrap a new project from the template: copy, substitute placeholders, rename
-directories, and optionally initialize git.
+Bootstrap a new project from the template: copy, substitute placeholders, rename directories, and optionally initialize git.
 
 ```sh
 stelion workspace new <name> "<description>" [--root/-r PATH] [--config/-c PATH] [--parent PATH] [--no-git] [--dry-run]
@@ -106,11 +95,7 @@ The command never overwrites an existing folder: a target that exists stops it w
 
 ### `stelion workspace register`
 
-Register an existing project and regenerate workspace artifacts. If the project sits
-outside the configured scan roots, stelion records it in `discovery.extra_paths` and rewrites the
-configuration file in canonical form, which drops its comments. Before that rewrite, the command
-asks for a confirmation on a terminal; `--yes` answers it, and without a terminal and without
-`--yes` the command stops with status 2.
+Register an existing project and regenerate workspace artifacts. If the project sits outside the configured scan roots, stelion records it in `discovery.extra_paths` and rewrites the configuration file in canonical form, which drops its comments. Before that rewrite, the command asks for a confirmation on a terminal; `--yes` answers it, and without a terminal and without `--yes` the command stops with status 2.
 
 ```sh
 stelion workspace register <path> [--root/-r PATH] [--config/-c PATH] [--yes]
@@ -118,8 +103,7 @@ stelion workspace register <path> [--root/-r PATH] [--config/-c PATH] [--yes]
 
 ### `stelion workspace status`
 
-Show which generated files are out of date. Exit code 0 if all current, 1 if drift
-detected.
+Show which generated files are out of date. Exit code 0 if all current, 1 if drift detected.
 
 ```sh
 stelion workspace status [--root/-r PATH] [--config/-c PATH]
@@ -138,8 +122,7 @@ All bulk commands share the same filter options:
 | `--dry-run` | Preview without executing. |
 | `--root PATH` / `-r`, `--config PATH` / `-c` | Root and configuration file (see [Root and Configuration File](#root-and-configuration-file)). |
 
-The bulk commands perform the action that the command line states (a shell command, a commit of
-the tracked changes, a push), so they ask for no confirmation.
+The bulk commands perform the action that the command line states (a shell command, a commit of the tracked changes, a push), so they ask for no confirmation.
 
 ### `stelion workspace exec`
 
@@ -236,9 +219,7 @@ stelion compare files <paths...> [--granularity/-g survey|detail] [--reference P
 
 ### `stelion layout check`
 
-Check a repository against the layout that its consumer declares. The
-[layout guide](layout.md) describes the format of a layout and the rules. The command needs the
-extra `layout` and reads no configuration file of a workspace.
+Check a repository against the layout that its consumer declares. The [layout guide](layout.md) describes the format of a layout and the rules. The command needs the extra `layout` and reads no configuration file of a workspace.
 
 ```sh
 stelion layout check --layout/-l PATH [--root/-r PATH] [--anagraphe-config PATH]

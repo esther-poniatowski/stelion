@@ -1,9 +1,6 @@
 # Cross-Project Comparison
 
-Stelion's comparison commands let you survey how directory structures and file
-contents differ across projects. Unlike standard diff tools, they operate on
-N projects simultaneously, infer file correspondences by similarity, and
-produce reports with per-project presence information.
+Stelion's comparison commands let you survey how directory structures and file contents differ across projects. Unlike standard diff tools, they operate on N projects simultaneously, infer file correspondences by similarity, and produce reports with per-project presence information.
 
 ## Commands
 
@@ -21,10 +18,7 @@ stelion compare tree [--subtree PATH] [--include GLOB] [--exclude-pattern GLOB] 
 | `--include GLOB` | Comma-separated glob patterns for files to include (e.g. `*.py,*.toml`) |
 | `--exclude-pattern GLOB` | Comma-separated glob patterns to exclude (e.g. `__pycache__,*.pyc`) |
 
-Directories are matched first at each depth level, then files within matched
-directories. This means a directory rename like `docs/guide/` to `docs/guides/`
-appears as a single directory-level correspondence, not a list of unrelated fuzzy
-file matches.
+Directories are matched first at each depth level, then files within matched directories. This means a directory rename like `docs/guide/` to `docs/guides/` appears as a single directory-level correspondence, not a list of unrelated fuzzy file matches.
 
 At each level, matching proceeds in three passes:
 
@@ -32,9 +26,7 @@ At each level, matching proceeds in three passes:
 2. **Case-insensitive** --- same name modulo case.
 3. **Fuzzy** --- similar names via `difflib.SequenceMatcher` (threshold: 0.6).
 
-Each matched node reports which projects it is **present in** and which it is
-**absent from**. There is no single status label --- a file may appear in any
-subset of the selected projects.
+Each matched node reports which projects it is **present in** and which it is **absent from**. There is no single status label --- a file may appear in any subset of the selected projects.
 
 #### Example
 
@@ -74,16 +66,9 @@ stelion compare files <paths...> [--granularity survey|detail] [FILTERS]
 
 The comparison strategy depends on the file type:
 
-**Structured files** (`.toml`, `.yaml`, `.yml`, `.json`): Parsed into nested
-dictionaries and compared field by field using dotted paths (e.g.
-`project.version`, `tool.pytest.ini_options.testpaths`). Each field shows its
-value per project, with absent fields marked explicitly.
+**Structured files** (`.toml`, `.yaml`, `.yml`, `.json`): Parsed into nested dictionaries and compared field by field using dotted paths (e.g. `project.version`, `tool.pytest.ini_options.testpaths`). Each field shows its value per project, with absent fields marked explicitly.
 
-**Unstructured files** (Markdown, plain text, etc.): In `survey` mode (default),
-compared by **variant grouping** --- projects with identical content are grouped
-together. Pairwise similarity scores show how much content diverges between
-groups. In `detail` mode, unified diffs are computed from the `--reference`
-project to every other project.
+**Unstructured files** (Markdown, plain text, etc.): In `survey` mode (default), compared by **variant grouping** --- projects with identical content are grouped together. Pairwise similarity scores show how much content diverges between groups. In `detail` mode, unified diffs are computed from the `--reference` project to every other project.
 
 #### Example: structured comparison
 
@@ -174,11 +159,9 @@ At least 2 projects must be selected for comparison.
 
 ## Instruction Files
 
-For complex comparisons, write a declarative YAML instruction file instead of
-passing many CLI options. Use `--instruction FILE` to load it.
+For complex comparisons, write a declarative YAML instruction file instead of passing many CLI options. Use `--instruction FILE` to load it.
 
-When `--instruction` is provided, it is the **sole source of truth** --- it is
-mutually exclusive with target and filter CLI options.
+When `--instruction` is provided, it is the **sole source of truth** --- it is mutually exclusive with target and filter CLI options.
 
 ### Tree mode
 
@@ -237,14 +220,11 @@ files:
 
 ### Terminal (default)
 
-Rich tables and panels rendered to the terminal. Tree comparisons show a table
-with presence indicators per project. File comparisons show per-file panels with
-field-level or variant-level details.
+Rich tables and panels rendered to the terminal. Tree comparisons show a table with presence indicators per project. File comparisons show per-file panels with field-level or variant-level details.
 
 ### YAML (`--format yaml`)
 
-Machine-parseable YAML written to stdout. Includes the full report structure:
-matches, summaries, field diffs, variant groups, and pairwise similarities.
+Machine-parseable YAML written to stdout. Includes the full report structure: matches, summaries, field diffs, variant groups, and pairwise similarities.
 
 ```sh
 stelion compare tree --names architekta,morpha --format yaml > tree-report.yml
@@ -253,12 +233,7 @@ stelion compare files pyproject.toml --names architekta,morpha --format yaml > f
 
 ## Error Handling
 
-- **Missing files**: If a file cannot be read in one project, the error is
-  recorded as an issue on the result. Other files and projects continue
-  normally.
-- **Parse errors**: If a structured file has invalid syntax, the parse error is
-  recorded and the file is skipped for that project.
-- **Fewer than 2 projects**: The command exits with an error if fewer than 2
-  projects match the filters.
-- **Conflicting options**: Providing `--instruction` together with target or
-  filter options produces an error listing the conflicting options.
+- **Missing files**: If a file cannot be read in one project, the error is recorded as an issue on the result. Other files and projects continue normally.
+- **Parse errors**: If a structured file has invalid syntax, the parse error is recorded and the file is skipped for that project.
+- **Fewer than 2 projects**: The command exits with an error if fewer than 2 projects match the filters.
+- **Conflicting options**: Providing `--instruction` together with target or filter options produces an error listing the conflicting options.

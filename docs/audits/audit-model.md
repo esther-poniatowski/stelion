@@ -1,7 +1,6 @@
 # MODEL AUDIT REPORT — stelion
 
-**Audit date:** 2026-03-31
-**Auditor posture:** The code's abstractions are presumed to be arbitrary implementation choices that may or may not correspond to the problem's structure. This audit seeks to determine whether each abstraction has a domain justification and whether each domain concept has a code counterpart.
+**Audit date:** 2026-03-31 **Auditor posture:** The code's abstractions are presumed to be arbitrary implementation choices that may or may not correspond to the problem's structure. This audit seeks to determine whether each abstraction has a domain justification and whether each domain concept has a code counterpart.
 
 ---
 
