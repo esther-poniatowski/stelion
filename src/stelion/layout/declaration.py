@@ -2,8 +2,8 @@
 Reading of a layout declaration, the format `stelion:layout@1`.
 
 A consumer declares the layout of its repositories: Stelion imposes none. The schema of the format
-is `stelion/schemas/layout.schema.json`, and Stelion ships default layouts under `stelion/layouts/`,
-which a layout extends by name.
+is `stelion/schemas/layout.v1.schema.json`, and Stelion ships default layouts under
+`stelion/layouts/`, which a layout extends by name.
 
 Functions
 ---------
@@ -207,7 +207,7 @@ class Layout:  # pylint: disable=too-many-instance-attributes
 def _schema() -> dict[str, Any]:
     """Return the packaged schema of a layout, read once."""
     schema: dict[str, Any] = json.loads(
-        files("stelion").joinpath("schemas/layout.schema.json").read_text("utf-8")
+        files("stelion").joinpath("schemas/layout.v1.schema.json").read_text("utf-8")
     )
     return schema
 

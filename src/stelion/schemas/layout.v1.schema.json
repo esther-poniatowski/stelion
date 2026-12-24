@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/esther-poniatowski/stelion/specs/schemas/layout.schema.json",
+  "$id": "https://github.com/esther-poniatowski/stelion/specs/schemas/layout.v1.schema.json",
   "title": "stelion:layout@1",
   "description": "the layout of a repository, declared by its consumer: its areas, its kinds of folder and of file, the roles admitted in each area, the link directions forbidden between areas, its retired paths and the rules of its tree. Every pattern is a glob anchored at the root of the repository, where ** matches any number of folders",
   "type": "object",

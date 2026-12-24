@@ -4,7 +4,7 @@ The command `stelion layout check` checks a repository against a layout that its
 
 ## 1. Layout
 
-A layout is a YAML file of format `stelion:layout@1`, published as the JSON Schema [layout.schema.json](../../src/stelion/schemas/layout.schema.json). The [schema registry](../../specs/schema-registry.yml) exports this contract, so that a consumer selects the schema through Kleisis. Every pattern is a glob anchored at the root of the repository: `**` as a whole segment matches any number of folders, `*` any text without `/`, and `?` one character other than `/`. A path lies within a glob when the path, or one of its folders, matches it.
+A layout is a YAML file of format `stelion:layout@1`, published as the JSON Schema [layout.v1.schema.json](../../src/stelion/schemas/layout.v1.schema.json). The [schema registry](../../specs/schema-registry.yml) exports this contract, so that a consumer selects the schema through Kleisis. Every pattern is a glob anchored at the root of the repository: `**` as a whole segment matches any number of folders, `*` any text without `/`, and `?` one character other than `/`. A path lies within a glob when the path, or one of its folders, matches it.
 
 A layout holds these sections, each optional:
 
