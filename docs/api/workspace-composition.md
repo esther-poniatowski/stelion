@@ -409,6 +409,25 @@ Select projects and run an arbitrary shell command on each.
 * **Return type:**
   [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
 
+<a id="stelion.workspace.composition.run_task"></a>
+
+### stelion.workspace.composition.run_task(ctx, name, \*, filter_=None, dry_run=False)
+
+Run the task *name* of the manifest on each of its members that *filter_* selects.
+
+* **Parameters:**
+  * **ctx** ([*WorkspaceContext*](#stelion.workspace.composition.WorkspaceContext)) – Resolved workspace state.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the task, under the key `tasks` of the manifest.
+  * **filter** ([*ProjectFilter*](workspace-domain.md#stelion.workspace.domain.bulk.ProjectFilter) *|* *None*) – Filter of the command line, which narrows the members of the task.
+  * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – If True, report the command of each member without running it.
+* **Returns:**
+  Outcome of each member, with its exit status.
+* **Return type:**
+  [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
+* **Raises:**
+  * [**TaskError**](workspace-exceptions.md#stelion.workspace.exceptions.TaskError) – If the manifest declares no task *name*.
+  * [**WorkspaceError**](workspace-exceptions.md#stelion.workspace.exceptions.WorkspaceError) – If no member of the task passes the filter.
+
 <a id="stelion.workspace.composition.run_bulk_commit"></a>
 
 ### stelion.workspace.composition.run_bulk_commit(ctx, message, \*, filter_=None, dry_run=False)

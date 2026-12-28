@@ -101,6 +101,15 @@ Application use-cases coordinating domain models and infrastructure services.
    :show-inheritance:
 ```
 
+## Tasks
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Comparison
 
 ```{eval-rst}

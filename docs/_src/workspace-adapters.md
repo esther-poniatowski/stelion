@@ -20,6 +20,15 @@ CLI adapters exposing workspace use-cases as Typer commands.
    :show-inheritance:
 ```
 
+## Task Commands
+
+```{eval-rst}
+.. automodule:: stelion.workspace.adapters.task_commands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Comparison Commands
 
 ```{eval-rst}

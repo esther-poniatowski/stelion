@@ -596,7 +596,7 @@ Filenames of reference documents that should be present.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest"></a>
 
-### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, names_in_use, dependencies, references, manifest_dir)
+### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, names_in_use, dependencies, references, manifest_dir, tasks=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -664,6 +664,12 @@ Root of the workspace, against which the paths written in the manifest are resol
 
 The manifest lies at the root, in its `.config/` or `config/` folder, or in a folder named
 by `--config`, so this folder is not always the folder of the manifest file.
+
+<a id="stelion.workspace.domain.manifest.WorkspaceManifest.tasks"></a>
+
+#### tasks *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [TaskDefinition](#stelion.workspace.domain.task.TaskDefinition)]*
+
+Tasks of the workspace by name, each a command run on chosen members.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.with_added_extra_path"></a>
 
@@ -1072,9 +1078,42 @@ Result status for a single project within a bulk operation.
 
 #### FAILED *= 'failed'*
 
+<a id="stelion.workspace.domain.bulk.CommandRun"></a>
+
+### *class* stelion.workspace.domain.bulk.CommandRun(arguments, exit_status, stdout='', stderr='')
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+A command run in the folder of one project, with its exit status and captured output.
+
+<a id="stelion.workspace.domain.bulk.CommandRun.arguments"></a>
+
+#### arguments *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+Program and arguments, as run or as a dry run plans them.
+
+<a id="stelion.workspace.domain.bulk.CommandRun.exit_status"></a>
+
+#### exit_status *: [int](https://docs.python.org/3/builtins/functions.html#int) | [None](https://docs.python.org/3/builtins/constants.html#None)*
+
+Exit status of the program, absent when a dry run only planned it; 127 when the program
+cannot be found and 126 when it cannot run.
+
+<a id="stelion.workspace.domain.bulk.CommandRun.stdout"></a>
+
+#### stdout *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+Captured standard output.
+
+<a id="stelion.workspace.domain.bulk.CommandRun.stderr"></a>
+
+#### stderr *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+Captured standard error.
+
 <a id="stelion.workspace.domain.bulk.ProjectOutcome"></a>
 
-### *class* stelion.workspace.domain.bulk.ProjectOutcome(project, path, status, detail, error='')
+### *class* stelion.workspace.domain.bulk.ProjectOutcome(project, path, status, detail, error='', run=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1109,6 +1148,12 @@ Human-readable description of the outcome.
 #### error *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Error message, empty if the operation succeeded.
+
+<a id="stelion.workspace.domain.bulk.ProjectOutcome.run"></a>
+
+#### run *: [CommandRun](#stelion.workspace.domain.bulk.CommandRun) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+The command run or planned on the project, absent for an operation of several commands.
 
 <a id="stelion.workspace.domain.bulk.BulkResult"></a>
 
@@ -1151,6 +1196,102 @@ True if any project operation failed.
   Whether at least one outcome has `FAILED` status.
 * **Return type:**
   [bool](https://docs.python.org/3/builtins/functions.html#bool)
+
+<a id="module-stelion.workspace.domain.task"></a>
+
+<a id="task"></a>
+
+## Task
+
+Domain model of a task: a command of the manifest, run on chosen members of a workspace.
+
+A task names the command of another tool and the members it runs on, so that the code of Stelion
+names no such tool. Each argument of the command may name the member it runs on through the
+placeholders `{name}`, `{path}` and `{root}`; a literal brace is written twice.
+
+<a id="stelion.workspace.domain.task.PLACEHOLDERS"></a>
+
+### stelion.workspace.domain.task.PLACEHOLDERS *= ('name', 'path', 'root')*
+
+the member name, the member folder and the workspace root.
+
+* **Type:**
+  Fields that an argument may name
+
+<a id="stelion.workspace.domain.task.check_arguments"></a>
+
+### stelion.workspace.domain.task.check_arguments(arguments)
+
+Raise `ValueError` unless each argument names only the fields of [`PLACEHOLDERS`](#stelion.workspace.domain.task.PLACEHOLDERS).
+
+* **Parameters:**
+  **arguments** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]*) – Arguments of a command, before their fields are replaced.
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If an argument holds an unbalanced brace, an unknown field, a conversion or a format.
+
+### Examples
+
+```pycon
+>>> check_arguments(("tool", "--root", "{path}", "{{literal}}"))
+>>> check_arguments(("{member}",))
+Traceback (most recent call last):
+...
+ValueError: Argument '{member}': unknown field 'member'; the fields are name, path, root.
+```
+
+<a id="stelion.workspace.domain.task.TaskDefinition"></a>
+
+### *class* stelion.workspace.domain.task.TaskDefinition(name, command, description='', members=<factory>)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+A command of the manifest and the members that it runs on.
+
+<a id="stelion.workspace.domain.task.TaskDefinition.name"></a>
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Name of the task, under the key `tasks` of the manifest.
+
+<a id="stelion.workspace.domain.task.TaskDefinition.command"></a>
+
+#### command *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+Program and arguments, run without a shell in the folder of each member.
+
+<a id="stelion.workspace.domain.task.TaskDefinition.description"></a>
+
+#### description *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+Purpose of the task, shown by `stelion task list`.
+
+<a id="stelion.workspace.domain.task.TaskDefinition.members"></a>
+
+#### members *: [ProjectFilter](#stelion.workspace.domain.bulk.ProjectFilter)*
+
+Members that the task runs on; every member of the workspace by default.
+
+<a id="stelion.workspace.domain.task.TaskDefinition.arguments_for"></a>
+
+#### arguments_for(member, root)
+
+Return the command with its fields replaced for *member*.
+
+* **Parameters:**
+  * **member** ([*ProjectMetadata*](#stelion.workspace.domain.project.ProjectMetadata)) – Member that the command runs on.
+  * **root** (*Path*) – Root of the workspace.
+* **Returns:**
+  Program and arguments, each field replaced by its value.
+* **Return type:**
+  [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), …]
+
+### Examples
+
+```pycon
+>>> task = TaskDefinition("show", ("echo", "{name}", "{{x}}"))
+>>> task.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+('echo', 'alpha', '{x}')
+```
 
 <a id="module-stelion.workspace.domain.comparison"></a>
 

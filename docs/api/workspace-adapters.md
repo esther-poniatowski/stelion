@@ -155,6 +155,42 @@ Push the current branch to a remote across projects.
   * **root** (*Path* *|* *None*) – Root of the workspace.
   * **config** (*Path* *|* *None*) – Configuration file of the workspace.
 
+<a id="module-stelion.workspace.adapters.task_commands"></a>
+
+<a id="task-commands"></a>
+
+## Task Commands
+
+Typer commands for the tasks that the manifest of a workspace declares under `tasks`.
+
+<a id="stelion.workspace.adapters.task_commands.FORMATS"></a>
+
+### stelion.workspace.adapters.task_commands.FORMATS *= ('text', 'json')*
+
+Formats of the report of `task run`.
+
+<a id="stelion.workspace.adapters.task_commands.console"></a>
+
+### stelion.workspace.adapters.task_commands.console *= <console width=80 None>*
+
+Report of a run, on the standard output.
+
+<a id="stelion.workspace.adapters.task_commands.task_run"></a>
+
+### stelion.workspace.adapters.task_commands.task_run(name=<typer.models.ArgumentInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, output_format=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
+
+Run a task of the manifest in the folder of each of its members.
+
+The filter options narrow the members that the task declares. The exit status is 0 when the
+command succeeds on every member, 1 when it fails on one or when no member is selected, and 2
+when the task is unknown or the configuration is invalid.
+
+<a id="stelion.workspace.adapters.task_commands.task_list"></a>
+
+### stelion.workspace.adapters.task_commands.task_list(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
+
+List the tasks of the manifest, with their purposes, commands and members.
+
 <a id="module-stelion.workspace.adapters.comparison_commands"></a>
 
 <a id="comparison-commands"></a>

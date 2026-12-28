@@ -1467,6 +1467,50 @@ Never short-circuits on failure: all projects are processed.
 * **Return type:**
   [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
 
+<a id="module-stelion.workspace.application.tasks"></a>
+
+<a id="tasks"></a>
+
+## Tasks
+
+Application use-cases for the tasks of a workspace.
+
+<a id="stelion.workspace.application.tasks.find_task"></a>
+
+### stelion.workspace.application.tasks.find_task(manifest, name)
+
+Return the task *name* of the manifest.
+
+* **Parameters:**
+  * **manifest** ([*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest)) – Manifest of the workspace.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the task, under the key `tasks`.
+* **Returns:**
+  The task of that name.
+* **Return type:**
+  [TaskDefinition](workspace-domain.md#stelion.workspace.domain.task.TaskDefinition)
+* **Raises:**
+  [**TaskError**](workspace-exceptions.md#stelion.workspace.exceptions.TaskError) – If the manifest declares no task of that name.
+
+<a id="stelion.workspace.application.tasks.select_task_members"></a>
+
+### stelion.workspace.application.tasks.select_task_members(inventory, task, filter_)
+
+Return the members of *task* that *filter_* also selects, sorted by name.
+
+The filter of the command line narrows the members of the task and never adds one, so a
+task declared for some members cannot run on another.
+
+* **Parameters:**
+  * **inventory** ([*ProjectInventory*](workspace-domain.md#stelion.workspace.domain.project.ProjectInventory)) – Every member of the workspace.
+  * **task** ([*TaskDefinition*](workspace-domain.md#stelion.workspace.domain.task.TaskDefinition)) – Task whose members are selected.
+  * **filter** ([*ProjectFilter*](workspace-domain.md#stelion.workspace.domain.bulk.ProjectFilter)) – Filter given on the command line.
+* **Returns:**
+  Members selected by both filters.
+* **Return type:**
+  [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata), …]
+* **Raises:**
+  [**WorkspaceError**](workspace-exceptions.md#stelion.workspace.exceptions.WorkspaceError) – If a name of either filter is unknown, or if no member passes both filters.
+
 <a id="module-stelion.workspace.application.comparison"></a>
 
 <a id="comparison"></a>

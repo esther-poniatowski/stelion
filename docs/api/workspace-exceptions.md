@@ -69,3 +69,11 @@ Raised when a comparison operation cannot proceed.
 Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
 
 Raised when the configuration file of Stelion cannot be located without ambiguity.
+
+<a id="stelion.workspace.exceptions.TaskError"></a>
+
+### *exception* stelion.workspace.exceptions.TaskError
+
+Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
+
+Raised when a task named on the command line is not declared by the manifest.

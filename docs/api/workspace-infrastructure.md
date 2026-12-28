@@ -2,8 +2,7 @@
 
 # Workspace Infrastructure
 
-Infrastructure implementations of the application-layer protocols: filesystem,
-git, parsers, renderers, and other concrete collaborators.
+Infrastructure implementations of the application-layer protocols: filesystem, git, parsers, renderers, and other concrete collaborators.
 
 <a id="module-stelion.workspace.infrastructure.file_ops"></a>
 
@@ -99,7 +98,9 @@ Execute *args* in *cwd* and return the captured result.
   * **args** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]*) – Command and arguments to execute.
   * **cwd** (*Path*) – Working directory for the subprocess.
 * **Returns:**
-  Captured stdout, stderr, and return code.
+  Captured stdout, stderr, and return code. A program that cannot be found returns 127
+  and one that cannot run returns 126, the statuses that a POSIX shell gives them, with
+  the error of the system as stderr.
 * **Return type:**
   [CommandResult](workspace-application.md#stelion.workspace.application.protocols.CommandResult)
 
@@ -902,26 +903,29 @@ Initialize a git repository for a bootstrapped project.
 
 Concrete bulk operation implementations.
 
-<a id="stelion.workspace.infrastructure.bulk_operations.ShellOperation"></a>
+<a id="stelion.workspace.infrastructure.bulk_operations.CommandOperation"></a>
 
-### *class* stelion.workspace.infrastructure.bulk_operations.ShellOperation(command, runner)
+### *class* stelion.workspace.infrastructure.bulk_operations.CommandOperation(label, arguments_for, runner)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Run an arbitrary shell command in each project directory.
+Run one command in the folder of each project, without a shell.
+
+The outcome of each project carries the run, with its exit status and its captured output.
 
 * **Parameters:**
-  * **command** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Shell command string to execute.
-  * **runner** ([*CommandRunner*](workspace-application.md#stelion.workspace.application.protocols.CommandRunner)) – Backend used to invoke shell processes.
+  * **label** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Label of the operation, such as `exec: <command>` or `task: <name>`.
+  * **arguments_for** (*Callable* *[* *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *]* *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]* *]*) – Program and arguments to run for a project.
+  * **runner** ([*CommandRunner*](workspace-application.md#stelion.workspace.application.protocols.CommandRunner)) – Backend used to invoke processes.
 
-<a id="stelion.workspace.infrastructure.bulk_operations.ShellOperation.label"></a>
+<a id="stelion.workspace.infrastructure.bulk_operations.CommandOperation.label"></a>
 
 #### *property* label *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 Human-readable label describing this operation.
 
 * **Returns:**
-  Formatted label prefixed with `exec:`.
+  Label given at construction.
 * **Return type:**
   [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
