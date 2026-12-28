@@ -6,6 +6,7 @@ Top-level commands:
 
 - ``info``: Display diagnostic information.
 - ``workspace``: Multi-project workspace management.
+- ``task``: Run the tasks of the manifest, each a command on chosen members.
 - ``submodule``: Submodule synchronization commands.
 - ``compare``: Cross-project comparison commands.
 - ``layout``: Check a repository against the layout that its consumer declares.
@@ -25,6 +26,7 @@ from . import info, __version__
 from .workspace.adapters.commands import app as workspace_app
 from .workspace.adapters.comparison_commands import app as compare_app
 from .workspace.adapters.submodule_commands import app as submodule_app
+from .workspace.adapters.task_commands import app as task_app
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 layout_app = typer.Typer(no_args_is_help=True, help="Check a repository against its layout.")
@@ -160,5 +162,6 @@ def main_callback(
 # --- Commands for Workspace Management ------------------------------------------------------------
 
 app.add_typer(workspace_app, name="workspace")
+app.add_typer(task_app, name="task")
 app.add_typer(submodule_app, name="submodule")
 app.add_typer(compare_app, name="compare")

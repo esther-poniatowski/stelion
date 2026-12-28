@@ -7,6 +7,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from .task import TaskDefinition
+
 
 @dataclass(frozen=True)
 class DiscoveryConfig:
@@ -254,9 +256,12 @@ class WorkspaceManifest:
 
     The manifest lies at the root, in its ``.config/`` or ``config/`` folder, or in a folder named
     by ``--config``, so this folder is not always the folder of the manifest file."""
+    tasks: Mapping[str, TaskDefinition] = field(default_factory=dict)
+    """Tasks of the workspace by name, each a command run on chosen members."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "names_in_use", MappingProxyType(dict(self.names_in_use)))
+        object.__setattr__(self, "tasks", MappingProxyType(dict(self.tasks)))
 
     def with_added_extra_path(self, extra_path: str) -> "WorkspaceManifest":
         """Return a manifest that explicitly discovers *extra_path*.

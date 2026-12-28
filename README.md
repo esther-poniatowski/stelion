@@ -25,7 +25,7 @@ Stelion manages consistency across a multi-project Python ecosystem. The tool op
 
 1. **Workspace management** — discovers projects on disk, generates a unified VS Code workspace, a project registry, a dependency graph, and a shared Conda environment from a single declarative manifest (`stelion.yml`). Bootstraps new projects from a template repository with placeholder substitution.
 2. **Submodule synchronization** — propagates a commit across all replicas of a dependency: local clone, superproject submodule pointers, and remote.
-3. **Bulk operations** — runs commands across all or a filtered subset of discovered projects, including structured git operations (commit, push) with per-project outcome reporting.
+3. **Bulk operations** — runs commands across all or a filtered subset of discovered projects, including structured git operations (commit, push) and the tasks of the manifest, with per-project outcome reporting.
 4. **Cross-project comparison** — compares directory structures or file contents across selected projects with hierarchical matching, variant grouping, and structured field-level diffing.
 5. **Repository synchronization** (planned) — synchronizes shared files across repositories while preserving project-specific modifications, with token-level diffing, three-way merge, and configurable template substitution.
 
@@ -75,6 +75,7 @@ Distinct development projects often share configurations, environments, and tool
 ### Bulk Operations (implemented)
 
 - [X] Run an arbitrary shell command in each project directory.
+- [X] Run the tasks of the manifest, each a command of another tool on chosen members, and report the exit status of each member.
 - [X] Stage tracked changes and commit across projects with a shared message.
 - [X] Push the current branch to a remote across projects.
 - [X] Filter target projects by name, regex pattern, git presence, or exclusion list.
@@ -135,6 +136,7 @@ stelion workspace sync
 | [Usage](docs/guide/usage.md) | Workflows and command overview |
 | [CLI Reference](docs/guide/cli-reference.md) | Full command registry and options |
 | [Bulk Operations](docs/guide/bulk-operations.md) | exec, commit, push across projects |
+| [Tasks](docs/guide/tasks.md) | Commands of other tools declared in the manifest |
 | [Dependency Graph](docs/guide/dependency-graph.md) | Edge kinds, sources, mechanisms and policy |
 | [Submodule Sync](docs/guide/submodule-sync.md) | Propagating commits across replicas |
 | [Comparison](docs/guide/comparison.md) | Tree and file comparison commands |

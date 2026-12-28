@@ -118,6 +118,7 @@ See [Comparison](comparison.md) for the full reference.
 
 - [CLI Reference](cli-reference.md) — Full command registry and options.
 - [Bulk Operations](bulk-operations.md) — exec, commit, push across projects.
+- [Tasks](tasks.md) — Commands of other tools declared in the manifest.
 - [Submodule Sync](submodule-sync.md) — Propagating commits across replicas.
 - [Comparison](comparison.md) — Tree and file comparison commands.
 - [Integration Policy](integration-policy.md) — Mechanisms, pinning, optional deps.

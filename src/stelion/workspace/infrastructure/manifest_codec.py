@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
 import yaml
 
+from ..domain.bulk import ProjectFilter
 from ..domain.dependency import (
     DependencyKind,
     DependencyMechanism,
@@ -30,6 +32,7 @@ from ..domain.manifest import (
     WorkspaceFileConfig,
     WorkspaceManifest,
 )
+from ..domain.task import TaskDefinition
 from ..exceptions import ManifestValidationError
 
 
@@ -194,6 +197,7 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
                 expected=_coalesce_tuple(references_raw.get("expected"), (), "references.expected"),
             ),
             manifest_dir=manifest_dir,
+            tasks=_parse_tasks(_get_section(raw, "tasks")),
         )
     except ValueError as exc:
         raise ManifestValidationError(str(exc)) from exc
@@ -279,7 +283,22 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
             "superproject_paths": list(manifest.dependencies.superproject_paths),
         },
         "references": {"expected": list(manifest.references.expected)},
+        "tasks": {name: _task_to_dict(task) for name, task in manifest.tasks.items()},
     }
+
+
+def _task_to_dict(task: TaskDefinition) -> dict[str, Any]:
+    """Serialize one task, writing only the fields of ``members`` that select."""
+    members: dict[str, Any] = {}
+    if task.members.names:
+        members["names"] = list(task.members.names)
+    if task.members.pattern is not None:
+        members["pattern"] = task.members.pattern
+    if task.members.git_only:
+        members["git_only"] = True
+    if task.members.exclude:
+        members["exclude"] = list(task.members.exclude)
+    return {"description": task.description, "command": list(task.command), "members": members}
 
 
 def render_manifest(manifest: WorkspaceManifest) -> str:
@@ -309,6 +328,7 @@ _KNOWN_TOP_LEVEL_KEYS = frozenset(
         "names_in_use",
         "dependencies",
         "references",
+        "tasks",
     }
 )
 
@@ -622,6 +642,58 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
             "dependencies.superproject_paths",
         ),
     )
+
+
+_TASK_KEYS = {"description", "command", "members"}
+_MEMBER_KEYS = {"names", "pattern", "git_only", "exclude"}
+
+
+def _parse_tasks(raw: Mapping[str, Any]) -> dict[str, TaskDefinition]:
+    """Build the tasks from the section ``tasks``, keyed by their names.
+
+    Each task requires ``command``, a nonempty list of strings; ``description`` and ``members``
+    are optional. The fields of ``members`` are those of the filter options of the command line.
+    """
+    tasks: dict[str, TaskDefinition] = {}
+    for name, value in raw.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ManifestValidationError("Section 'tasks' must be keyed by nonempty names.")
+        label = f"tasks.{name}"
+        task_raw = _to_mapping(value, label)
+        _ensure_known_keys(task_raw, _TASK_KEYS, label)
+        if "command" not in task_raw:
+            raise ManifestValidationError(f"Section '{label}' is missing required field 'command'.")
+        members_raw = _get_nested_section(task_raw, "members", label)
+        _ensure_known_keys(members_raw, _MEMBER_KEYS, f"{label}.members")
+        pattern = members_raw.get("pattern")
+        if pattern is not None:
+            if not isinstance(pattern, str):
+                raise ManifestValidationError(f"Field '{label}.members.pattern' must be a string.")
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ManifestValidationError(
+                    f"Field '{label}.members.pattern' is not a regular expression: {exc}."
+                ) from exc
+        try:
+            tasks[name] = TaskDefinition(
+                name=name,
+                command=_to_str_tuple(task_raw["command"], f"{label}.command"),
+                description=_coalesce_str(
+                    task_raw.get("description"), "", f"{label}.description"
+                ),
+                members=ProjectFilter(
+                    names=_to_str_tuple(members_raw.get("names"), f"{label}.members.names"),
+                    pattern=pattern,
+                    git_only=_coalesce_bool(
+                        members_raw.get("git_only"), False, f"{label}.members.git_only"
+                    ),
+                    exclude=_to_str_tuple(members_raw.get("exclude"), f"{label}.members.exclude"),
+                ),
+            )
+        except ValueError as exc:
+            raise ManifestValidationError(f"Section '{label}': {exc}") from exc
+    return tasks
 
 
 def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> Mapping[str, Any]:

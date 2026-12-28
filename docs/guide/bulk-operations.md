@@ -17,6 +17,8 @@ stelion workspace exec "git log --oneline -3"
 stelion workspace exec "git stash list | head -5"
 ```
 
+The manifest can also declare a repeated command, such as the check of another tool, as a task. The [guide to tasks](tasks.md) states the fields of a task.
+
 ### commit
 
 ```sh
@@ -64,18 +66,18 @@ If no filter is specified, all discovered projects are included.
 
 ## Output
 
-Every bulk command prints a table with one row per project:
+Every bulk command prints a table with one row per project. The table of `exec` also states the exit status of the command in each project:
 
 ```
-              exec: git log --oneline -1
-┏━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Project    ┃ Status  ┃ Detail                               ┃
-┡━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ architekta │ success │ 838983b docs: Rewrite project desc... │
-│ glossa     │ success │ a1f2c3d feat: Add format command      │
-│ morpha     │ failed  │ fatal: not a git repository           │
-│ stelion    │ success │ d0b8141 docs: Add integration policy  │
-└────────────┴─────────┴──────────────────────────────────────┘
+                    exec: git log --oneline -1
+┏━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Project    ┃ Status  ┃ Exit status ┃ Detail                               ┃
+┡━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ architekta │ success │           0 │ 838983b docs: Rewrite project desc... │
+│ glossa     │ success │           0 │ a1f2c3d feat: Add format command      │
+│ morpha     │ failed  │         128 │ fatal: not a git repository           │
+│ stelion    │ success │           0 │ d0b8141 docs: Add integration policy  │
+└────────────┴─────────┴─────────────┴──────────────────────────────────────┘
 
 exec: git log --oneline -1: 3 of 4 succeeded, 1 failed
 ```

@@ -7,6 +7,7 @@ from typing import Any, Callable, Optional
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from ..composition import (
@@ -16,7 +17,17 @@ from ..composition import (
 )
 from ..domain.bulk import BulkResult, OutcomeStatus, ProjectFilter
 from ..exceptions import WorkspaceError
-from ._cli_common import opt_config, opt_root, parse_project_filter, resolve_workspace
+from ._cli_common import (
+    opt_config,
+    opt_dry_run,
+    opt_exclude,
+    opt_git_only,
+    opt_names,
+    opt_pattern,
+    opt_root,
+    parse_project_filter,
+    resolve_workspace,
+)
 
 console = Console(stderr=True)
 
@@ -35,23 +46,32 @@ def _print_bulk_result(result: BulkResult, dry_run: bool) -> None:
         Whether the operation was a dry run (affects the table title).
     """
     title = f"{result.label} (dry run)" if dry_run else result.label
-    table = Table(title=title)
+    table = Table(title=escape(title))
     table.add_column("Project")
     table.add_column("Status")
+    # Only an operation that runs one command per project, such as exec, has an exit status.
+    with_exit = any(outcome.run is not None for outcome in result.outcomes)
+    if with_exit:
+        table.add_column("Exit status", justify="right")
     table.add_column("Detail")
 
     for outcome in result.outcomes:
+        # Captured text is escaped, so that brackets in the output of a command stay text.
         if outcome.status == OutcomeStatus.SUCCESS:
             status = "[green]success[/green]"
-            detail = outcome.detail
+            detail = escape(outcome.detail)
         elif outcome.status == OutcomeStatus.SKIPPED:
             status = "[dim]skipped[/dim]"
-            detail = outcome.detail
+            detail = escape(outcome.detail)
         else:
             status = "[red]failed[/red]"
-            detail = f"[red]{outcome.error}[/red]"
+            detail = f"[red]{escape(outcome.error)}[/red]"
 
-        table.add_row(outcome.project, status, detail)
+        cells = [escape(outcome.project), status]
+        if with_exit:
+            exit_status = outcome.run.exit_status if outcome.run is not None else None
+            cells.append("" if exit_status is None else str(exit_status))
+        table.add_row(*cells, detail)
 
     console.print(table)
 
@@ -61,7 +81,7 @@ def _print_bulk_result(result: BulkResult, dry_run: bool) -> None:
     failed_note = f", {failed} failed" if failed else ""
     skipped_note = f", {skipped} skipped" if skipped else ""
     console.print(
-        f"\n[bold]{result.label}[/bold]: "
+        f"\n[bold]{escape(result.label)}[/bold]: "
         f"{result.success_count} of {total} succeeded{failed_note}{skipped_note}"
     )
 
@@ -102,44 +122,16 @@ def _run_bulk_command(
         raise typer.Exit(1)
 
 
-# --- Filter options common to all bulk commands -------------------------------
-
-_opt_names = typer.Option(
-    None,
-    "--names",
-    "-n",
-    help="Comma-separated project names to include.",
-)
-_opt_pattern = typer.Option(
-    None,
-    "--pattern",
-    "-p",
-    help="Regex pattern to match project names.",
-)
-_opt_git_only = typer.Option(
-    False,
-    "--git-only",
-    help="Only projects with a git repository.",
-)
-_opt_exclude = typer.Option(
-    None,
-    "--exclude",
-    "-e",
-    help="Comma-separated project names to exclude.",
-)
-_opt_dry_run = typer.Option(False, "--dry-run", help="Preview without executing.")
-
-
 # --- Commands -----------------------------------------------------------------
 
 
 def workspace_exec(
     command: str = typer.Argument(..., help="Shell command to run in each project."),
-    names: Optional[str] = _opt_names,
-    pattern: Optional[str] = _opt_pattern,
-    git_only: bool = _opt_git_only,
-    exclude: Optional[str] = _opt_exclude,
-    dry_run: bool = _opt_dry_run,
+    names: Optional[str] = opt_names,
+    pattern: Optional[str] = opt_pattern,
+    git_only: bool = opt_git_only,
+    exclude: Optional[str] = opt_exclude,
+    dry_run: bool = opt_dry_run,
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
 ) -> None:
@@ -170,11 +162,11 @@ def workspace_exec(
 
 def workspace_commit(
     message: str = typer.Option(..., "--message", "-m", help="Commit message."),
-    names: Optional[str] = _opt_names,
-    pattern: Optional[str] = _opt_pattern,
-    git_only: bool = _opt_git_only,
-    exclude: Optional[str] = _opt_exclude,
-    dry_run: bool = _opt_dry_run,
+    names: Optional[str] = opt_names,
+    pattern: Optional[str] = opt_pattern,
+    git_only: bool = opt_git_only,
+    exclude: Optional[str] = opt_exclude,
+    dry_run: bool = opt_dry_run,
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
 ) -> None:
@@ -206,11 +198,11 @@ def workspace_commit(
 def workspace_push(
     remote: str = typer.Option("origin", "--remote", help="Remote name."),
     branch: str = typer.Option("main", "--branch", help="Branch to push."),
-    names: Optional[str] = _opt_names,
-    pattern: Optional[str] = _opt_pattern,
-    git_only: bool = _opt_git_only,
-    exclude: Optional[str] = _opt_exclude,
-    dry_run: bool = _opt_dry_run,
+    names: Optional[str] = opt_names,
+    pattern: Optional[str] = opt_pattern,
+    git_only: bool = opt_git_only,
+    exclude: Optional[str] = opt_exclude,
+    dry_run: bool = opt_dry_run,
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
 ) -> None:

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- The key `tasks` of the manifest and the commands `stelion task run` and `stelion task list`. A task holds the command of another tool as a list of arguments. Stelion runs that command in the folder of each selected member. In each argument, the fields `{name}`, `{path}` and `{root}` name that member. The report states each exit status in text, or in one record per member with `--format json`. When the command fails on one member, the exit status of the run is 1.
 - The command `stelion layout check`, which checks a repository against a layout that its consumer declares, in the new format `stelion:layout@1`, and reports twelve rules: missing kinds of file, the placement, role and sections of a kind of file, the roles admitted per area, the forbidden link directions between areas, the retired paths, and the root entries, placements, untracked paths and size limit of the tree. The report is text or a findings log in the profile of Elenchos. The package ships the schema of the format and the default layout `project`, which a layout extends by name.
 - The schema registry `specs/schema-registry.yml`, which exports the contract `stelion:layout@1`. A consumer selects the schema of its layout from it through Kleisis.
 - The extra `layout`, which installs the read package of Anagraphe and `jsonschema`, and the extra `test`, which installs Elenchos.
@@ -21,10 +22,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- The table of a bulk command keeps the brackets of a captured output. Before, Rich read a text such as `[x]` as markup and dropped it.
+- When the program of a bulk operation cannot be found, the operation fails on that project with status 127. When the program cannot run, the status is 126. Before, the error stopped the command.
 - `-v`/`--version` prints the version without a command. The option was not eager, so the command line stopped with "Missing command" and status 2.
 
 ### Changed
 
+- The table of `stelion workspace exec` states the exit status of the command in each project.
 - **Breaking.** The path of a `skeleton` starts from the folder of the layout that names it, as the path of `extends` does, and no longer from the root of the checked repository. A missing skeleton stops the check with status 2.
 - **Breaking.** The section `metadata` leaves the format `stelion:layout@1`. The key that names the role of a file comes from the configuration of Anagraphe, which binds it under `indexes.field_keys`, so a consumer states it once.
 - **Breaking.** In `stelion layout check`, the shared exclusions of Anagraphe apply only to the rules that judge the metadata or the links of a file: `kind/role`, `role/area` and `link/direction`. Before, an excluded file also escaped `folder/missing-kind`, `kind/placement`, `kind/sections` and `path/retired`. Anagraphe always excludes the hidden files, so a check can report new findings on them. To exempt a file from every rule, name it under `exclude` in the layout.

@@ -2,24 +2,37 @@
 
 from __future__ import annotations
 
+import shlex
+from typing import Callable
+
 from ..application.protocols import CommandRunner
-from ..domain.bulk import OutcomeStatus, ProjectOutcome
+from ..domain.bulk import CommandRun, OutcomeStatus, ProjectOutcome
 from ..domain.project import ProjectMetadata
 
 
-class ShellOperation:
-    """Run an arbitrary shell command in each project directory.
+class CommandOperation:
+    """Run one command in the folder of each project, without a shell.
+
+    The outcome of each project carries the run, with its exit status and its captured output.
 
     Parameters
     ----------
-    command : str
-        Shell command string to execute.
+    label : str
+        Label of the operation, such as ``exec: <command>`` or ``task: <name>``.
+    arguments_for : Callable[[ProjectMetadata], tuple[str, ...]]
+        Program and arguments to run for a project.
     runner : CommandRunner
-        Backend used to invoke shell processes.
+        Backend used to invoke processes.
     """
 
-    def __init__(self, command: str, runner: CommandRunner) -> None:
-        self._command = command
+    def __init__(
+        self,
+        label: str,
+        arguments_for: Callable[[ProjectMetadata], tuple[str, ...]],
+        runner: CommandRunner,
+    ) -> None:
+        self._label = label
+        self._arguments_for = arguments_for
         self._runner = runner
 
     @property
@@ -29,19 +42,22 @@ class ShellOperation:
         Returns
         -------
         str
-            Formatted label prefixed with ``exec:``.
+            Label given at construction.
         """
-        return f"exec: {self._command}"
+        return self._label
 
     def __call__(self, project: ProjectMetadata, *, dry_run: bool) -> ProjectOutcome:
+        arguments = self._arguments_for(project)
         if dry_run:
             return ProjectOutcome(
                 project.name,
                 project.path,
                 OutcomeStatus.SKIPPED,
-                f"would run: {self._command}",
+                f"would run: {shlex.join(arguments)}",
+                run=CommandRun(arguments, None),
             )
-        result = self._runner.run(("sh", "-c", self._command), project.path)
+        result = self._runner.run(arguments, project.path)
+        run = CommandRun(arguments, result.return_code, result.stdout, result.stderr)
         if result.return_code:
             return ProjectOutcome(
                 project.name,
@@ -49,12 +65,14 @@ class ShellOperation:
                 OutcomeStatus.FAILED,
                 "",
                 result.stderr.strip(),
+                run,
             )
         return ProjectOutcome(
             project.name,
             project.path,
             OutcomeStatus.SUCCESS,
             result.stdout.strip(),
+            run=run,
         )
 
 

@@ -31,3 +31,7 @@ class ComparisonError(WorkspaceError):
 
 class SettingsError(WorkspaceError):
     """Raised when the configuration file of Stelion cannot be located without ambiguity."""
+
+
+class TaskError(WorkspaceError):
+    """Raised when a task named on the command line is not declared by the manifest."""

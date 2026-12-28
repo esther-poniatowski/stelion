@@ -44,6 +44,7 @@ from .application.protocols import (
 )
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
+from .application.tasks import find_task, select_task_members
 from .domain.bulk import BulkResult, ProjectFilter
 from .domain.comparison import FileReport, FileTarget, TreeReport, TreeTarget
 from .domain.dependency import DependencyGraph
@@ -55,9 +56,9 @@ from .domain.sync import SyncOrigin, SyncResult
 from .exceptions import WorkspaceError
 from .infrastructure.bootstrap_git import init_repository, read_git_identity
 from .infrastructure.bulk_operations import (
+    CommandOperation,
     GitCommitOperation,
     GitPushOperation,
-    ShellOperation,
 )
 from .infrastructure.command_runner import SubprocessCommandRunner
 from .infrastructure.data_loader import StelionDataLoader
@@ -723,10 +724,53 @@ def run_bulk_exec(
     runner = create_command_runner()
     return _run_bulk(
         ctx,
-        ShellOperation(command, runner),
+        CommandOperation(f"exec: {command}", lambda _project: ("sh", "-c", command), runner),
         filter_=filter_ or ProjectFilter(),
         dry_run=dry_run,
     )
+
+
+def run_task(
+    ctx: WorkspaceContext,
+    name: str,
+    *,
+    filter_: ProjectFilter | None = None,
+    dry_run: bool = False,
+) -> BulkResult:
+    """Run the task *name* of the manifest on each of its members that *filter_* selects.
+
+    Parameters
+    ----------
+    ctx : WorkspaceContext
+        Resolved workspace state.
+    name : str
+        Name of the task, under the key ``tasks`` of the manifest.
+    filter_ : ProjectFilter | None
+        Filter of the command line, which narrows the members of the task.
+    dry_run : bool
+        If True, report the command of each member without running it.
+
+    Returns
+    -------
+    BulkResult
+        Outcome of each member, with its exit status.
+
+    Raises
+    ------
+    TaskError
+        If the manifest declares no task *name*.
+    WorkspaceError
+        If no member of the task passes the filter.
+    """
+    task = find_task(ctx.manifest, name)
+    members = select_task_members(ctx.inventory, task, filter_ or ProjectFilter())
+    root = ctx.manifest.manifest_dir
+    operation = CommandOperation(
+        f"task: {task.name}",
+        lambda member: task.arguments_for(member, root),
+        create_command_runner(),
+    )
+    return execute_bulk(members, operation, dry_run=dry_run)
 
 
 def run_bulk_commit(

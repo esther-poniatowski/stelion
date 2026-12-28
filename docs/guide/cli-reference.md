@@ -38,7 +38,7 @@ When two places hold the file, the command stops with status 2 and names both fi
 | ------ | ------- |
 | 0 | Success. |
 | 1 | A check found a problem (drift for `workspace status`), an operation failed in a project, or a confirmation was declined. |
-| 2 | A usage or configuration error: an unknown option or value, an absent or invalid configuration file, two competing configuration files, or a confirmation required without a terminal and without `--yes`. |
+| 2 | A usage or configuration error: an unknown option or value, an unknown task, an absent or invalid configuration file, two competing configuration files, or a confirmation required without a terminal and without `--yes`. |
 
 ## Workspace Commands
 
@@ -146,6 +146,32 @@ Push the current branch to a remote in each project.
 
 ```sh
 stelion workspace push [--remote origin] [--branch main] [FILTER OPTIONS] [--dry-run]
+```
+
+## Task Commands
+
+The manifest declares each task under the key `tasks`, as a command of another tool and a filter of members. The [guide to tasks](tasks.md) states the fields of a task and the report of a run.
+
+### `stelion task run`
+
+Run a task in the folder of each of its members, without a shell. The filter options of the bulk commands narrow the members of the task and never add one. The option `--format json` writes one record per member, with its arguments, exit status and captured output.
+
+```sh
+stelion task run <name> [FILTER OPTIONS] [--dry-run] [--format text|json]
+```
+
+The exit status states the outcome of the whole run:
+
+- 0: the command succeeds on every member.
+- 1: the command fails on at least one member, or no member is selected.
+- 2: the task is unknown, or the configuration is invalid.
+
+### `stelion task list`
+
+List the tasks of the manifest, with their descriptions, commands and members.
+
+```sh
+stelion task list
 ```
 
 ## Submodule Commands

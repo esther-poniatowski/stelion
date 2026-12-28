@@ -54,6 +54,34 @@ opt_config = typer.Option(
 )
 
 
+# --- Options of the commands that run on chosen members ------------------------
+
+opt_names = typer.Option(
+    None,
+    "--names",
+    "-n",
+    help="Comma-separated project names to include.",
+)
+opt_pattern = typer.Option(
+    None,
+    "--pattern",
+    "-p",
+    help="Regex pattern to match project names.",
+)
+opt_git_only = typer.Option(
+    False,
+    "--git-only",
+    help="Only projects with a git repository.",
+)
+opt_exclude = typer.Option(
+    None,
+    "--exclude",
+    "-e",
+    help="Comma-separated project names to exclude.",
+)
+opt_dry_run = typer.Option(False, "--dry-run", help="Preview without executing.")
+
+
 def parse_project_filter(
     names: str | None = None,
     pattern: str | None = None,

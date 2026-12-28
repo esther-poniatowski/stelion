@@ -30,6 +30,21 @@ class OutcomeStatus(Enum):
 
 
 @dataclass(frozen=True)
+class CommandRun:
+    """A command run in the folder of one project, with its exit status and captured output."""
+
+    arguments: tuple[str, ...]
+    """Program and arguments, as run or as a dry run plans them."""
+    exit_status: int | None
+    """Exit status of the program, absent when a dry run only planned it; 127 when the program
+    cannot be found and 126 when it cannot run."""
+    stdout: str = ""
+    """Captured standard output."""
+    stderr: str = ""
+    """Captured standard error."""
+
+
+@dataclass(frozen=True)
 class ProjectOutcome:
     """Outcome of executing a bulk operation on a single project."""
 
@@ -43,6 +58,8 @@ class ProjectOutcome:
     """Human-readable description of the outcome."""
     error: str = ""
     """Error message, empty if the operation succeeded."""
+    run: CommandRun | None = None
+    """The command run or planned on the project, absent for an operation of several commands."""
 
 
 @dataclass(frozen=True)

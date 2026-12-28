@@ -24,13 +24,20 @@ class SubprocessCommandRunner:
         Returns
         -------
         CommandResult
-            Captured stdout, stderr, and return code.
+            Captured stdout, stderr, and return code. A program that cannot be found returns 127
+            and one that cannot run returns 126, the statuses that a POSIX shell gives them, with
+            the error of the system as stderr.
         """
-        proc = subprocess.run(
-            args,
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                args,
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except FileNotFoundError as exc:
+            return CommandResult(127, "", str(exc))
+        except PermissionError as exc:
+            return CommandResult(126, "", str(exc))
         return CommandResult(proc.returncode, proc.stdout, proc.stderr)
