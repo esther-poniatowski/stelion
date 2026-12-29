@@ -82,3 +82,12 @@ Domain models for workspace management.
    :undoc-members:
    :show-inheritance:
 ```
+
+## Provider
+
+```{eval-rst}
+.. automodule:: stelion.workspace.domain.provider
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```

@@ -118,3 +118,12 @@ Application use-cases coordinating domain models and infrastructure services.
    :undoc-members:
    :show-inheritance:
 ```
+
+## Providers
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.providers
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```

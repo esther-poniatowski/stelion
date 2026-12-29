@@ -485,39 +485,257 @@ Load and validate a comparison spec from a YAML file.
 * **Return type:**
   [ComparisonSpec](workspace-domain.md#stelion.workspace.domain.comparison.ComparisonSpec)
 
-<a id="module-stelion.workspace.infrastructure.pyproject_parser"></a>
+<a id="module-stelion.workspace.infrastructure.providers.common"></a>
 
-<a id="pyproject-parser"></a>
+<a id="providers-common"></a>
 
-## Pyproject Parser
+## Providers — Common
 
-Extract ProjectMetadata from a project’s pyproject.toml.
+Readings shared by every provider: README description, languages, Git and homepage.
 
-<a id="stelion.workspace.infrastructure.pyproject_parser.PyprojectExtractor"></a>
+<a id="stelion.workspace.infrastructure.providers.common.readme_description"></a>
 
-### *class* stelion.workspace.infrastructure.pyproject_parser.PyprojectExtractor
+### stelion.workspace.infrastructure.providers.common.readme_description(member_dir)
+
+Return the first prose line of the README of a member, or an empty string.
+
+Headings, badges, rules and HTML comments are skipped. Step A6 moves this rule to Architekta.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  First prose line, or an empty string without a README.
+* **Return type:**
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+<a id="stelion.workspace.infrastructure.providers.common.detect_languages"></a>
+
+### stelion.workspace.infrastructure.providers.common.detect_languages(member_dir)
+
+Return the languages of the source files of a member, in a fixed order.
+
+The search covers `src/` when it exists, else the whole member.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  Language names found by file extension.
+* **Return type:**
+  [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), …]
+
+<a id="stelion.workspace.infrastructure.providers.common.has_git"></a>
+
+### stelion.workspace.infrastructure.providers.common.has_git(member_dir)
+
+Return whether the member is a Git checkout.
+
+A submodule checkout holds a `.git` file instead of a folder, so both count.
+
+<a id="stelion.workspace.infrastructure.providers.common.remote_homepage"></a>
+
+### stelion.workspace.infrastructure.providers.common.remote_homepage(member_dir)
+
+Return the GitHub page of the remote `origin` of a member, or `None`.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  `https://github.com/<owner>/<repo>` when `origin` is a GitHub URL, else `None`.
+* **Return type:**
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str) | None
+
+<a id="stelion.workspace.infrastructure.providers.common.member_metadata"></a>
+
+### stelion.workspace.infrastructure.providers.common.member_metadata(member_dir, provider, \*, name=None, description='', version=None, homepage=None, github=None, status=MetadataStatus.CURRENT, issue='')
+
+Return the metadata of a member from the fields that its metadata file states.
+
+The fallbacks are shared by every provider: the folder name for the name, the README for the
+description, the GitHub remote for the homepage, and the homepage for the GitHub repository.
+
+* **Parameters:**
+  * **member_dir** (*Path*) – Folder of the member.
+  * **provider** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the provider that read the member.
+  * **name** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
+  * **description** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
+  * **version** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
+  * **homepage** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
+  * **github** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
+  * **status** ([*MetadataStatus*](workspace-domain.md#stelion.workspace.domain.project.MetadataStatus)) – Status of the reading of the metadata file.
+  * **issue** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Description of a missing or unreadable metadata file.
+* **Returns:**
+  Metadata of the member.
+* **Return type:**
+  [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
+
+<a id="module-stelion.workspace.infrastructure.providers.python"></a>
+
+<a id="providers-python"></a>
+
+## Providers — Python
+
+Provider of Python members: reads `pyproject.toml`.
+
+<a id="stelion.workspace.infrastructure.providers.python.PythonProvider"></a>
+
+### *class* stelion.workspace.infrastructure.providers.python.PythonProvider
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Read pyproject.toml and produce a ProjectMetadata instance.
+Read the table `[project]` of `pyproject.toml`.
 
-<a id="stelion.workspace.infrastructure.pyproject_parser.PyprojectExtractor.extract"></a>
+<a id="stelion.workspace.infrastructure.providers.python.PythonProvider.name"></a>
 
-#### extract(project_dir)
+#### name *= 'python'*
 
-Extract metadata from a project directory.
+<a id="stelion.workspace.infrastructure.providers.python.PythonProvider.recognizes"></a>
 
-Reads `pyproject.toml` for package metadata. Determines `has_git`
-from the presence of a `.git` directory. If `pyproject.toml` is
-missing or contains invalid TOML, a warning is emitted and all fields
-derived from it fall back to their defaults; fields derivable from the
-filesystem (`has_git`, `languages`, README description) are still
-populated normally.
+#### recognizes(member_dir)
+
+Return whether the member holds `pyproject.toml`.
+
+<a id="stelion.workspace.infrastructure.providers.python.PythonProvider.read"></a>
+
+#### read(member_dir)
+
+Return the metadata of the member.
+
+The description falls back on the README, and the homepage on the GitHub remote. A file
+that cannot be parsed gives the status `invalid_metadata`.
 
 * **Parameters:**
-  **project_dir** (*Path*) – Root directory of the project to inspect.
+  **member_dir** (*Path*) – Folder of the member.
 * **Returns:**
-  Extracted metadata, possibly with degraded status.
+  Metadata of the member.
+* **Return type:**
+  [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
+
+<a id="module-stelion.workspace.infrastructure.providers.tex"></a>
+
+<a id="providers-tex"></a>
+
+## Providers — TeX
+
+Provider of TeX members: reads `build.lua` of l3build.
+
+<a id="stelion.workspace.infrastructure.providers.tex.TexProvider"></a>
+
+### *class* stelion.workspace.infrastructure.providers.tex.TexProvider
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Read the module and the version of a TeX package from `build.lua`.
+
+A member with a `.sty` or `.cls` file at its root and no `build.lua` is a TeX package
+without a metadata file, so it gets the status `missing_metadata`.
+
+<a id="stelion.workspace.infrastructure.providers.tex.TexProvider.name"></a>
+
+#### name *= 'tex'*
+
+<a id="stelion.workspace.infrastructure.providers.tex.TexProvider.recognizes"></a>
+
+#### recognizes(member_dir)
+
+Return whether the member holds `build.lua`, or a `.sty` or `.cls` at its root.
+
+<a id="stelion.workspace.infrastructure.providers.tex.TexProvider.read"></a>
+
+#### read(member_dir)
+
+Return the metadata of the member.
+
+The name is the `module` of `build.lua`, or the folder name when the module is empty,
+as in a repository of several packages. The description comes from the README and the
+homepage from the GitHub remote.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  Metadata of the member.
+* **Return type:**
+  [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
+
+<a id="module-stelion.workspace.infrastructure.providers.node"></a>
+
+<a id="providers-node"></a>
+
+## Providers — Node
+
+Provider of Node members: reads `package.json`.
+
+<a id="stelion.workspace.infrastructure.providers.node.NodeProvider"></a>
+
+### *class* stelion.workspace.infrastructure.providers.node.NodeProvider
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Read the name, version, description and homepage of `package.json`.
+
+<a id="stelion.workspace.infrastructure.providers.node.NodeProvider.name"></a>
+
+#### name *= 'node'*
+
+<a id="stelion.workspace.infrastructure.providers.node.NodeProvider.recognizes"></a>
+
+#### recognizes(member_dir)
+
+Return whether the member holds `package.json`.
+
+<a id="stelion.workspace.infrastructure.providers.node.NodeProvider.read"></a>
+
+#### read(member_dir)
+
+Return the metadata of the member.
+
+The GitHub repository comes from `homepage`, else from `repository`, else from the
+remote. A file that cannot be parsed gives the status `invalid_metadata`.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  Metadata of the member.
+* **Return type:**
+  [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
+
+<a id="module-stelion.workspace.infrastructure.providers.readme"></a>
+
+<a id="providers-readme"></a>
+
+## Providers — README
+
+Fallback provider: reads a member that no other provider recognizes, from its README only.
+
+<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider"></a>
+
+### *class* stelion.workspace.infrastructure.providers.readme.ReadmeProvider
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Read the description of the README and the homepage of the remote.
+
+The member has no metadata file of a provider, so its status is `missing_metadata`.
+
+<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.name"></a>
+
+#### name *= 'readme'*
+
+<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.recognizes"></a>
+
+#### recognizes(member_dir)
+
+Return `True`: the fallback reads any member.
+
+<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.read"></a>
+
+#### read(member_dir)
+
+Return the metadata of the member, without a version.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+* **Returns:**
+  Metadata of the member.
 * **Return type:**
   [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
 

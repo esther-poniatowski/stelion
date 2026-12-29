@@ -18,7 +18,16 @@ Protocol interfaces for workspace infrastructure capabilities.
 
 Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol)
 
-Extract project metadata from a directory.
+Recognize the members of a workspace and extract their metadata.
+
+<a id="stelion.workspace.application.protocols.MetadataExtractor.recognizes"></a>
+
+#### recognizes(project_dir)
+
+Return whether a provider other than the fallback recognizes the folder.
+
+* **Parameters:**
+  **project_dir** (*Path*) – Folder of a candidate member.
 
 <a id="stelion.workspace.application.protocols.MetadataExtractor.extract"></a>
 
@@ -28,6 +37,38 @@ Extract metadata from the given project directory.
 
 * **Parameters:**
   **project_dir** (*Path*) – Root directory of the project.
+
+<a id="stelion.workspace.application.protocols.MemberProvider"></a>
+
+### *class* stelion.workspace.application.protocols.MemberProvider(\*args, \*\*kwargs)
+
+Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol)
+
+Read the members of one packaging, such as Python or TeX.
+
+<a id="stelion.workspace.application.protocols.MemberProvider.name"></a>
+
+#### *property* name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Name of the provider, as the manifest names it.
+
+<a id="stelion.workspace.application.protocols.MemberProvider.recognizes"></a>
+
+#### recognizes(member_dir)
+
+Return whether the member holds the metadata files of this packaging.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
+
+<a id="stelion.workspace.application.protocols.MemberProvider.read"></a>
+
+#### read(member_dir)
+
+Return the metadata of the member.
+
+* **Parameters:**
+  **member_dir** (*Path*) – Folder of the member.
 
 <a id="stelion.workspace.application.protocols.DependencyScanner"></a>
 
@@ -877,11 +918,14 @@ Project discovery use-case.
 
 ### stelion.workspace.application.discovery.discover_projects(config, extractor, manifest_dir)
 
-Scan directories for projects and extract metadata.
+Scan directories for members and read each through its provider.
+
+A folder is a member when it holds one of `config.markers`, or, without markers, when a
+provider recognizes it. A path of `config.extra_paths` is always a member.
 
 * **Parameters:**
   * **config** ([*DiscoveryConfig*](workspace-domain.md#stelion.workspace.domain.manifest.DiscoveryConfig)) – Discovery rules from the workspace manifest.
-  * **extractor** ([*MetadataExtractor*](#stelion.workspace.application.protocols.MetadataExtractor)) – Infrastructure implementation that reads pyproject.toml.
+  * **extractor** ([*MetadataExtractor*](#stelion.workspace.application.protocols.MetadataExtractor)) – Reader that recognizes members and reads each through its provider.
   * **manifest_dir** (*Path*) – Absolute path to the directory containing stelion.yml.
 * **Returns:**
   All discovered projects with their metadata.
@@ -1553,3 +1597,45 @@ comparison.  Per-file errors are captured in the result, not raised.
   Per-file diff results and summary statistics.
 * **Return type:**
   [FileReport](workspace-domain.md#stelion.workspace.domain.comparison.FileReport)
+
+<a id="module-stelion.workspace.application.providers"></a>
+
+<a id="providers"></a>
+
+## Providers
+
+Selection of the provider that reads each member of a workspace.
+
+<a id="stelion.workspace.application.providers.ProviderSelector"></a>
+
+### *class* stelion.workspace.application.providers.ProviderSelector(providers, fallback, config)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Read each member through one provider, chosen by the discovery settings of the manifest.
+
+A member named under `member_providers` goes to the provider named there. Any other member
+goes to the first provider of `providers` that recognizes it, and else to the fallback.
+
+* **Parameters:**
+  * **providers** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*MemberProvider*](#stelion.workspace.application.protocols.MemberProvider) *]*) – Every available provider, by name.
+  * **fallback** ([*MemberProvider*](#stelion.workspace.application.protocols.MemberProvider)) – Provider of a member that no provider of the order recognizes.
+  * **config** ([*DiscoveryConfig*](workspace-domain.md#stelion.workspace.domain.manifest.DiscoveryConfig)) – Discovery settings of the manifest, whose provider names the codec has checked.
+
+<a id="stelion.workspace.application.providers.ProviderSelector.recognizes"></a>
+
+#### recognizes(project_dir)
+
+Return whether a provider of the order recognizes the folder.
+
+<a id="stelion.workspace.application.providers.ProviderSelector.provider_for"></a>
+
+#### provider_for(project_dir)
+
+Return the provider that reads the member in *project_dir*.
+
+<a id="stelion.workspace.application.providers.ProviderSelector.extract"></a>
+
+#### extract(project_dir)
+
+Return the metadata of the member, as its provider reads it.

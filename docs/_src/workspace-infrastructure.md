@@ -83,10 +83,46 @@ Infrastructure implementations of the application-layer protocols: filesystem, g
    :show-inheritance:
 ```
 
-## Pyproject Parser
+## Providers — Common
 
 ```{eval-rst}
-.. automodule:: stelion.workspace.infrastructure.pyproject_parser
+.. automodule:: stelion.workspace.infrastructure.providers.common
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Providers — Python
+
+```{eval-rst}
+.. automodule:: stelion.workspace.infrastructure.providers.python
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Providers — TeX
+
+```{eval-rst}
+.. automodule:: stelion.workspace.infrastructure.providers.tex
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Providers — Node
+
+```{eval-rst}
+.. automodule:: stelion.workspace.infrastructure.providers.node
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Providers — README
+
+```{eval-rst}
+.. automodule:: stelion.workspace.infrastructure.providers.readme
    :members:
    :undoc-members:
    :show-inheritance:

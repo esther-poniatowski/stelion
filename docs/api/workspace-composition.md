@@ -8,17 +8,23 @@ Composition root: constructs infrastructure and wires use-cases.
 
 <a id="stelion.workspace.composition.WorkspaceServices"></a>
 
-### *class* stelion.workspace.composition.WorkspaceServices(extractor, env_reader, dependency_scanners, writer, reader, hasher, render_workspace_file, render_projects_yaml, render_dependency_yaml, render_environment)
+### *class* stelion.workspace.composition.WorkspaceServices(providers, fallback, env_reader, dependency_scanners, writer, reader, hasher, render_workspace_file, render_projects_yaml, render_dependency_yaml, render_environment)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Container holding all wired infrastructure implementations.
 
-<a id="stelion.workspace.composition.WorkspaceServices.extractor"></a>
+<a id="stelion.workspace.composition.WorkspaceServices.providers"></a>
 
-#### extractor *: [MetadataExtractor](workspace-application.md#stelion.workspace.application.protocols.MetadataExtractor)*
+#### providers *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [MemberProvider](workspace-application.md#stelion.workspace.application.protocols.MemberProvider)]*
 
-Extracts project metadata from project directories.
+Providers of the packagings that Stelion reads, by name.
+
+<a id="stelion.workspace.composition.WorkspaceServices.fallback"></a>
+
+#### fallback *: [MemberProvider](workspace-application.md#stelion.workspace.application.protocols.MemberProvider)*
+
+Provider of a member that no other provider recognizes.
 
 <a id="stelion.workspace.composition.WorkspaceServices.env_reader"></a>
 
@@ -137,6 +143,20 @@ Whether the manifest was modified during registration.
 #### generated *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[GenerationResult](workspace-application.md#stelion.workspace.application.generation.GenerationResult), ...]*
 
 Artifacts regenerated after registration.
+
+<a id="stelion.workspace.composition.member_reader"></a>
+
+### stelion.workspace.composition.member_reader(discovery, services)
+
+Return the reader that recognizes the members and reads each through its provider.
+
+* **Parameters:**
+  * **discovery** ([*DiscoveryConfig*](workspace-domain.md#stelion.workspace.domain.manifest.DiscoveryConfig)) – Discovery settings of the manifest, with the order of providers and the exceptions.
+  * **services** ([*WorkspaceServices*](#stelion.workspace.composition.WorkspaceServices)) – Services holding the providers.
+* **Returns:**
+  Reader of the members of the workspace.
+* **Return type:**
+  [ProviderSelector](workspace-application.md#stelion.workspace.application.providers.ProviderSelector)
 
 <a id="stelion.workspace.composition.create_services"></a>
 
@@ -461,58 +481,69 @@ Select projects and push to remote on each.
 * **Return type:**
   [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
 
-<a id="stelion.workspace.composition.ComparisonServices"></a>
+<a id="module-stelion.workspace.composition_comparison"></a>
 
-### *class* stelion.workspace.composition.ComparisonServices(scanner, parser, spec_loader, reader)
+<a id="comparison"></a>
+
+## Comparison
+
+Composition of the comparison commands: wires the scanners and parsers of comparison.
+
+The comparison of trees and files across members uses its own services, so its wiring lives apart
+from the composition root of the workspace, which supplies the resolved workspace context.
+
+<a id="stelion.workspace.composition_comparison.ComparisonServices"></a>
+
+### *class* stelion.workspace.composition_comparison.ComparisonServices(scanner, parser, spec_loader, reader)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Container for cross-project comparison infrastructure.
 
-<a id="stelion.workspace.composition.ComparisonServices.scanner"></a>
+<a id="stelion.workspace.composition_comparison.ComparisonServices.scanner"></a>
 
 #### scanner *: [TreeScanner](workspace-application.md#stelion.workspace.application.protocols.TreeScanner)*
 
 Scans project directories for file-tree snapshots.
 
-<a id="stelion.workspace.composition.ComparisonServices.parser"></a>
+<a id="stelion.workspace.composition_comparison.ComparisonServices.parser"></a>
 
 #### parser *: [StructuredParser](workspace-application.md#stelion.workspace.application.protocols.StructuredParser)*
 
 Parses structured file content into nested dicts.
 
-<a id="stelion.workspace.composition.ComparisonServices.spec_loader"></a>
+<a id="stelion.workspace.composition_comparison.ComparisonServices.spec_loader"></a>
 
 #### spec_loader *: [SpecLoader](workspace-application.md#stelion.workspace.application.protocols.SpecLoader)*
 
 Loads comparison instruction files into typed specifications.
 
-<a id="stelion.workspace.composition.ComparisonServices.reader"></a>
+<a id="stelion.workspace.composition_comparison.ComparisonServices.reader"></a>
 
 #### reader *: [FileReader](workspace-application.md#stelion.workspace.application.protocols.FileReader)*
 
 Reads file content from disk.
 
-<a id="stelion.workspace.composition.create_comparison_services"></a>
+<a id="stelion.workspace.composition_comparison.create_comparison_services"></a>
 
-### stelion.workspace.composition.create_comparison_services()
+### stelion.workspace.composition_comparison.create_comparison_services()
 
 Build the infrastructure services for comparison operations.
 
 * **Returns:**
   Wired comparison infrastructure container.
 * **Return type:**
-  [ComparisonServices](#stelion.workspace.composition.ComparisonServices)
+  [ComparisonServices](#stelion.workspace.composition_comparison.ComparisonServices)
 
-<a id="stelion.workspace.composition.run_compare_trees"></a>
+<a id="stelion.workspace.composition_comparison.run_compare_trees"></a>
 
-### stelion.workspace.composition.run_compare_trees(ctx, services, target, \*, filter_=None)
+### stelion.workspace.composition_comparison.run_compare_trees(ctx, services, target, \*, filter_=None)
 
 Select projects and compare their directory structures.
 
 * **Parameters:**
   * **ctx** ([*WorkspaceContext*](#stelion.workspace.composition.WorkspaceContext)) – Resolved workspace state.
-  * **services** ([*ComparisonServices*](#stelion.workspace.composition.ComparisonServices)) – Infrastructure services for tree scanning.
+  * **services** ([*ComparisonServices*](#stelion.workspace.composition_comparison.ComparisonServices)) – Infrastructure services for tree scanning.
   * **target** ([*TreeTarget*](workspace-domain.md#stelion.workspace.domain.comparison.TreeTarget)) – Specification of the tree comparison to perform.
   * **filter** ([*ProjectFilter*](workspace-domain.md#stelion.workspace.domain.bulk.ProjectFilter) *|* *None*) – Optional filter to narrow the target project set.
 * **Returns:**
@@ -520,15 +551,15 @@ Select projects and compare their directory structures.
 * **Return type:**
   [TreeReport](workspace-domain.md#stelion.workspace.domain.comparison.TreeReport)
 
-<a id="stelion.workspace.composition.run_compare_files"></a>
+<a id="stelion.workspace.composition_comparison.run_compare_files"></a>
 
-### stelion.workspace.composition.run_compare_files(ctx, services, target, \*, filter_=None)
+### stelion.workspace.composition_comparison.run_compare_files(ctx, services, target, \*, filter_=None)
 
 Select projects and compare specific files across them.
 
 * **Parameters:**
   * **ctx** ([*WorkspaceContext*](#stelion.workspace.composition.WorkspaceContext)) – Resolved workspace state.
-  * **services** ([*ComparisonServices*](#stelion.workspace.composition.ComparisonServices)) – Infrastructure services for file reading and parsing.
+  * **services** ([*ComparisonServices*](#stelion.workspace.composition_comparison.ComparisonServices)) – Infrastructure services for file reading and parsing.
   * **target** ([*FileTarget*](workspace-domain.md#stelion.workspace.domain.comparison.FileTarget)) – Specification of the file comparison to perform.
   * **filter** ([*ProjectFilter*](workspace-domain.md#stelion.workspace.domain.bulk.ProjectFilter) *|* *None*) – Optional filter to narrow the target project set.
 * **Returns:**

@@ -18,19 +18,25 @@ Domain models for project metadata and inventory.
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
-Status of metadata extracted from a project directory.
+Status of the metadata that a provider read from a member folder.
 
 <a id="stelion.workspace.domain.project.MetadataStatus.CURRENT"></a>
 
 #### CURRENT *= 'current'*
 
-<a id="stelion.workspace.domain.project.MetadataStatus.MISSING_PYPROJECT"></a>
+The provider read its metadata file.
 
-#### MISSING_PYPROJECT *= 'missing_pyproject'*
+<a id="stelion.workspace.domain.project.MetadataStatus.MISSING_METADATA"></a>
 
-<a id="stelion.workspace.domain.project.MetadataStatus.INVALID_PYPROJECT"></a>
+#### MISSING_METADATA *= 'missing_metadata'*
 
-#### INVALID_PYPROJECT *= 'invalid_pyproject'*
+No metadata file of a provider exists, so the fallback read the README only.
+
+<a id="stelion.workspace.domain.project.MetadataStatus.INVALID_METADATA"></a>
+
+#### INVALID_METADATA *= 'invalid_metadata'*
+
+The metadata file of the provider exists but cannot be parsed.
 
 <a id="stelion.workspace.domain.project.GithubSlug"></a>
 
@@ -86,17 +92,17 @@ if the URL does not match a GitHub pattern.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata"></a>
 
-### *class* stelion.workspace.domain.project.ProjectMetadata(name, path, description='', version='0.0.0', homepage=None, github=None, has_git=False, languages=(), status=MetadataStatus.CURRENT, issue='')
+### *class* stelion.workspace.domain.project.ProjectMetadata(name, path, description='', version=None, homepage=None, github=None, has_git=False, languages=(), status=MetadataStatus.CURRENT, issue='', provider='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Metadata extracted from a single project’s pyproject.toml and filesystem.
+Metadata of one member, as the provider of its packaging reads it.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata.name"></a>
 
 #### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
-Project name from pyproject.toml.
+Name of the member, from its metadata file or its folder.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata.path"></a>
 
@@ -112,9 +118,9 @@ Short project description.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata.version"></a>
 
-#### version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= '0.0.0'*
+#### version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
 
-Declared version string.
+Declared version, absent when the metadata file states none.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata.homepage"></a>
 
@@ -151,6 +157,12 @@ Parsing status of the metadata extraction.
 #### issue *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Error or warning message from metadata extraction.
+
+<a id="stelion.workspace.domain.project.ProjectMetadata.provider"></a>
+
+#### provider *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+Name of the provider that read the member, such as `python` or `tex`.
 
 <a id="stelion.workspace.domain.project.ProjectInventory"></a>
 
@@ -198,7 +210,7 @@ Immutable domain models for workspace manifest configuration.
 
 <a id="stelion.workspace.domain.manifest.DiscoveryConfig"></a>
 
-### *class* stelion.workspace.domain.manifest.DiscoveryConfig(scan_dirs, exclude=(), markers=('pyproject.toml',), extra_paths=(), include_self=True, self_name='')
+### *class* stelion.workspace.domain.manifest.DiscoveryConfig(scan_dirs, exclude=(), markers=(), extra_paths=(), include_self=True, self_name='', providers=('python', 'tex', 'node'), member_providers=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -218,9 +230,10 @@ Directory names to skip during scanning.
 
 <a id="stelion.workspace.domain.manifest.DiscoveryConfig.markers"></a>
 
-#### markers *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('pyproject.toml',)*
+#### markers *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
 
-Filenames whose presence identifies a project root.
+Filenames or glob patterns that make a folder a member; when empty, a folder is a member
+when a provider recognizes it.
 
 <a id="stelion.workspace.domain.manifest.DiscoveryConfig.extra_paths"></a>
 
@@ -239,6 +252,21 @@ Whether to include the workspace root as a project.
 #### self_name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Name assigned to the workspace root project.
+
+<a id="stelion.workspace.domain.manifest.DiscoveryConfig.providers"></a>
+
+#### providers *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('python', 'tex', 'node')*
+
+the first that recognizes a member reads it.
+
+* **Type:**
+  Providers in the order of trial
+
+<a id="stelion.workspace.domain.manifest.DiscoveryConfig.member_providers"></a>
+
+#### member_providers *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+Provider that reads a member, by the name of its folder, in place of the order.
 
 <a id="stelion.workspace.domain.manifest.TemplateConfig"></a>
 
@@ -2349,3 +2377,36 @@ True if any action failed.
   Whether any outcome has a non-empty error message.
 * **Return type:**
   [bool](https://docs.python.org/3/builtins/functions.html#bool)
+
+<a id="module-stelion.workspace.domain.provider"></a>
+
+<a id="provider"></a>
+
+## Provider
+
+Names of the providers that read the members of a workspace.
+
+A provider reads one packaging: its metadata file, the fields it states, and the editor extensions
+that its members need. Each provider recognizes its own files, so the manifest states only the order
+in which providers are tried and the exceptions for chosen members.
+
+<a id="stelion.workspace.domain.provider.PROVIDERS"></a>
+
+### stelion.workspace.domain.provider.PROVIDERS *= ('python', 'tex', 'node')*
+
+the first that recognizes a member reads it.
+
+* **Type:**
+  Providers in their default order
+
+<a id="stelion.workspace.domain.provider.FALLBACK"></a>
+
+### stelion.workspace.domain.provider.FALLBACK *= 'readme'*
+
+Provider that reads a member that no other provider recognizes, from its README only.
+
+<a id="stelion.workspace.domain.provider.ALL_PROVIDERS"></a>
+
+### stelion.workspace.domain.provider.ALL_PROVIDERS *= ('python', 'tex', 'node', 'readme')*
+
+Every provider that a manifest may name.
