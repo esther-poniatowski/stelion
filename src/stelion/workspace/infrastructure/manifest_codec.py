@@ -136,6 +136,11 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
                 ),
                 providers=_parse_provider_order(discovery_raw.get("providers")),
                 member_providers=_parse_member_providers(discovery_raw.get("member_providers")),
+                submodules=_coalesce_tuple(
+                    discovery_raw.get("submodules"),
+                    defaults.discovery.submodules,
+                    "discovery.submodules",
+                ),
             ),
             template=TemplateConfig(
                 source=_coalesce_str(
@@ -236,6 +241,7 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
             "self_name": manifest.discovery.self_name,
             "providers": list(manifest.discovery.providers),
             "member_providers": dict(manifest.discovery.member_providers),
+            "submodules": list(manifest.discovery.submodules),
         },
         "template": {
             "source": manifest.template.source,
@@ -369,6 +375,7 @@ def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
             "self_name",
             "providers",
             "member_providers",
+            "submodules",
         },
         "discovery",
     )

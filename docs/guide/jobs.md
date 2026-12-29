@@ -74,10 +74,11 @@ With `--format json`, the report is one JavaScript Object Notation (JSON) object
 | --- | --- |
 | `name` | The name of the member. |
 | `path` | The folder of the member. |
-| `status` | `success`, `failed`, or `skipped` in a dry run. |
+| `status` | `success`, `failed`, or `skipped` in a dry run and for a submodule without checkout. |
 | `arguments` | The program and its arguments, with each field replaced. |
 | `exit_status` | The exit status of the program, or `null` in a dry run. |
 | `stdout`, `stderr` | The captured output of the program, empty in a dry run. |
+| `detail` | The reason of a skip, such as `uninitialized-project: no checkout`; empty when the program ran. |
 
 ## Listing the Jobs
 

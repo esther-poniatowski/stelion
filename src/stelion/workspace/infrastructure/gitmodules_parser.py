@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import configparser
 from pathlib import Path
 
 from ..domain.dependency import (
@@ -11,6 +10,7 @@ from ..domain.dependency import (
     DependencyMechanism,
     EdgeProvenance,
 )
+from .gitmodules_reader import GitConfigSubmoduleReader
 
 
 def scan_gitmodules(project_dir: Path, all_project_names: set[str]) -> list[DependencyEdge]:
@@ -30,16 +30,9 @@ def scan_gitmodules(project_dir: Path, all_project_names: set[str]) -> list[Depe
     list[DependencyEdge]
         Dependency edges for submodules that reference ecosystem projects.
     """
-    gitmodules_path = project_dir / ".gitmodules"
-    if not gitmodules_path.exists():
-        return []
-
-    parser = configparser.ConfigParser()
-    parser.read(gitmodules_path)
-
     edges: list[DependencyEdge] = []
-    for section in parser.sections():
-        submodule_path = parser.get(section, "path", fallback="")
+    for name, submodule_path in GitConfigSubmoduleReader().paths(project_dir).items():
+        section = f'submodule "{name}"'
         # Extract the bare project name from the submodule path (e.g. "vendor/example" -> "example")
         dep_name = Path(submodule_path).name if submodule_path else ""
 

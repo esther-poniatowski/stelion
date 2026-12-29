@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from ..domain.bulk import BulkResult, ProjectFilter, ProjectOutcome
-from ..domain.project import ProjectInventory, ProjectMetadata
+from ..domain.bulk import BulkResult, OutcomeStatus, ProjectFilter, ProjectOutcome
+from ..domain.project import MetadataStatus, ProjectInventory, ProjectMetadata
 from ..exceptions import WorkspaceError
 from .protocols import BulkOperation
 
@@ -93,7 +93,8 @@ def execute_bulk(
 ) -> BulkResult:
     """Run an operation on each project, collecting all outcomes.
 
-    Never short-circuits on failure: all projects are processed.
+    Never short-circuits on failure: all projects are processed. A submodule member without a
+    checkout is skipped, since the operation has no tree to run on.
 
     Parameters
     ----------
@@ -111,5 +112,15 @@ def execute_bulk(
     """
     outcomes: list[ProjectOutcome] = []
     for project in projects:
+        if project.status == MetadataStatus.UNINITIALIZED:
+            outcomes.append(
+                ProjectOutcome(
+                    project.name,
+                    project.path,
+                    OutcomeStatus.SKIPPED,
+                    f"{ProjectMetadata.UNINITIALIZED_ISSUE}: no checkout",
+                )
+            )
+            continue
         outcomes.append(operation(project, dry_run=dry_run))
     return BulkResult(label=operation.label, outcomes=tuple(outcomes))

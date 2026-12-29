@@ -2,22 +2,26 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from fnmatch import fnmatchcase
+from pathlib import Path, PurePosixPath
 
 from ..domain.manifest import DiscoveryConfig
-from ..domain.project import ProjectInventory, ProjectMetadata
-from .protocols import MetadataExtractor
+from ..domain.project import MetadataStatus, ProjectInventory, ProjectMetadata
+from .protocols import MetadataExtractor, SubmoduleReader
 
 
 def discover_projects(
     config: DiscoveryConfig,
     extractor: MetadataExtractor,
     manifest_dir: Path,
+    submodules: SubmoduleReader | None = None,
 ) -> ProjectInventory:
     """Scan directories for members and read each through its provider.
 
     A folder is a member when it holds one of ``config.markers``, or, without markers, when a
-    provider recognizes it. A path of ``config.extra_paths`` is always a member.
+    provider recognizes it. A submodule of the root whose path matches ``config.submodules`` is a
+    member, with the status ``uninitialized`` when it has no checkout. A path of
+    ``config.extra_paths`` is always a member.
 
     Parameters
     ----------
@@ -27,6 +31,8 @@ def discover_projects(
         Reader that recognizes members and reads each through its provider.
     manifest_dir : Path
         Absolute path to the directory containing stelion.yml.
+    submodules : SubmoduleReader | None
+        Reader of the submodules of the root, required when ``config.submodules`` is set.
 
     Returns
     -------
@@ -54,6 +60,15 @@ def discover_projects(
                 seen.add(resolved)
                 projects.append(extractor.extract(child))
 
+    if config.submodules and submodules is not None:
+        for path in sorted(submodules.paths(manifest_dir).values()):
+            if not matches_any(path, config.submodules):
+                continue
+            member = (manifest_dir / path).resolve()
+            if member not in seen:
+                seen.add(member)
+                projects.append(_submodule_member(manifest_dir / path, path, extractor))
+
     for extra_path_str in config.extra_paths:
         extra_path = (manifest_dir / extra_path_str).resolve()
         if extra_path.is_dir() and extra_path not in seen:
@@ -61,6 +76,38 @@ def discover_projects(
             projects.append(extractor.extract(extra_path))
 
     return ProjectInventory(projects=tuple(projects))
+
+
+def matches_any(path: str, patterns: tuple[str, ...]) -> bool:
+    """Return whether *path* matches a pattern segment by segment, so ``*`` stays in one folder.
+
+    Examples
+    --------
+    >>> matches_any("projects/alpha", ("projects/*",))
+    True
+    >>> matches_any("projects/alpha/vendor", ("projects/*",))
+    False
+    """
+    parts = PurePosixPath(path).parts
+    for pattern in patterns:
+        pattern_parts = PurePosixPath(pattern).parts
+        if len(parts) == len(pattern_parts) and all(
+            fnmatchcase(part, glob) for part, glob in zip(parts, pattern_parts)
+        ):
+            return True
+    return False
+
+
+def _submodule_member(folder: Path, path: str, extractor: MetadataExtractor) -> ProjectMetadata:
+    """Return the member of a submodule: read by its provider, or uninitialized without checkout."""
+    if (folder / ".git").exists():
+        return extractor.extract(folder)
+    return ProjectMetadata(
+        name=folder.name,
+        path=folder,
+        status=MetadataStatus.UNINITIALIZED,
+        issue=f"{ProjectMetadata.UNINITIALIZED_ISSUE}: {path} has no checkout",
+    )
 
 
 def _is_member(directory: Path, markers: tuple[str, ...], extractor: MetadataExtractor) -> bool:

@@ -19,6 +19,8 @@ class MetadataStatus(StrEnum):
     """No metadata file of a provider exists, so the fallback read the README only."""
     INVALID_METADATA = "invalid_metadata"
     """The metadata file of the provider exists but cannot be parsed."""
+    UNINITIALIZED = "uninitialized"
+    """The member is a submodule without a checkout, so no provider can read it."""
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,9 @@ class GithubSlug:
 @dataclass(frozen=True)
 class ProjectMetadata:
     """Metadata of one member, as the provider of its packaging reads it."""
+
+    UNINITIALIZED_ISSUE = "uninitialized-project"
+    """Code of the issue of a submodule member without a checkout."""
 
     name: str
     """Name of the member, from its metadata file or its folder."""

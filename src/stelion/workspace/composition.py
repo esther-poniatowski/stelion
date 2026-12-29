@@ -35,6 +35,7 @@ from .application.protocols import (
     FileWriter,
     GenerationServices,
     MemberProvider,
+    SubmoduleReader,
     ProjectsYamlRenderer,
     WorkspaceFileRenderer,
 )
@@ -65,6 +66,7 @@ from .infrastructure.dependency_scanners import (
 from .infrastructure.environment_parser import CondaEnvironmentReader
 from .infrastructure.file_ops import LocalFileReader, LocalFileWriter, SHA256Hasher
 from .infrastructure.git_operations import SubprocessGitOperations
+from .infrastructure.gitmodules_reader import GitConfigSubmoduleReader
 from .infrastructure.manifest_codec import (
     default_workspace_manifest,
     manifest_to_dict,
@@ -91,13 +93,23 @@ from .infrastructure.template_engine import (
 
 
 @dataclass(frozen=True)
-class WorkspaceServices:
-    """Container holding all wired infrastructure implementations."""
+class MemberServices:
+    """Services that find and read the members of a workspace."""
 
     providers: Mapping[str, MemberProvider]
     """Providers of the packagings that Stelion reads, by name."""
     fallback: MemberProvider
     """Provider of a member that no other provider recognizes."""
+    submodules: SubmoduleReader
+    """Reads the submodules of the root, for ``discovery.submodules``."""
+
+
+@dataclass(frozen=True)
+class WorkspaceServices:
+    """Container holding all wired infrastructure implementations."""
+
+    members: MemberServices
+    """Read the members: their providers and the submodules of the root."""
     env_reader: EnvironmentReader
     """Reads Conda environment specs from project directories."""
     dependency_scanners: tuple[DependencyScanner, ...]
@@ -161,7 +173,7 @@ def member_reader(discovery: DiscoveryConfig, services: WorkspaceServices) -> Pr
     ProviderSelector
         Reader of the members of the workspace.
     """
-    return ProviderSelector(services.providers, services.fallback, discovery)
+    return ProviderSelector(services.members.providers, services.members.fallback, discovery)
 
 
 def create_services() -> WorkspaceServices:
@@ -179,8 +191,11 @@ def create_services() -> WorkspaceServices:
         provider.name: provider for provider in (PythonProvider(), TexProvider(), NodeProvider())
     }
     return WorkspaceServices(
-        providers=providers,
-        fallback=FallbackProvider(),
+        members=MemberServices(
+            providers=providers,
+            fallback=FallbackProvider(),
+            submodules=GitConfigSubmoduleReader(),
+        ),
         env_reader=env_reader,
         dependency_scanners=(
             EditablePipDependencyScanner(env_reader),
@@ -370,6 +385,7 @@ def build_workspace_context(
         manifest.discovery,
         member_reader(manifest.discovery, services),
         manifest.manifest_dir,
+        services.members.submodules,
     )
 
     # Pre-read environment specs once; pass to both subsystems.
@@ -649,6 +665,7 @@ def register_workspace_project(
             m.discovery,
             member_reader(m.discovery, services),
             m.manifest_dir,
+            services.members.submodules,
         )
 
     def _build_and_generate(

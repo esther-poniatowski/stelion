@@ -32,6 +32,9 @@ class DiscoveryConfig:
     """Providers in the order of trial: the first that recognizes a member reads it."""
     member_providers: Mapping[str, str] = field(default_factory=dict)
     """Provider that reads a member, by the name of its folder, in place of the order."""
+    submodules: tuple[str, ...] = ()
+    """Patterns over the submodule paths of the root, such as ``projects/*``; each matching
+    submodule is a member, checked out or not."""
 
 
 @dataclass(frozen=True)

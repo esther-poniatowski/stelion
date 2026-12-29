@@ -36,6 +36,19 @@ class MetadataExtractor(Protocol):
         """
 
 
+class SubmoduleReader(Protocol):
+    """Read the submodules that a repository declares."""
+
+    def paths(self, repo_dir: Path) -> dict[str, str]:
+        """Return the path of each submodule of *repo_dir*, by the name of the submodule.
+
+        Parameters
+        ----------
+        repo_dir : Path
+            Folder that holds ``.gitmodules``.
+        """
+
+
 class MemberProvider(Protocol):
     """Read the members of one packaging, such as Python or TeX."""
 

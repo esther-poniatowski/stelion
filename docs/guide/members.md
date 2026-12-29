@@ -9,6 +9,17 @@ Stelion lists the folders of each path of `discovery.scan_dirs`, relative to the
 - With `discovery.markers` empty, the default, a provider recognizes the folder, as the next section describes.
 - With `discovery.markers` set, the folder holds a file that matches one of the markers. A marker is a file name, such as `pyproject.toml`, or a glob pattern, such as `*.sty`.
 
+The key `discovery.submodules` adds the submodules of the root: each submodule whose path in `.gitmodules` matches one of its patterns is a member. A pattern matches the path folder by folder, so `projects/*` selects `projects/alpha` and leaves out `projects/alpha/vendor`. Git reads `.gitmodules`, through `git config --file`. A submodule without a checkout remains a member, with the status `uninitialized`:
+
+- the providers leave it unread;
+- every bulk command and every job skips it, with the detail `uninitialized-project`.
+
+```yaml
+discovery:
+  scan_dirs: []
+  submodules: [projects/*]
+```
+
 A path of `discovery.extra_paths` is always a member. The key `discovery.include_self` adds the root itself to the editor workspace, under the name `discovery.self_name`.
 
 ## Choosing the Provider of a Member
@@ -61,14 +72,14 @@ The command `stelion workspace sync` writes the registry `projects.yml`, with on
 
 | Field | Value |
 | --- | --- |
-| `status` | `current`: the provider read its metadata file; `missing_metadata`: the member holds no metadata file; `invalid_metadata`: the file cannot be parsed |
+| `status` | `current`: the provider read its metadata file; `missing_metadata`: the member holds no metadata file; `invalid_metadata`: the file cannot be parsed; `uninitialized`: the member is a submodule without a checkout |
 | `provider` | the provider that read the member |
 | `description` | the description that the description job prints |
 | `version` | the declared version |
 | `languages` | the languages of the source files, from their extensions |
 | `path` | the folder of the member, relative to the root |
 | `github`, `homepage` | the GitHub repository and the homepage |
-| `issue` | the metadata file that is missing or unreadable |
+| `issue` | the metadata file that is missing or unreadable, a failure of the description job, or `uninitialized-project` |
 
 The registry omits a field that the member does not state, such as the version of a member that the fallback reads.
 

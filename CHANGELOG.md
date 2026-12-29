@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- The key `discovery.submodules`: patterns over the submodule paths of the root, read through `git config --file`, such as `projects/*`. Each matching submodule is a member. A submodule without a checkout takes the status `uninitialized` and the issue `uninitialized-project`, and the bulk commands and jobs skip it.
+- The field `detail` of the JSON record of `stelion job run`: the reason of a skip.
 - The providers that read the members of a workspace: `python` reads `pyproject.toml`, `tex` reads `build.lua` of l3build, `node` reads `package.json`, and the fallback `none` reads no metadata file. The key `discovery.providers` orders the providers, and the key `discovery.member_providers` names the provider of one member. The registry `projects.yml` states the provider of each member.
 - The key `generate.projects_registry.description_job`: the job that prints the description of each member, such as `architekta description show`. The commands `workspace sync` and `workspace status` run that job before they write or check the registry.
 - The editor recommendations of each provider: the workspace file recommends LaTeX Workshop for a TeX member and ESLint for a Node member, after the generic extensions.

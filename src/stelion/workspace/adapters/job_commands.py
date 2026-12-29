@@ -176,7 +176,10 @@ def _result_to_dict(name: str, result: BulkResult, dry_run: bool) -> dict[str, A
 
 
 def _outcome_to_dict(outcome: ProjectOutcome) -> dict[str, Any]:
-    """Return the record of one member; a dry run gives its planned command and no exit status."""
+    """Return the record of one member; a dry run gives its planned command and no exit status.
+
+    The detail states why a member was skipped, such as a dry run or a submodule without checkout.
+    """
     run = outcome.run
     return {
         "name": outcome.project,
@@ -186,4 +189,5 @@ def _outcome_to_dict(outcome: ProjectOutcome) -> dict[str, Any]:
         "exit_status": run.exit_status if run is not None else None,
         "stdout": run.stdout if run is not None else "",
         "stderr": run.stderr if run is not None else "",
+        "detail": outcome.detail if outcome.status == OutcomeStatus.SKIPPED else "",
     }

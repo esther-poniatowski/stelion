@@ -56,7 +56,7 @@ Each argument of the command may hold the fields `{name}`, `{path}` and `{root}`
 The filter options of `stelion job run` narrow the members that the job declares and never add one. Stelion captures the output of each member and reports the run in two formats:
 
 - the text report shows the output of each member under its name, followed by a table of statuses and exit statuses;
-- the report `--format json` gives one record per member, with its name, path, status, arguments, exit status, standard output and standard error.
+- the report `--format json` gives one record per member. The record holds the name, path and status of the member, the arguments and exit status of the program, its standard output and standard error, and the reason of a skip.
 
 When the program of a member cannot be found, its exit status is 127. When the program cannot run, its exit status is 126. A POSIX (Portable Operating System Interface) shell gives the same two statuses. The exit status of `stelion job run` states the outcome of the whole run:
 
