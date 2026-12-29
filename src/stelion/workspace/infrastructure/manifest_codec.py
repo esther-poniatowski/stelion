@@ -33,6 +33,7 @@ from ..domain.manifest import (
     WorkspaceManifest,
 )
 from ..domain.job import JobDefinition
+from ..domain.provider import ALL_PROVIDERS, FALLBACK, PROVIDERS
 from ..exceptions import ManifestValidationError
 
 
@@ -55,7 +56,6 @@ def default_workspace_manifest(manifest_dir: Path, github_user: str = "") -> Wor
         discovery=DiscoveryConfig(
             scan_dirs=("../",),
             exclude=(manifest_dir.name,),
-            markers=("pyproject.toml",),
             include_self=True,
             self_name=manifest_dir.name,
         ),
@@ -134,6 +134,8 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
                     defaults.discovery.self_name,
                     "discovery.self_name",
                 ),
+                providers=_parse_provider_order(discovery_raw.get("providers")),
+                member_providers=_parse_member_providers(discovery_raw.get("member_providers")),
             ),
             template=TemplateConfig(
                 source=_coalesce_str(
@@ -224,6 +226,8 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
             "extra_paths": list(manifest.discovery.extra_paths),
             "include_self": manifest.discovery.include_self,
             "self_name": manifest.discovery.self_name,
+            "providers": list(manifest.discovery.providers),
+            "member_providers": dict(manifest.discovery.member_providers),
         },
         "template": {
             "source": manifest.template.source,
@@ -345,7 +349,16 @@ def _validate_manifest_mapping(raw: Mapping[str, Any]) -> None:
         raise ManifestValidationError("Section 'discovery' is missing required field 'scan_dirs'.")
     _ensure_known_keys(
         discovery,
-        {"scan_dirs", "exclude", "markers", "extra_paths", "include_self", "self_name"},
+        {
+            "scan_dirs",
+            "exclude",
+            "markers",
+            "extra_paths",
+            "include_self",
+            "self_name",
+            "providers",
+            "member_providers",
+        },
         "discovery",
     )
     _ensure_known_keys(
@@ -642,6 +655,36 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
             "dependencies.superproject_paths",
         ),
     )
+
+
+def _parse_provider_order(value: Any) -> tuple[str, ...]:
+    """Return the order of ``discovery.providers``: known providers, each once, no fallback."""
+    if value is None:
+        return PROVIDERS
+    order = _to_str_tuple(value, "discovery.providers")
+    unknown = ", ".join(name for name in order if name not in PROVIDERS)
+    if unknown:
+        known = ", ".join(PROVIDERS)
+        raise ManifestValidationError(
+            f"Field 'discovery.providers' names unknown provider(s): {unknown};"
+            f" the providers are {known}, and {FALLBACK} reads the rest."
+        )
+    if len(set(order)) != len(order):
+        raise ManifestValidationError("Field 'discovery.providers' names a provider twice.")
+    return order
+
+
+def _parse_member_providers(value: Any) -> dict[str, str]:
+    """Return ``discovery.member_providers``: member folder names mapped to known providers."""
+    chosen = _coalesce_str_map(value, {}, "discovery.member_providers")
+    unknown = ", ".join(sorted({name for name in chosen.values() if name not in ALL_PROVIDERS}))
+    if unknown:
+        known = ", ".join(ALL_PROVIDERS)
+        raise ManifestValidationError(
+            f"Field 'discovery.member_providers' names unknown provider(s): {unknown};"
+            f" the providers are {known}."
+        )
+    return chosen
 
 
 _JOB_KEYS = {"description", "command", "members"}

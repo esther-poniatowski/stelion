@@ -51,9 +51,9 @@ Distinct development projects often share configurations, environments, and tool
 
 ### Workspace Management (implemented)
 
-- [X] Discover projects by scanning directories for `pyproject.toml`.
+- [X] Discover projects by scanning directories, and read each through the provider of its packaging: Python, TeX, Node, or its README.
 - [X] Generate VS Code multi-root workspace files from discovered projects.
-- [X] Generate project registry (`projects.yml`) with description, status, and language detection.
+- [X] Generate project registry (`projects.yml`) with description, status, provider, and language detection.
 - [X] Generate a typed dependency graph with self-contained edge records.
 - [X] Generate shared Conda environment from merged project environments.
 - [X] Bootstrap new projects from a configured template by replacing placeholders.
@@ -61,7 +61,7 @@ Distinct development projects often share configurations, environments, and tool
 - [X] Detect drift between generated files and current project state.
 - [X] Auto-generate a consumer-agnostic manifest with destination-derived defaults.
 - [X] Compose consumer overlays with canonical defaults and validate the complete manifest.
-- [X] Ship VS Code workspace defaults as package data.
+- [X] Ship VS Code workspace defaults as package data, with the extensions of each provider in use.
 
 ### Submodule Synchronization (implemented)
 
@@ -137,6 +137,7 @@ stelion workspace sync
 | [CLI Reference](docs/guide/cli-reference.md) | Full command registry and options |
 | [Bulk Operations](docs/guide/bulk-operations.md) | exec, commit, push across projects |
 | [Jobs](docs/guide/jobs.md) | Commands of other tools declared in the manifest |
+| [Members and Providers](docs/guide/members.md) | Discovery of members and the providers that read them |
 | [Dependency Graph](docs/guide/dependency-graph.md) | Edge kinds, sources, mechanisms and policy |
 | [Submodule Sync](docs/guide/submodule-sync.md) | Propagating commits across replicas |
 | [Comparison](docs/guide/comparison.md) | Tree and file comparison commands |

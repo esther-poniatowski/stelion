@@ -6,6 +6,7 @@ Keeps multiple Python projects consistent within a shared workspace.
 
 - [Installation](guide/installation.md)
 - [Usage](guide/usage.md)
+- [Members and Providers](guide/members.md)
 - [CLI Reference](guide/cli-reference.md)
 - [Bulk Operations](guide/bulk-operations.md)
 - [Jobs](guide/jobs.md)
@@ -28,4 +29,5 @@ Keeps multiple Python projects consistent within a shared workspace.
 - [Manifest overlay ownership](adr/manifest-overlay-ownership.md)
 - [Dependency edge schema](adr/dependency-edge-schema.md)
 - [Job commands](adr/job-commands.md)
+- [Member providers](adr/member-providers.md)
 - [ADR Template](adr/adr-template.md)

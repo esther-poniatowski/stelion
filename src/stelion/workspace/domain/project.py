@@ -11,11 +11,14 @@ _GITHUB_URL_RE = re.compile(r"github\.com[:/](.+?)/(.+?)(?:\.git)?$")
 
 
 class MetadataStatus(StrEnum):
-    """Status of metadata extracted from a project directory."""
+    """Status of the metadata that a provider read from a member folder."""
 
     CURRENT = "current"
-    MISSING_PYPROJECT = "missing_pyproject"
-    INVALID_PYPROJECT = "invalid_pyproject"
+    """The provider read its metadata file."""
+    MISSING_METADATA = "missing_metadata"
+    """No metadata file of a provider exists, so the fallback read the README only."""
+    INVALID_METADATA = "invalid_metadata"
+    """The metadata file of the provider exists but cannot be parsed."""
 
 
 @dataclass(frozen=True)
@@ -80,16 +83,16 @@ class GithubSlug:
 
 @dataclass(frozen=True)
 class ProjectMetadata:
-    """Metadata extracted from a single project's pyproject.toml and filesystem."""
+    """Metadata of one member, as the provider of its packaging reads it."""
 
     name: str
-    """Project name from pyproject.toml."""
+    """Name of the member, from its metadata file or its folder."""
     path: Path
     """Filesystem path to the project root."""
     description: str = ""
     """Short project description."""
-    version: str = "0.0.0"
-    """Declared version string."""
+    version: str | None = None
+    """Declared version, absent when the metadata file states none."""
     homepage: str | None = None
     """Project homepage URL."""
     github: GithubSlug | None = None
@@ -102,6 +105,8 @@ class ProjectMetadata:
     """Parsing status of the metadata extraction."""
     issue: str = ""
     """Error or warning message from metadata extraction."""
+    provider: str = ""
+    """Name of the provider that read the member, such as ``python`` or ``tex``."""
 
 
 @dataclass(frozen=True)

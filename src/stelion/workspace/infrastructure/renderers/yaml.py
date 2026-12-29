@@ -71,9 +71,12 @@ def render_projects_yaml(inventory: ProjectInventory, manifest_dir: Path) -> str
     for p in sorted(inventory.projects, key=lambda x: x.name):
         entry: dict[str, object] = {}
         entry["status"] = p.status.value
+        if p.provider:
+            entry["provider"] = p.provider
         if p.description:
             entry["description"] = p.description
-        entry["version"] = p.version
+        if p.version is not None:
+            entry["version"] = p.version
         if p.languages:
             entry["languages"] = list(p.languages)
         entry["path"] = os.path.relpath(p.path, manifest_dir)

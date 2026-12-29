@@ -117,6 +117,7 @@ See [Comparison](comparison.md) for the full reference.
 ## Next Steps
 
 - [CLI Reference](cli-reference.md) — Full command registry and options.
+- [Members and Providers](members.md) — Discovery of members and the providers that read them.
 - [Bulk Operations](bulk-operations.md) — exec, commit, push across projects.
 - [Jobs](jobs.md) — Commands of other tools declared in the manifest.
 - [Submodule Sync](submodule-sync.md) — Propagating commits across replicas.

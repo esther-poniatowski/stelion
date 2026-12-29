@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- The providers that read the members of a workspace: `python` reads `pyproject.toml`, `tex` reads `build.lua` of l3build, `node` reads `package.json`, and the fallback `readme` reads the README. The key `discovery.providers` orders the providers, and the key `discovery.member_providers` names the provider of one member. The registry `projects.yml` states the provider of each member.
+- The editor recommendations of each provider: the workspace file recommends LaTeX Workshop for a TeX member and ESLint for a Node member, after the generic extensions.
 - The key `jobs` of the manifest and the commands `stelion job run` and `stelion job list`. A job holds the command of another tool as a list of arguments. Stelion runs that command in the folder of each selected member. In each argument, the fields `{name}`, `{path}` and `{root}` name that member. The report states each exit status in text, or in one record per member with `--format json`. When the command fails on one member, the exit status of the run is 1.
 - The command `stelion layout check`, which checks a repository against a layout that its consumer declares, in the new format `stelion:layout@1`, and reports twelve rules: missing kinds of file, the placement, role and sections of a kind of file, the roles admitted per area, the forbidden link directions between areas, the retired paths, and the root entries, placements, untracked paths and size limit of the tree. The report is text or a findings log in the profile of Elenchos. The package ships the schema of the format and the default layout `project`, which a layout extends by name.
 - The schema registry `specs/schema-registry.yml`, which exports the contract `stelion:layout@1`. A consumer selects the schema of its layout from it through Kleisis.
@@ -22,12 +24,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- A submodule checkout counts as a Git repository, although its `.git` is a file.
 - The table of a bulk command keeps the brackets of a captured output. Before, Rich read a text such as `[x]` as markup and dropped it.
 - When the program of a bulk operation cannot be found, the operation fails on that project with status 127. When the program cannot run, the status is 126. Before, the error stopped the command.
 - `-v`/`--version` prints the version without a command. The option was not eager, so the command line stopped with "Missing command" and status 2.
 
 ### Changed
 
+- **Breaking.** The statuses `missing_pyproject` and `invalid_pyproject` of the registry become `missing_metadata` and `invalid_metadata`, for every provider. The registry omits an absent version instead of writing `0.0.0` or `<missing-pyproject>`.
+- **Breaking.** The default of `discovery.markers` becomes empty. Then a folder is a member when a provider recognizes it. A manifest that sets markers keeps its members.
+- The default extension list holds only the generic extensions. The Python extensions are recommended when a Python member exists.
 - The table of `stelion workspace exec` states the exit status of the command in each project.
 - **Breaking.** The path of a `skeleton` starts from the folder of the layout that names it, as the path of `extends` does, and no longer from the root of the checked repository. A missing skeleton stops the check with status 2.
 - **Breaking.** The section `metadata` leaves the format `stelion:layout@1`. The key that names the role of a file comes from the configuration of Anagraphe, which binds it under `indexes.field_keys`, so a consumer states it once.

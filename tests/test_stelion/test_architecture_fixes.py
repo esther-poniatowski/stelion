@@ -42,10 +42,7 @@ from stelion.workspace.infrastructure.manifest_codec import (
     parse_workspace_manifest,
     render_manifest,
 )
-from stelion.workspace.infrastructure.pyproject_parser import (
-    INVALID_PYPROJECT_MARKER,
-    PyprojectExtractor,
-)
+from stelion.workspace.infrastructure.providers.python import PythonProvider
 from stelion.workspace.infrastructure.renderers.yaml import (
     render_environment,
     render_projects_yaml,
@@ -237,11 +234,11 @@ def test_pyproject_parser_marks_invalid_toml_with_explicit_status(
     project_dir.mkdir()
     (project_dir / "pyproject.toml").write_text("[project\nname='broken'\n", encoding="utf-8")
 
-    metadata = PyprojectExtractor().extract(project_dir)
+    metadata = PythonProvider().read(project_dir)
 
-    assert metadata.status == MetadataStatus.INVALID_PYPROJECT
-    assert metadata.version == INVALID_PYPROJECT_MARKER
-    assert metadata.description == INVALID_PYPROJECT_MARKER
+    assert metadata.status == MetadataStatus.INVALID_METADATA
+    assert metadata.version is None
+    assert metadata.description == ""
     assert "invalid pyproject.toml" in metadata.issue
 
 
@@ -249,15 +246,16 @@ def test_projects_yaml_surfaces_metadata_markers(tmp_path: Path) -> None:
     project = ProjectMetadata(
         name="broken",
         path=tmp_path / "broken",
-        version=INVALID_PYPROJECT_MARKER,
-        status=MetadataStatus.INVALID_PYPROJECT,
+        status=MetadataStatus.INVALID_METADATA,
         issue="broken: invalid pyproject.toml",
+        provider="python",
     )
 
     rendered = render_projects_yaml(ProjectInventory((project,)), tmp_path)
 
-    assert "status: invalid_pyproject" in rendered
-    assert f"version: {INVALID_PYPROJECT_MARKER}" in rendered
+    assert "status: invalid_metadata" in rendered
+    assert "provider: python" in rendered
+    assert "version:" not in rendered
     assert (
         "issue: 'broken: invalid pyproject.toml'" in rendered
         or "issue: broken: invalid pyproject.toml" in rendered

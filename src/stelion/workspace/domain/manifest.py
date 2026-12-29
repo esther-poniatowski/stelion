@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 from .job import JobDefinition
+from .provider import PROVIDERS
 
 
 @dataclass(frozen=True)
@@ -18,14 +19,19 @@ class DiscoveryConfig:
     """Directories to scan for projects."""
     exclude: tuple[str, ...] = ()
     """Directory names to skip during scanning."""
-    markers: tuple[str, ...] = ("pyproject.toml",)
-    """Filenames whose presence identifies a project root."""
+    markers: tuple[str, ...] = ()
+    """Filenames or glob patterns that make a folder a member; when empty, a folder is a member
+    when a provider recognizes it."""
     extra_paths: tuple[str, ...] = ()
     """Additional paths to include as projects unconditionally."""
     include_self: bool = True
     """Whether to include the workspace root as a project."""
     self_name: str = ""
     """Name assigned to the workspace root project."""
+    providers: tuple[str, ...] = PROVIDERS
+    """Providers in the order of trial: the first that recognizes a member reads it."""
+    member_providers: Mapping[str, str] = field(default_factory=dict)
+    """Provider that reads a member, by the name of its folder, in place of the order."""
 
 
 @dataclass(frozen=True)

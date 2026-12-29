@@ -15,7 +15,16 @@ from ..domain.project import ProjectInventory, ProjectMetadata
 
 
 class MetadataExtractor(Protocol):
-    """Extract project metadata from a directory."""
+    """Recognize the members of a workspace and extract their metadata."""
+
+    def recognizes(self, project_dir: Path) -> bool:
+        """Return whether a provider other than the fallback recognizes the folder.
+
+        Parameters
+        ----------
+        project_dir : Path
+            Folder of a candidate member.
+        """
 
     def extract(self, project_dir: Path) -> ProjectMetadata:
         """Extract metadata from the given project directory.
@@ -24,6 +33,32 @@ class MetadataExtractor(Protocol):
         ----------
         project_dir : Path
             Root directory of the project.
+        """
+
+
+class MemberProvider(Protocol):
+    """Read the members of one packaging, such as Python or TeX."""
+
+    @property
+    def name(self) -> str:
+        """Name of the provider, as the manifest names it."""
+
+    def recognizes(self, member_dir: Path) -> bool:
+        """Return whether the member holds the metadata files of this packaging.
+
+        Parameters
+        ----------
+        member_dir : Path
+            Folder of the member.
+        """
+
+    def read(self, member_dir: Path) -> ProjectMetadata:
+        """Return the metadata of the member.
+
+        Parameters
+        ----------
+        member_dir : Path
+            Folder of the member.
         """
 
 

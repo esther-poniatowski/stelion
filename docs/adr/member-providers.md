@@ -1,0 +1,51 @@
+# Member providers
+
+**Status**: Accepted
+
+## Problem
+
+The researcher ruled on 2026-12-24 that Stelion serves projects of any kind. Its workspace code read every member as a Python package. As a result, the TeX package Diakosmos entered the registry with the status `missing_pyproject`, and the placeholder `<missing-pyproject>` replaced its version and homepage. The default editor extensions were those of Python. The key `discovery.markers` decided the members, and it also implied their packaging: a workspace listed `*.sty` to admit TeX packages.
+
+The design must read each member through the packaging that it declares, without stating twice which file identifies which packaging.
+
+## Decision drivers
+
+- **One source of recognition**: the knowledge that `pyproject.toml` identifies a Python package must live in one place.
+- **Separate membership**: the folders that are members vary with the workspace, and a later step adds members that a submodule pattern finds before their files exist.
+- **Configurable precedence**: a member that two providers recognize, such as a Python package that ships a TeX style, must have a declared reader.
+- **Tool independence of members**: a member must not hold a file for Stelion.
+
+## Considered designs
+
+### Recognition by the provider
+
+Each provider recognizes its own files. The manifest states only the order in which the providers are tried and an exception for chosen members. Membership stays in the section `discovery`, and without markers a folder is a member when a provider recognizes it.
+
+### Markers per provider
+
+The key `discovery.markers` maps each provider to its markers, in order of precedence. One key decides both membership and reading. Therefore, when a submodule pattern finds a member before its files exist, no provider reads that member. The manifest also restates the files that each provider recognizes. When a marker disagrees with its provider, the reading is wrong, and no error reports it.
+
+### Declaration by each member
+
+Each member names its provider in a file of its own. The file restates the packaging that `pyproject.toml`, `build.lua` or `package.json` already declares. That declaration also puts a file of Stelion in every repository.
+
+## Decision
+
+Four providers read the members:
+
+- `python` reads the table `[project]` of `pyproject.toml`;
+- `tex` reads the `module` and `packageversion` of `build.lua`, the build file of l3build, and also recognizes a `*.sty` or `*.cls` file at the root;
+- `node` reads `package.json`;
+- `readme`, the fallback, reads the README of a member that no other provider recognizes.
+
+The key `discovery.providers` orders the first three, by default `[python, tex, node]`, and the key `discovery.member_providers` names the provider of a member by its folder. The default of `discovery.markers` becomes empty, and a folder is a member when a provider recognizes it. When a manifest sets markers, the markers decide membership, and the providers still choose the reader. Every provider applies the same fallbacks: the folder name, the first prose line of the README, and the GitHub remote.
+
+The registry states the provider of each member. Its statuses are `current`, `missing_metadata` and `invalid_metadata` for every provider, and it omits an absent version instead of writing a placeholder. The default editor extensions split into a generic list and one list per provider. A workspace file recommends the lists of the providers that read its members.
+
+The environment of a member keeps one reader, of the Conda file `environment.yml`, for every provider. Python and TeX members declare that file. Node members lack that file, and for them the reader returns `None`. A provider gains its own environment reader when its packaging reads environments differently, such as Node with `package-lock.json`.
+
+## Consequences
+
+- A new packaging enters as one provider and one extension list. The selector and the registry stay unchanged.
+- A workspace that listed markers to admit other packagings can drop them, since the default membership follows the providers.
+- The description of a member follows one rule for every provider. Step A6 of the migration of the repository tools moves that rule to Architekta.

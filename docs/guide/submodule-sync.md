@@ -99,4 +99,4 @@ The command reads the dependency graph from stelion's workspace context. For a d
 - A syncable dependency must appear in `dependencies.yml` with `mechanism: git_submodule` and a non-empty `integration_path`.
 - The semantic kind may be `build/tooling` or `content/submodule`.
 - Its superprojects must be listed in `dependencies.superproject_paths` in `stelion.yml`.
-- The local clone must be in the project inventory (discovered via `pyproject.toml` or custom markers).
+- The local clone must be a member of the workspace, as the [guide to members](members.md) describes.

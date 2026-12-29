@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Mapping
 
 from .application.bootstrap import BootstrapServices
 from .application.bulk import execute_bulk, select_projects
@@ -34,17 +34,18 @@ from .application.protocols import (
     FileReader,
     FileWriter,
     GenerationServices,
-    MetadataExtractor,
+    MemberProvider,
     ProjectsYamlRenderer,
     WorkspaceFileRenderer,
 )
+from .application.providers import ProviderSelector
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
 from .application.jobs import find_job, select_job_members
 from .domain.bulk import BulkResult, ProjectFilter
 from .domain.dependency import DependencyGraph
 from .domain.environment import EnvironmentSpec
-from .domain.manifest import WorkspaceManifest
+from .domain.manifest import DiscoveryConfig, WorkspaceManifest
 from .domain.project import ProjectInventory, ProjectMetadata
 from .domain.status import DriftReport
 from .domain.sync import SyncOrigin, SyncResult
@@ -71,7 +72,10 @@ from .infrastructure.manifest_codec import (
 )
 from .infrastructure.manifest_loader import load_manifest, load_manifest_mapping
 from .infrastructure.settings_locator import SettingsLocation
-from .infrastructure.pyproject_parser import PyprojectExtractor
+from .infrastructure.providers.node import NodeProvider
+from .infrastructure.providers.python import PythonProvider
+from .infrastructure.providers.readme import ReadmeProvider
+from .infrastructure.providers.tex import TexProvider
 from .infrastructure.renderers.vscode import VSCodeWorkspaceFileRenderer
 from .infrastructure.renderers.yaml import (
     render_dependency_yaml,
@@ -89,8 +93,10 @@ from .infrastructure.template_engine import (
 class WorkspaceServices:
     """Container holding all wired infrastructure implementations."""
 
-    extractor: MetadataExtractor
-    """Extracts project metadata from project directories."""
+    providers: Mapping[str, MemberProvider]
+    """Providers of the packagings that Stelion reads, by name."""
+    fallback: MemberProvider
+    """Provider of a member that no other provider recognizes."""
     env_reader: EnvironmentReader
     """Reads Conda environment specs from project directories."""
     dependency_scanners: tuple[DependencyScanner, ...]
@@ -139,6 +145,24 @@ class WorkspaceRegistrationResult:
     """Artifacts regenerated after registration."""
 
 
+def member_reader(discovery: DiscoveryConfig, services: WorkspaceServices) -> ProviderSelector:
+    """Return the reader that recognizes the members and reads each through its provider.
+
+    Parameters
+    ----------
+    discovery : DiscoveryConfig
+        Discovery settings of the manifest, with the order of providers and the exceptions.
+    services : WorkspaceServices
+        Services holding the providers.
+
+    Returns
+    -------
+    ProviderSelector
+        Reader of the members of the workspace.
+    """
+    return ProviderSelector(services.providers, services.fallback, discovery)
+
+
 def create_services() -> WorkspaceServices:
     """Build and return the full set of workspace infrastructure services.
 
@@ -147,12 +171,15 @@ def create_services() -> WorkspaceServices:
     WorkspaceServices
         Fully wired infrastructure service container.
     """
-    extractor = PyprojectExtractor()
     env_reader = CondaEnvironmentReader()
     data_loader = StelionDataLoader()
     reader = LocalFileReader()
+    providers: dict[str, MemberProvider] = {
+        provider.name: provider for provider in (PythonProvider(), TexProvider(), NodeProvider())
+    }
     return WorkspaceServices(
-        extractor=extractor,
+        providers=providers,
+        fallback=ReadmeProvider(),
         env_reader=env_reader,
         dependency_scanners=(
             EditablePipDependencyScanner(env_reader),
@@ -340,7 +367,7 @@ def build_workspace_context(
     """
     inventory = discover_projects(
         manifest.discovery,
-        services.extractor,
+        member_reader(manifest.discovery, services),
         manifest.manifest_dir,
     )
 
@@ -396,7 +423,7 @@ def initialize_workspace_manifest(
     manifest_services = create_manifest_init_services(services.writer)
     return initialize_default_manifest(
         manifest_path,
-        services.extractor,
+        member_reader(DiscoveryConfig(scan_dirs=()), services),
         manifest_services,
         dry_run=dry_run,
         root=root,
@@ -569,7 +596,7 @@ def register_workspace_project(
     def _discover(m: WorkspaceManifest) -> ProjectInventory:
         return discover_projects(
             m.discovery,
-            services.extractor,
+            member_reader(m.discovery, services),
             m.manifest_dir,
         )
 
@@ -589,7 +616,7 @@ def register_workspace_project(
         manifest_path=manifest_path,
         project_dir=project_dir,
         manifest=manifest,
-        extractor=services.extractor,
+        extractor=member_reader(manifest.discovery, services),
         discover=_discover,
         build_context_and_generate=_build_and_generate,
         persist_manifest=_persist,

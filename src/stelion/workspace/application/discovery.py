@@ -14,14 +14,17 @@ def discover_projects(
     extractor: MetadataExtractor,
     manifest_dir: Path,
 ) -> ProjectInventory:
-    """Scan directories for projects and extract metadata.
+    """Scan directories for members and read each through its provider.
+
+    A folder is a member when it holds one of ``config.markers``, or, without markers, when a
+    provider recognizes it. A path of ``config.extra_paths`` is always a member.
 
     Parameters
     ----------
     config : DiscoveryConfig
         Discovery rules from the workspace manifest.
     extractor : MetadataExtractor
-        Infrastructure implementation that reads pyproject.toml.
+        Reader that recognizes members and reads each through its provider.
     manifest_dir : Path
         Absolute path to the directory containing stelion.yml.
 
@@ -44,7 +47,7 @@ def discover_projects(
                 continue
             if child.name.startswith("."):
                 continue
-            if not _has_marker(child, config.markers):
+            if not _is_member(child, config.markers, extractor):
                 continue
             resolved = child.resolve()
             if resolved not in seen:
@@ -58,6 +61,13 @@ def discover_projects(
             projects.append(extractor.extract(extra_path))
 
     return ProjectInventory(projects=tuple(projects))
+
+
+def _is_member(directory: Path, markers: tuple[str, ...], extractor: MetadataExtractor) -> bool:
+    """Return whether *directory* holds a marker, or, without markers, a provider reads it."""
+    if markers:
+        return _has_marker(directory, markers)
+    return extractor.recognizes(directory)
 
 
 def _has_marker(directory: Path, markers: tuple[str, ...]) -> bool:
