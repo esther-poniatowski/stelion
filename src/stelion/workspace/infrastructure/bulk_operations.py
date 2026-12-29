@@ -18,7 +18,7 @@ class CommandOperation:
     Parameters
     ----------
     label : str
-        Label of the operation, such as ``exec: <command>`` or ``task: <name>``.
+        Label of the operation, such as ``exec: <command>`` or ``job: <name>``.
     arguments_for : Callable[[ProjectMetadata], tuple[str, ...]]
         Program and arguments to run for a project.
     runner : CommandRunner

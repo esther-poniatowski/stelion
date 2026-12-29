@@ -1,6 +1,6 @@
-"""Domain model of a task: a command of the manifest, run on chosen members of a workspace.
+"""Domain model of a job: a command of the manifest, run on chosen members of a workspace.
 
-A task names the command of another tool and the members it runs on, so that the code of Stelion
+A job names the command of another tool and the members it runs on, so that the code of Stelion
 names no such tool. Each argument of the command may name the member it runs on through the
 placeholders ``{name}``, ``{path}`` and ``{root}``; a literal brace is written twice.
 """
@@ -58,21 +58,21 @@ def check_arguments(arguments: tuple[str, ...]) -> None:
 
 
 @dataclass(frozen=True)
-class TaskDefinition:
+class JobDefinition:
     """A command of the manifest and the members that it runs on."""
 
     name: str
-    """Name of the task, under the key ``tasks`` of the manifest."""
+    """Name of the job, under the key ``jobs`` of the manifest."""
     command: tuple[str, ...]
     """Program and arguments, run without a shell in the folder of each member."""
     description: str = ""
-    """Purpose of the task, shown by ``stelion task list``."""
+    """Purpose of the job, shown by ``stelion job list``."""
     members: ProjectFilter = field(default_factory=ProjectFilter)
-    """Members that the task runs on; every member of the workspace by default."""
+    """Members that the job runs on; every member of the workspace by default."""
 
     def __post_init__(self) -> None:
         if not self.command:
-            raise ValueError(f"Task {self.name!r} has an empty command.")
+            raise ValueError(f"Job {self.name!r} has an empty command.")
         check_arguments(self.command)
 
     def arguments_for(self, member: ProjectMetadata, root: Path) -> tuple[str, ...]:
@@ -92,8 +92,8 @@ class TaskDefinition:
 
         Examples
         --------
-        >>> task = TaskDefinition("show", ("echo", "{name}", "{{x}}"))
-        >>> task.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+        >>> job = JobDefinition("show", ("echo", "{name}", "{{x}}"))
+        >>> job.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
         ('echo', 'alpha', '{x}')
         """
         values = {"name": member.name, "path": str(member.path), "root": str(root)}

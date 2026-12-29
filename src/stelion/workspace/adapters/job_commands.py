@@ -1,4 +1,4 @@
-"""Typer commands for the tasks that the manifest of a workspace declares under ``tasks``."""
+"""Typer commands for the jobs that the manifest of a workspace declares under ``jobs``."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from ..composition import run_task
+from ..composition import run_job
 from ..domain.bulk import BulkResult, OutcomeStatus, ProjectFilter, ProjectOutcome
-from ..domain.task import TaskDefinition
-from ..exceptions import TaskError, WorkspaceError
+from ..domain.job import JobDefinition
+from ..exceptions import JobError, WorkspaceError
 from ._cli_common import (
     load_settings,
     opt_config,
@@ -31,11 +31,11 @@ from ._cli_common import (
 )
 
 FORMATS = ("text", "json")
-"""Formats of the report of ``task run``."""
+"""Formats of the report of ``job run``."""
 
 app = typer.Typer(
     no_args_is_help=True,
-    help="Run the tasks of the manifest, each a command on chosen members.",
+    help="Run the jobs of the manifest, each a command on chosen members.",
 )
 console = Console()
 """Report of a run, on the standard output."""
@@ -43,8 +43,8 @@ errors = Console(stderr=True)
 
 
 @app.command("run")
-def task_run(
-    name: str = typer.Argument(..., help="Task name, under the key `tasks` of the manifest."),
+def job_run(
+    name: str = typer.Argument(..., help="Job name, under the key `jobs` of the manifest."),
     names: Optional[str] = opt_names,
     pattern: Optional[str] = opt_pattern,
     git_only: bool = opt_git_only,
@@ -57,11 +57,11 @@ def task_run(
     config: Optional[Path] = opt_config,
 ) -> None:
     """
-    Run a task of the manifest in the folder of each of its members.
+    Run a job of the manifest in the folder of each of its members.
 
-    The filter options narrow the members that the task declares. The exit status is 0 when the
+    The filter options narrow the members that the job declares. The exit status is 0 when the
     command succeeds on every member, 1 when it fails on one or when no member is selected, and 2
-    when the task is unknown or the configuration is invalid.
+    when the job is unknown or the configuration is invalid.
     """
     if output_format not in FORMATS:
         known = ", ".join(FORMATS)
@@ -69,8 +69,8 @@ def task_run(
     filter_ = parse_project_filter(names, pattern, git_only, exclude)
     ctx, _services = resolve_workspace(root, config)
     try:
-        result = run_task(ctx, name, filter_=filter_, dry_run=dry_run)
-    except TaskError as exc:
+        result = run_job(ctx, name, filter_=filter_, dry_run=dry_run)
+    except JobError as exc:
         raise stop_with_usage_error(exc) from exc
     except WorkspaceError as exc:
         errors.print(f"[red]Error:[/red] {escape(str(exc))}")
@@ -84,33 +84,33 @@ def task_run(
 
 
 @app.command("list")
-def task_list(
+def job_list(
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
 ) -> None:
-    """List the tasks of the manifest, with their purposes, commands and members."""
+    """List the jobs of the manifest, with their purposes, commands and members."""
     _location, manifest = load_settings(root, config)
-    if not manifest.tasks:
-        console.print("The manifest declares no task.")
+    if not manifest.jobs:
+        console.print("The manifest declares no job.")
         return
     table = Table()
-    table.add_column("Task")
+    table.add_column("Job")
     table.add_column("Description")
     table.add_column("Command")
     table.add_column("Members")
-    for task in manifest.tasks.values():
+    for job in manifest.jobs.values():
         table.add_row(
-            escape(task.name),
-            escape(task.description),
-            escape(shlex.join(task.command)),
-            escape(_members_text(task)),
+            escape(job.name),
+            escape(job.description),
+            escape(shlex.join(job.command)),
+            escape(_members_text(job)),
         )
     console.print(table)
 
 
-def _members_text(task: TaskDefinition) -> str:
-    """State the members that *task* selects, ``all`` when its filter selects every member."""
-    filter_: ProjectFilter = task.members
+def _members_text(job: JobDefinition) -> str:
+    """State the members that *job* selects, ``all`` when its filter selects every member."""
+    filter_: ProjectFilter = job.members
     parts = []
     if filter_.names:
         parts.append("names " + ", ".join(filter_.names))
@@ -129,7 +129,7 @@ def _print_run(result: BulkResult, dry_run: bool) -> None:
     Parameters
     ----------
     result : BulkResult
-        Outcomes of the task.
+        Outcomes of the job.
     dry_run : bool
         Whether the run only planned the commands.
     """
@@ -169,7 +169,7 @@ def _print_run(result: BulkResult, dry_run: bool) -> None:
 def _result_to_dict(name: str, result: BulkResult, dry_run: bool) -> dict[str, Any]:
     """Return the report of a run as JSON-safe primitives, one record per member."""
     return {
-        "task": name,
+        "job": name,
         "dry_run": dry_run,
         "members": [_outcome_to_dict(outcome) for outcome in result.outcomes],
     }

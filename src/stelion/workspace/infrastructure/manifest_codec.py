@@ -32,7 +32,7 @@ from ..domain.manifest import (
     WorkspaceFileConfig,
     WorkspaceManifest,
 )
-from ..domain.task import TaskDefinition
+from ..domain.job import JobDefinition
 from ..exceptions import ManifestValidationError
 
 
@@ -197,7 +197,7 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
                 expected=_coalesce_tuple(references_raw.get("expected"), (), "references.expected"),
             ),
             manifest_dir=manifest_dir,
-            tasks=_parse_tasks(_get_section(raw, "tasks")),
+            jobs=_parse_jobs(_get_section(raw, "jobs")),
         )
     except ValueError as exc:
         raise ManifestValidationError(str(exc)) from exc
@@ -283,22 +283,22 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
             "superproject_paths": list(manifest.dependencies.superproject_paths),
         },
         "references": {"expected": list(manifest.references.expected)},
-        "tasks": {name: _task_to_dict(task) for name, task in manifest.tasks.items()},
+        "jobs": {name: _job_to_dict(job) for name, job in manifest.jobs.items()},
     }
 
 
-def _task_to_dict(task: TaskDefinition) -> dict[str, Any]:
-    """Serialize one task, writing only the fields of ``members`` that select."""
+def _job_to_dict(job: JobDefinition) -> dict[str, Any]:
+    """Serialize one job, writing only the fields of ``members`` that select."""
     members: dict[str, Any] = {}
-    if task.members.names:
-        members["names"] = list(task.members.names)
-    if task.members.pattern is not None:
-        members["pattern"] = task.members.pattern
-    if task.members.git_only:
+    if job.members.names:
+        members["names"] = list(job.members.names)
+    if job.members.pattern is not None:
+        members["pattern"] = job.members.pattern
+    if job.members.git_only:
         members["git_only"] = True
-    if task.members.exclude:
-        members["exclude"] = list(task.members.exclude)
-    return {"description": task.description, "command": list(task.command), "members": members}
+    if job.members.exclude:
+        members["exclude"] = list(job.members.exclude)
+    return {"description": job.description, "command": list(job.command), "members": members}
 
 
 def render_manifest(manifest: WorkspaceManifest) -> str:
@@ -328,7 +328,7 @@ _KNOWN_TOP_LEVEL_KEYS = frozenset(
         "names_in_use",
         "dependencies",
         "references",
-        "tasks",
+        "jobs",
     }
 )
 
@@ -644,26 +644,26 @@ def _parse_dependencies_config(raw: Mapping[str, Any]) -> DependenciesConfig:
     )
 
 
-_TASK_KEYS = {"description", "command", "members"}
+_JOB_KEYS = {"description", "command", "members"}
 _MEMBER_KEYS = {"names", "pattern", "git_only", "exclude"}
 
 
-def _parse_tasks(raw: Mapping[str, Any]) -> dict[str, TaskDefinition]:
-    """Build the tasks from the section ``tasks``, keyed by their names.
+def _parse_jobs(raw: Mapping[str, Any]) -> dict[str, JobDefinition]:
+    """Build the jobs from the section ``jobs``, keyed by their names.
 
-    Each task requires ``command``, a nonempty list of strings; ``description`` and ``members``
+    Each job requires ``command``, a nonempty list of strings; ``description`` and ``members``
     are optional. The fields of ``members`` are those of the filter options of the command line.
     """
-    tasks: dict[str, TaskDefinition] = {}
+    jobs: dict[str, JobDefinition] = {}
     for name, value in raw.items():
         if not isinstance(name, str) or not name.strip():
-            raise ManifestValidationError("Section 'tasks' must be keyed by nonempty names.")
-        label = f"tasks.{name}"
-        task_raw = _to_mapping(value, label)
-        _ensure_known_keys(task_raw, _TASK_KEYS, label)
-        if "command" not in task_raw:
+            raise ManifestValidationError("Section 'jobs' must be keyed by nonempty names.")
+        label = f"jobs.{name}"
+        job_raw = _to_mapping(value, label)
+        _ensure_known_keys(job_raw, _JOB_KEYS, label)
+        if "command" not in job_raw:
             raise ManifestValidationError(f"Section '{label}' is missing required field 'command'.")
-        members_raw = _get_nested_section(task_raw, "members", label)
+        members_raw = _get_nested_section(job_raw, "members", label)
         _ensure_known_keys(members_raw, _MEMBER_KEYS, f"{label}.members")
         pattern = members_raw.get("pattern")
         if pattern is not None:
@@ -676,11 +676,11 @@ def _parse_tasks(raw: Mapping[str, Any]) -> dict[str, TaskDefinition]:
                     f"Field '{label}.members.pattern' is not a regular expression: {exc}."
                 ) from exc
         try:
-            tasks[name] = TaskDefinition(
+            jobs[name] = JobDefinition(
                 name=name,
-                command=_to_str_tuple(task_raw["command"], f"{label}.command"),
+                command=_to_str_tuple(job_raw["command"], f"{label}.command"),
                 description=_coalesce_str(
-                    task_raw.get("description"), "", f"{label}.description"
+                    job_raw.get("description"), "", f"{label}.description"
                 ),
                 members=ProjectFilter(
                     names=_to_str_tuple(members_raw.get("names"), f"{label}.members.names"),
@@ -693,7 +693,7 @@ def _parse_tasks(raw: Mapping[str, Any]) -> dict[str, TaskDefinition]:
             )
         except ValueError as exc:
             raise ManifestValidationError(f"Section '{label}': {exc}") from exc
-    return tasks
+    return jobs
 
 
 def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> Mapping[str, Any]:

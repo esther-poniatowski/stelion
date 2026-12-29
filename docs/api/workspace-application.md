@@ -1467,42 +1467,42 @@ Never short-circuits on failure: all projects are processed.
 * **Return type:**
   [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
 
-<a id="module-stelion.workspace.application.tasks"></a>
+<a id="module-stelion.workspace.application.jobs"></a>
 
-<a id="tasks"></a>
+<a id="jobs"></a>
 
-## Tasks
+## Jobs
 
-Application use-cases for the tasks of a workspace.
+Application use-cases for the jobs of a workspace.
 
-<a id="stelion.workspace.application.tasks.find_task"></a>
+<a id="stelion.workspace.application.jobs.find_job"></a>
 
-### stelion.workspace.application.tasks.find_task(manifest, name)
+### stelion.workspace.application.jobs.find_job(manifest, name)
 
-Return the task *name* of the manifest.
+Return the job *name* of the manifest.
 
 * **Parameters:**
   * **manifest** ([*WorkspaceManifest*](workspace-domain.md#stelion.workspace.domain.manifest.WorkspaceManifest)) – Manifest of the workspace.
-  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the task, under the key `tasks`.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the job, under the key `jobs`.
 * **Returns:**
-  The task of that name.
+  The job of that name.
 * **Return type:**
-  [TaskDefinition](workspace-domain.md#stelion.workspace.domain.task.TaskDefinition)
+  [JobDefinition](workspace-domain.md#stelion.workspace.domain.job.JobDefinition)
 * **Raises:**
-  [**TaskError**](workspace-exceptions.md#stelion.workspace.exceptions.TaskError) – If the manifest declares no task of that name.
+  [**JobError**](workspace-exceptions.md#stelion.workspace.exceptions.JobError) – If the manifest declares no job of that name.
 
-<a id="stelion.workspace.application.tasks.select_task_members"></a>
+<a id="stelion.workspace.application.jobs.select_job_members"></a>
 
-### stelion.workspace.application.tasks.select_task_members(inventory, task, filter_)
+### stelion.workspace.application.jobs.select_job_members(inventory, job, filter_)
 
-Return the members of *task* that *filter_* also selects, sorted by name.
+Return the members of *job* that *filter_* also selects, sorted by name.
 
-The filter of the command line narrows the members of the task and never adds one, so a
-task declared for some members cannot run on another.
+The filter of the command line narrows the members of the job and never adds one, so a
+job declared for some members cannot run on another.
 
 * **Parameters:**
   * **inventory** ([*ProjectInventory*](workspace-domain.md#stelion.workspace.domain.project.ProjectInventory)) – Every member of the workspace.
-  * **task** ([*TaskDefinition*](workspace-domain.md#stelion.workspace.domain.task.TaskDefinition)) – Task whose members are selected.
+  * **job** ([*JobDefinition*](workspace-domain.md#stelion.workspace.domain.job.JobDefinition)) – Job whose members are selected.
   * **filter** ([*ProjectFilter*](workspace-domain.md#stelion.workspace.domain.bulk.ProjectFilter)) – Filter given on the command line.
 * **Returns:**
   Members selected by both filters.

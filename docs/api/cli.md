@@ -12,7 +12,7 @@ Top-level commands:
 
 - `info`: Display diagnostic information.
 - `workspace`: Multi-project workspace management.
-- `task`: Run the tasks of the manifest, each a command on chosen members.
+- `job`: Run the jobs of the manifest, each a command on chosen members.
 - `submodule`: Submodule synchronization commands.
 - `compare`: Cross-project comparison commands.
 - `layout`: Check a repository against the layout that its consumer declares.

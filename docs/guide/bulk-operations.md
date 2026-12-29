@@ -17,7 +17,7 @@ stelion workspace exec "git log --oneline -3"
 stelion workspace exec "git stash list | head -5"
 ```
 
-The manifest can also declare a repeated command, such as the check of another tool, as a task. The [guide to tasks](tasks.md) states the fields of a task.
+The manifest can also declare a repeated command, such as the check of another tool, as a job. The [guide to jobs](jobs.md) states the fields of a job.
 
 ### commit
 

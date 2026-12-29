@@ -914,7 +914,7 @@ Run one command in the folder of each project, without a shell.
 The outcome of each project carries the run, with its exit status and its captured output.
 
 * **Parameters:**
-  * **label** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Label of the operation, such as `exec: <command>` or `task: <name>`.
+  * **label** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Label of the operation, such as `exec: <command>` or `job: <name>`.
   * **arguments_for** (*Callable* *[* *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *]* *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]* *]*) – Program and arguments to run for a project.
   * **runner** ([*CommandRunner*](workspace-application.md#stelion.workspace.application.protocols.CommandRunner)) – Backend used to invoke processes.
 

@@ -44,7 +44,7 @@ from .application.protocols import (
 )
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
-from .application.tasks import find_task, select_task_members
+from .application.jobs import find_job, select_job_members
 from .domain.bulk import BulkResult, ProjectFilter
 from .domain.comparison import FileReport, FileTarget, TreeReport, TreeTarget
 from .domain.dependency import DependencyGraph
@@ -730,23 +730,23 @@ def run_bulk_exec(
     )
 
 
-def run_task(
+def run_job(
     ctx: WorkspaceContext,
     name: str,
     *,
     filter_: ProjectFilter | None = None,
     dry_run: bool = False,
 ) -> BulkResult:
-    """Run the task *name* of the manifest on each of its members that *filter_* selects.
+    """Run the job *name* of the manifest on each of its members that *filter_* selects.
 
     Parameters
     ----------
     ctx : WorkspaceContext
         Resolved workspace state.
     name : str
-        Name of the task, under the key ``tasks`` of the manifest.
+        Name of the job, under the key ``jobs`` of the manifest.
     filter_ : ProjectFilter | None
-        Filter of the command line, which narrows the members of the task.
+        Filter of the command line, which narrows the members of the job.
     dry_run : bool
         If True, report the command of each member without running it.
 
@@ -757,17 +757,17 @@ def run_task(
 
     Raises
     ------
-    TaskError
-        If the manifest declares no task *name*.
+    JobError
+        If the manifest declares no job *name*.
     WorkspaceError
-        If no member of the task passes the filter.
+        If no member of the job passes the filter.
     """
-    task = find_task(ctx.manifest, name)
-    members = select_task_members(ctx.inventory, task, filter_ or ProjectFilter())
+    job = find_job(ctx.manifest, name)
+    members = select_job_members(ctx.inventory, job, filter_ or ProjectFilter())
     root = ctx.manifest.manifest_dir
     operation = CommandOperation(
-        f"task: {task.name}",
-        lambda member: task.arguments_for(member, root),
+        f"job: {job.name}",
+        lambda member: job.arguments_for(member, root),
         create_command_runner(),
     )
     return execute_bulk(members, operation, dry_run=dry_run)

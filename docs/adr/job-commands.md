@@ -1,4 +1,4 @@
-# Task commands
+# Job commands
 
 **Status**: Accepted
 
@@ -10,21 +10,22 @@ The design must let a manifest declare the command and its members once. Each ru
 
 ## Decision drivers
 
-- **Tool independence**: the code of Stelion must not name the tool whose command a task runs.
+- **Tool independence**: the code of Stelion must not name the tool whose command a job runs.
 - **Robust arguments**: a member folder that holds a space or a quote must reach the program as one argument.
-- **Per-member arguments**: one task must pass the folder, the name and the workspace root of each member, as a gate entry does today.
+- **Per-member arguments**: one job must pass the folder, the name and the workspace root of each member, as a gate entry does today.
 - **Machine-readable outcomes**: a consumer must read the status and the output of each member without parsing a table.
-- **Bounded selection**: a run must not reach a member that the task does not declare.
+- **Bounded selection**: a run must not reach a member that the job does not declare.
+- **One meaning per name**: the name must not repeat a term of another tool of the ecosystem.
 
 ## Considered designs
 
 ### Shell string
 
-The task holds one string, run through `sh -c`, as `workspace exec` runs its command. Pipes and `&&` work directly. However, a replaced folder with a space splits into two arguments unless every task quotes it.
+The job holds one string, run through `sh -c`, as `workspace exec` runs its command. Pipes and `&&` work directly. However, a replaced folder with a space splits into two arguments unless every job quotes it.
 
 ### List of arguments
 
-The task holds the program and its arguments as a list, run without a shell. Each replaced value stays one argument. A pipe requires an explicit `[sh, -c, "..."]`.
+The job holds the program and its arguments as a list, run without a shell. Each replaced value stays one argument. A pipe requires an explicit `[sh, -c, "..."]`.
 
 ### Environment variables for the member
 
@@ -38,32 +39,36 @@ Stelion replaces `{name}`, `{path}` and `{root}` in each argument before the run
 
 The output of each member streams to the terminal. Stelion captures no output, so a consumer cannot read the output of a member as data.
 
+### The name task
+
+The first version named the entries `tasks`, after Visual Studio Code, Taskfile and Copier. However, in Horai a task is a unit of planned work, with a priority and a schedule. With that name, the commands `stelion task run` and `stelion task list` would sit beside the Horai commands that select the next task. The name `jobs` has no defined use in the other tools of the ecosystem.
+
 ## Decision
 
-A task of the key `tasks` holds three fields:
+A job of the key `jobs` holds three fields:
 
 - `command`, a nonempty list of strings, run without a shell in the folder of each member;
-- `description`, optional, shown by `stelion task list`;
+- `description`, optional, shown by `stelion job list`;
 - `members`, optional, a filter with the keys `names`, `pattern`, `git_only` and `exclude` of the bulk filter options.
 
 Each argument of the command may hold the fields `{name}`, `{path}` and `{root}`, and a doubled brace gives a literal brace. Stelion checks the fields when it reads the manifest. The check rejects any other field, an unbalanced brace, a conversion and a format.
 
-The filter options of `stelion task run` narrow the members that the task declares and never add one. Stelion captures the output of each member and reports the run in two formats:
+The filter options of `stelion job run` narrow the members that the job declares and never add one. Stelion captures the output of each member and reports the run in two formats:
 
 - the text report shows the output of each member under its name, followed by a table of statuses and exit statuses;
 - the report `--format json` gives one record per member, with its name, path, status, arguments, exit status, standard output and standard error.
 
-When the program of a member cannot be found, its exit status is 127. When the program cannot run, its exit status is 126. A POSIX (Portable Operating System Interface) shell gives the same two statuses. The exit status of `stelion task run` states the outcome of the whole run:
+When the program of a member cannot be found, its exit status is 127. When the program cannot run, its exit status is 126. A POSIX (Portable Operating System Interface) shell gives the same two statuses. The exit status of `stelion job run` states the outcome of the whole run:
 
 - 0: every member succeeds.
 - 1: one member fails, or no member is selected.
-- 2: the task is unknown, or the configuration is invalid.
+- 2: the job is unknown, or the configuration is invalid.
 
-The command `stelion workspace exec` keeps its shell string for an unnamed command. Stelion runs that command with the code that runs a task, so the table of `exec` also states the exit status of each member.
+The command `stelion workspace exec` keeps its shell string for an unnamed command. Stelion runs that command with the code that runs a job, so the table of `exec` also states the exit status of each member.
 
 ## Consequences
 
 - A consumer names a tool only in its manifest. Therefore, running the command of a new tool requires no change of Stelion.
-- The vault can replace its gate entries per member with one task, reading the record of each member to apply its own policy on blocking findings.
-- A metadata provider can read the standard output of a task as data, such as the description of a repository that another tool owns.
-- A task with a pipe declares the shell explicitly.
+- The vault can replace its gate entries per member with one job, reading the record of each member to apply its own policy on blocking findings.
+- A metadata provider can read the standard output of a job as data, such as the description of a repository that another tool owns.
+- A job with a pipe declares the shell explicitly.

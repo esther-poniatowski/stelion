@@ -47,10 +47,10 @@ Domain models for workspace management.
    :show-inheritance:
 ```
 
-## Task
+## Job
 
 ```{eval-rst}
-.. automodule:: stelion.workspace.domain.task
+.. automodule:: stelion.workspace.domain.job
    :members:
    :undoc-members:
    :show-inheritance:

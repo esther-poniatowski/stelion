@@ -70,10 +70,10 @@ Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
 
 Raised when the configuration file of Stelion cannot be located without ambiguity.
 
-<a id="stelion.workspace.exceptions.TaskError"></a>
+<a id="stelion.workspace.exceptions.JobError"></a>
 
-### *exception* stelion.workspace.exceptions.TaskError
+### *exception* stelion.workspace.exceptions.JobError
 
 Bases: [`WorkspaceError`](#stelion.workspace.exceptions.WorkspaceError)
 
-Raised when a task named on the command line is not declared by the manifest.
+Raised when a job named on the command line is not declared by the manifest.

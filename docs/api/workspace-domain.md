@@ -596,7 +596,7 @@ Filenames of reference documents that should be present.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest"></a>
 
-### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, names_in_use, dependencies, references, manifest_dir, tasks=<factory>)
+### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, names_in_use, dependencies, references, manifest_dir, jobs=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -665,11 +665,11 @@ Root of the workspace, against which the paths written in the manifest are resol
 The manifest lies at the root, in its `.config/` or `config/` folder, or in a folder named
 by `--config`, so this folder is not always the folder of the manifest file.
 
-<a id="stelion.workspace.domain.manifest.WorkspaceManifest.tasks"></a>
+<a id="stelion.workspace.domain.manifest.WorkspaceManifest.jobs"></a>
 
-#### tasks *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [TaskDefinition](#stelion.workspace.domain.task.TaskDefinition)]*
+#### jobs *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [JobDefinition](#stelion.workspace.domain.job.JobDefinition)]*
 
-Tasks of the workspace by name, each a command run on chosen members.
+Jobs of the workspace by name, each a command run on chosen members.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.with_added_extra_path"></a>
 
@@ -1197,32 +1197,32 @@ True if any project operation failed.
 * **Return type:**
   [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
-<a id="module-stelion.workspace.domain.task"></a>
+<a id="module-stelion.workspace.domain.job"></a>
 
-<a id="task"></a>
+<a id="job"></a>
 
-## Task
+## Job
 
-Domain model of a task: a command of the manifest, run on chosen members of a workspace.
+Domain model of a job: a command of the manifest, run on chosen members of a workspace.
 
-A task names the command of another tool and the members it runs on, so that the code of Stelion
+A job names the command of another tool and the members it runs on, so that the code of Stelion
 names no such tool. Each argument of the command may name the member it runs on through the
 placeholders `{name}`, `{path}` and `{root}`; a literal brace is written twice.
 
-<a id="stelion.workspace.domain.task.PLACEHOLDERS"></a>
+<a id="stelion.workspace.domain.job.PLACEHOLDERS"></a>
 
-### stelion.workspace.domain.task.PLACEHOLDERS *= ('name', 'path', 'root')*
+### stelion.workspace.domain.job.PLACEHOLDERS *= ('name', 'path', 'root')*
 
 the member name, the member folder and the workspace root.
 
 * **Type:**
   Fields that an argument may name
 
-<a id="stelion.workspace.domain.task.check_arguments"></a>
+<a id="stelion.workspace.domain.job.check_arguments"></a>
 
-### stelion.workspace.domain.task.check_arguments(arguments)
+### stelion.workspace.domain.job.check_arguments(arguments)
 
-Raise `ValueError` unless each argument names only the fields of [`PLACEHOLDERS`](#stelion.workspace.domain.task.PLACEHOLDERS).
+Raise `ValueError` unless each argument names only the fields of [`PLACEHOLDERS`](#stelion.workspace.domain.job.PLACEHOLDERS).
 
 * **Parameters:**
   **arguments** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]*) – Arguments of a command, before their fields are replaced.
@@ -1239,39 +1239,39 @@ Traceback (most recent call last):
 ValueError: Argument '{member}': unknown field 'member'; the fields are name, path, root.
 ```
 
-<a id="stelion.workspace.domain.task.TaskDefinition"></a>
+<a id="stelion.workspace.domain.job.JobDefinition"></a>
 
-### *class* stelion.workspace.domain.task.TaskDefinition(name, command, description='', members=<factory>)
+### *class* stelion.workspace.domain.job.JobDefinition(name, command, description='', members=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A command of the manifest and the members that it runs on.
 
-<a id="stelion.workspace.domain.task.TaskDefinition.name"></a>
+<a id="stelion.workspace.domain.job.JobDefinition.name"></a>
 
 #### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
-Name of the task, under the key `tasks` of the manifest.
+Name of the job, under the key `jobs` of the manifest.
 
-<a id="stelion.workspace.domain.task.TaskDefinition.command"></a>
+<a id="stelion.workspace.domain.job.JobDefinition.command"></a>
 
 #### command *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
 
 Program and arguments, run without a shell in the folder of each member.
 
-<a id="stelion.workspace.domain.task.TaskDefinition.description"></a>
+<a id="stelion.workspace.domain.job.JobDefinition.description"></a>
 
 #### description *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
-Purpose of the task, shown by `stelion task list`.
+Purpose of the job, shown by `stelion job list`.
 
-<a id="stelion.workspace.domain.task.TaskDefinition.members"></a>
+<a id="stelion.workspace.domain.job.JobDefinition.members"></a>
 
 #### members *: [ProjectFilter](#stelion.workspace.domain.bulk.ProjectFilter)*
 
-Members that the task runs on; every member of the workspace by default.
+Members that the job runs on; every member of the workspace by default.
 
-<a id="stelion.workspace.domain.task.TaskDefinition.arguments_for"></a>
+<a id="stelion.workspace.domain.job.JobDefinition.arguments_for"></a>
 
 #### arguments_for(member, root)
 
@@ -1288,8 +1288,8 @@ Return the command with its fields replaced for *member*.
 ### Examples
 
 ```pycon
->>> task = TaskDefinition("show", ("echo", "{name}", "{{x}}"))
->>> task.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+>>> job = JobDefinition("show", ("echo", "{name}", "{{x}}"))
+>>> job.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
 ('echo', 'alpha', '{x}')
 ```
 
