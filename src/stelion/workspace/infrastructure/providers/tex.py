@@ -67,8 +67,8 @@ def _assignments(text: str) -> dict[str, str]:
 
     Examples
     --------
-    >>> _assignments('module = "diakosmos"\\n-- comment\\npackageversion = "0.1.0"\\n')
-    {'module': 'diakosmos', 'packageversion': '0.1.0'}
+    >>> _assignments('module = "gamma"\\n-- comment\\npackageversion = "0.1.0"\\n')
+    {'module': 'gamma', 'packageversion': '0.1.0'}
     """
     values: dict[str, str] = {}
     for key, value in _ASSIGNMENT.findall(text):

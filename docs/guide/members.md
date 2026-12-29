@@ -42,7 +42,7 @@ discovery:
   scan_dirs: [../]
   providers: [python, tex, node]
   member_providers:
-    keystone: none
+    template: none
 ```
 
 Every provider applies the same fallbacks to the fields that its file leaves out:

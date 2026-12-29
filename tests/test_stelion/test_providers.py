@@ -52,11 +52,11 @@ def _remote(folder: Path, url: str) -> None:
 
 
 TEX_PACKAGE = {
-    "build.lua": 'module = "diakosmos"\npackageversion = "0.1.0"\n',
-    "diakosmos-colors.sty": "\\ProvidesPackage{diakosmos-colors}\n",
-    "README.md": "# Diakosmos\n\nDiakosmos provides a shared TeX style.\n",
+    "build.lua": 'module = "gamma"\npackageversion = "0.1.0"\n',
+    "gamma-colors.sty": "\\ProvidesPackage{gamma-colors}\n",
+    "README.md": "# Gamma\n\nGamma provides a shared TeX style.\n",
 }
-"""A TeX package laid out as Diakosmos: a build file of l3build, a package and a README."""
+"""A TeX package: a build file of l3build, a package and a README."""
 
 
 def _selector(**discovery: Any) -> ProviderSelector:
@@ -70,26 +70,26 @@ def _selector(**discovery: Any) -> ProviderSelector:
 
 
 def test_a_tex_package_is_read_from_its_build_file(tmp_path: Path) -> None:
-    member = _files(tmp_path / "diakosmos", TEX_PACKAGE)
-    _remote(member, "git@github.com:owner/diakosmos.git")
+    member = _files(tmp_path / "gamma", TEX_PACKAGE)
+    _remote(member, "git@github.com:owner/gamma.git")
 
     metadata = _selector().extract(member)
 
     assert metadata.provider == "tex"
     assert metadata.status == MetadataStatus.CURRENT
-    assert (metadata.name, metadata.version) == ("diakosmos", "0.1.0")
+    assert (metadata.name, metadata.version) == ("gamma", "0.1.0")
     assert metadata.description == ""
-    assert metadata.homepage == "https://github.com/owner/diakosmos"
-    assert str(metadata.github) == "owner/diakosmos"
+    assert metadata.homepage == "https://github.com/owner/gamma"
+    assert str(metadata.github) == "owner/gamma"
 
 
 def test_a_build_file_of_several_packages_names_the_folder(tmp_path: Path) -> None:
-    member = _files(tmp_path / "scholia", {"build.lua": 'module  = ""\nmodules = {"a", "b"}\n'})
+    member = _files(tmp_path / "delta", {"build.lua": 'module  = ""\nmodules = {"a", "b"}\n'})
 
     metadata = TexProvider().read(member)
 
     assert (metadata.name, metadata.version, metadata.status) == (
-        "scholia",
+        "delta",
         None,
         MetadataStatus.CURRENT,
     )
@@ -106,18 +106,18 @@ def test_a_package_without_build_file_lacks_metadata(tmp_path: Path) -> None:
 
 def test_a_node_package_is_read_from_package_json(tmp_path: Path) -> None:
     package = {
-        "name": "ekphrasis",
+        "name": "beta",
         "version": "0.8.2",
         "description": "Fills YAML files.",
-        "repository": {"type": "git", "url": "git+https://github.com/owner/ekphrasis.git"},
+        "repository": {"type": "git", "url": "git+https://github.com/owner/beta.git"},
     }
-    member = _files(tmp_path / "ekphrasis", {"package.json": json.dumps(package)})
+    member = _files(tmp_path / "beta", {"package.json": json.dumps(package)})
 
     metadata = _selector().extract(member)
 
     assert metadata.provider == "node"
-    assert (metadata.name, metadata.version, metadata.description) == ("ekphrasis", "0.8.2", "")
-    assert str(metadata.github) == "owner/ekphrasis"
+    assert (metadata.name, metadata.version, metadata.description) == ("beta", "0.8.2", "")
+    assert str(metadata.github) == "owner/beta"
 
 
 @pytest.mark.parametrize("text", ["{", "[1, 2]"])
@@ -195,12 +195,12 @@ def test_an_invalid_provider_is_rejected(
 
 def test_the_provider_settings_read_back_unchanged(tmp_path: Path) -> None:
     raw = manifest_to_dict(default_workspace_manifest(tmp_path))
-    raw["discovery"].update(providers=["tex", "python"], member_providers={"keystone": "none"})
+    raw["discovery"].update(providers=["tex", "python"], member_providers={"epsilon": "none"})
 
     parsed = parse_workspace_manifest(raw, tmp_path)
 
     assert parsed.discovery.providers == ("tex", "python")
-    assert dict(parsed.discovery.member_providers) == {"keystone": "none"}
+    assert dict(parsed.discovery.member_providers) == {"epsilon": "none"}
     assert manifest_to_dict(parsed)["discovery"] == raw["discovery"]
 
 
@@ -209,7 +209,7 @@ def test_the_provider_settings_read_back_unchanged(tmp_path: Path) -> None:
 
 def _workspace(root: Path, discovery: dict[str, Any] | None = None) -> Path:
     _files(root / "repos" / "tool", {"pyproject.toml": "[project]\nname = 'tool'\n"})
-    _files(root / "repos" / "diakosmos", TEX_PACKAGE)
+    _files(root / "repos" / "gamma", TEX_PACKAGE)
     _files(root / "repos" / "plain", {"notes.txt": "no packaging"})
     raw = manifest_to_dict(default_workspace_manifest(root))
     raw["discovery"].update(scan_dirs=["repos"], include_self=False, **(discovery or {}))
@@ -227,11 +227,11 @@ def test_the_members_are_the_folders_that_a_provider_recognizes(tmp_path: Path) 
     registry = _registry(_workspace(tmp_path))
 
     assert {name: entry["provider"] for name, entry in registry.items()} == {
-        "diakosmos": "tex",
+        "gamma": "tex",
         "tool": "python",
     }
-    assert registry["diakosmos"]["status"] == "current"
-    assert registry["diakosmos"]["version"] == "0.1.0"
+    assert registry["gamma"]["status"] == "current"
+    assert registry["gamma"]["version"] == "0.1.0"
 
 
 def test_markers_still_decide_the_members(tmp_path: Path) -> None:
