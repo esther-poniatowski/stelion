@@ -41,16 +41,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The command `stelion layout check` reads the metadata, the links and the exclusions of a
-# repository through the read package of Anagraphe, and checks a layout against its schema.
-layout = [
-    "jsonschema>=4.18",
-    "anagraphe-read>=0.13,<1",
-]
-# The tests check the findings log of the layout check with the profile interface of Elenchos.
-test = [
-    "elenchos>=0.1,<1",
-]
 
 
 # --- Package Source Code --------------------------------------------------------------------------
@@ -65,8 +55,6 @@ where = ["src"]
 [tool.setuptools.package-data]
 stelion = [
     "data/**/*.json",
-    "schemas/*.json",
-    "layouts/*.yml",
 ]
 
 # --- CLI Entry Points -----------------------------------------------------------------------------
