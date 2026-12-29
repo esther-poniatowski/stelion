@@ -13,10 +13,9 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from ..composition import (
-    build_workspace_context,
+from ..composition import build_workspace_context, create_services
+from ..composition_comparison import (
     create_comparison_services,
-    create_services,
     run_compare_files,
     run_compare_trees,
 )

@@ -8,7 +8,6 @@ from typing import Callable
 
 from .application.bootstrap import BootstrapServices
 from .application.bulk import execute_bulk, select_projects
-from .application.comparison import compare_files, compare_trees
 from .application.discovery import discover_projects
 from .application.environment import build_shared_environment
 from .application.generation import (
@@ -37,23 +36,18 @@ from .application.protocols import (
     GenerationServices,
     MetadataExtractor,
     ProjectsYamlRenderer,
-    SpecLoader,
-    StructuredParser,
-    TreeScanner,
     WorkspaceFileRenderer,
 )
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
 from .application.jobs import find_job, select_job_members
 from .domain.bulk import BulkResult, ProjectFilter
-from .domain.comparison import FileReport, FileTarget, TreeReport, TreeTarget
 from .domain.dependency import DependencyGraph
 from .domain.environment import EnvironmentSpec
 from .domain.manifest import WorkspaceManifest
 from .domain.project import ProjectInventory, ProjectMetadata
 from .domain.status import DriftReport
 from .domain.sync import SyncOrigin, SyncResult
-from .exceptions import WorkspaceError
 from .infrastructure.bootstrap_git import init_repository, read_git_identity
 from .infrastructure.bulk_operations import (
     CommandOperation,
@@ -84,20 +78,11 @@ from .infrastructure.renderers.yaml import (
     render_environment,
     render_projects_yaml,
 )
-from .infrastructure.spec_loader import YamlSpecLoader
-from .infrastructure.structured_parsers import (
-    DispatchingParser,
-    JsonParser,
-    MarkdownSectionParser,
-    TomlParser,
-    YamlParser,
-)
 from .infrastructure.template_engine import (
     copy_template,
     rename_paths as rename_template_paths,
     substitute_in_directory,
 )
-from .infrastructure.tree_scanner import LocalTreeScanner
 
 
 @dataclass(frozen=True)
@@ -871,126 +856,3 @@ def _run_bulk(
     """
     projects = select_projects(ctx.inventory, filter_=filter_)
     return execute_bulk(projects, operation, dry_run=dry_run)
-
-
-# --- Comparison ---------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class ComparisonServices:
-    """Container for cross-project comparison infrastructure."""
-
-    scanner: TreeScanner
-    """Scans project directories for file-tree snapshots."""
-    parser: StructuredParser
-    """Parses structured file content into nested dicts."""
-    spec_loader: SpecLoader
-    """Loads comparison instruction files into typed specifications."""
-    reader: FileReader
-    """Reads file content from disk."""
-
-
-def create_comparison_services() -> ComparisonServices:
-    """Build the infrastructure services for comparison operations.
-
-    Returns
-    -------
-    ComparisonServices
-        Wired comparison infrastructure container.
-    """
-    return ComparisonServices(
-        scanner=LocalTreeScanner(),
-        parser=DispatchingParser(
-            {
-                ".toml": TomlParser(),
-                ".yaml": YamlParser(),
-                ".yml": YamlParser(),
-                ".json": JsonParser(),
-                ".md": MarkdownSectionParser(),
-            }
-        ),
-        spec_loader=YamlSpecLoader(),
-        reader=LocalFileReader(),
-    )
-
-
-def run_compare_trees(
-    ctx: WorkspaceContext,
-    services: ComparisonServices,
-    target: TreeTarget,
-    *,
-    filter_: ProjectFilter | None = None,
-) -> TreeReport:
-    """Select projects and compare their directory structures.
-
-    Parameters
-    ----------
-    ctx : WorkspaceContext
-        Resolved workspace state.
-    services : ComparisonServices
-        Infrastructure services for tree scanning.
-    target : TreeTarget
-        Specification of the tree comparison to perform.
-    filter_ : ProjectFilter | None
-        Optional filter to narrow the target project set.
-
-    Returns
-    -------
-    TreeReport
-        Cross-project tree comparison report.
-    """
-    projects = _select_comparison_projects(ctx, filter_ or ProjectFilter())
-    return compare_trees(projects, target, services.scanner)
-
-
-def run_compare_files(
-    ctx: WorkspaceContext,
-    services: ComparisonServices,
-    target: FileTarget,
-    *,
-    filter_: ProjectFilter | None = None,
-) -> FileReport:
-    """Select projects and compare specific files across them.
-
-    Parameters
-    ----------
-    ctx : WorkspaceContext
-        Resolved workspace state.
-    services : ComparisonServices
-        Infrastructure services for file reading and parsing.
-    target : FileTarget
-        Specification of the file comparison to perform.
-    filter_ : ProjectFilter | None
-        Optional filter to narrow the target project set.
-
-    Returns
-    -------
-    FileReport
-        Cross-project file comparison report.
-    """
-    projects = _select_comparison_projects(ctx, filter_ or ProjectFilter())
-    return compare_files(projects, target, services.reader, services.parser)
-
-
-def _select_comparison_projects(
-    ctx: WorkspaceContext,
-    filter_: ProjectFilter,
-) -> tuple[ProjectMetadata, ...]:
-    """Select and validate that at least 2 projects are available.
-
-    Parameters
-    ----------
-    ctx : WorkspaceContext
-        Resolved workspace state.
-    filter_ : ProjectFilter
-        Filter to narrow the target project set.
-
-    Returns
-    -------
-    tuple[ProjectMetadata, ...]
-        Selected projects (guaranteed at least 2).
-    """
-    projects = select_projects(ctx.inventory, filter_=filter_)
-    if len(projects) < 2:
-        raise WorkspaceError("Comparison requires at least 2 projects.")
-    return projects
