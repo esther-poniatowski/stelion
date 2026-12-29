@@ -6,25 +6,48 @@
 
 Composition root: constructs infrastructure and wires use-cases.
 
-<a id="stelion.workspace.composition.WorkspaceServices"></a>
+<a id="stelion.workspace.composition.MemberServices"></a>
 
-### *class* stelion.workspace.composition.WorkspaceServices(providers, fallback, env_reader, dependency_scanners, writer, reader, hasher, render_workspace_file, render_projects_yaml, render_dependency_yaml, render_environment)
+### *class* stelion.workspace.composition.MemberServices(providers, fallback, submodules)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Container holding all wired infrastructure implementations.
+Services that find and read the members of a workspace.
 
-<a id="stelion.workspace.composition.WorkspaceServices.providers"></a>
+<a id="stelion.workspace.composition.MemberServices.providers"></a>
 
 #### providers *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [MemberProvider](workspace-application.md#stelion.workspace.application.protocols.MemberProvider)]*
 
 Providers of the packagings that Stelion reads, by name.
 
-<a id="stelion.workspace.composition.WorkspaceServices.fallback"></a>
+<a id="stelion.workspace.composition.MemberServices.fallback"></a>
 
 #### fallback *: [MemberProvider](workspace-application.md#stelion.workspace.application.protocols.MemberProvider)*
 
 Provider of a member that no other provider recognizes.
+
+<a id="stelion.workspace.composition.MemberServices.submodules"></a>
+
+#### submodules *: [SubmoduleReader](workspace-application.md#stelion.workspace.application.protocols.SubmoduleReader)*
+
+Reads the submodules of the root, for `discovery.submodules`.
+
+<a id="stelion.workspace.composition.WorkspaceServices"></a>
+
+### *class* stelion.workspace.composition.WorkspaceServices(members, env_reader, dependency_scanners, writer, reader, hasher, render_workspace_file, render_projects_yaml, render_dependency_yaml, render_environment)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Container holding all wired infrastructure implementations.
+
+<a id="stelion.workspace.composition.WorkspaceServices.members"></a>
+
+#### members *: [MemberServices](#stelion.workspace.composition.MemberServices)*
+
+their providers and the submodules of the root.
+
+* **Type:**
+  Read the members
 
 <a id="stelion.workspace.composition.WorkspaceServices.env_reader"></a>
 

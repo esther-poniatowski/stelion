@@ -38,6 +38,23 @@ Extract metadata from the given project directory.
 * **Parameters:**
   **project_dir** (*Path*) – Root directory of the project.
 
+<a id="stelion.workspace.application.protocols.SubmoduleReader"></a>
+
+### *class* stelion.workspace.application.protocols.SubmoduleReader(\*args, \*\*kwargs)
+
+Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol)
+
+Read the submodules that a repository declares.
+
+<a id="stelion.workspace.application.protocols.SubmoduleReader.paths"></a>
+
+#### paths(repo_dir)
+
+Return the path of each submodule of *repo_dir*, by the name of the submodule.
+
+* **Parameters:**
+  **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+
 <a id="stelion.workspace.application.protocols.MemberProvider"></a>
 
 ### *class* stelion.workspace.application.protocols.MemberProvider(\*args, \*\*kwargs)
@@ -916,21 +933,39 @@ Project discovery use-case.
 
 <a id="stelion.workspace.application.discovery.discover_projects"></a>
 
-### stelion.workspace.application.discovery.discover_projects(config, extractor, manifest_dir)
+### stelion.workspace.application.discovery.discover_projects(config, extractor, manifest_dir, submodules=None)
 
 Scan directories for members and read each through its provider.
 
 A folder is a member when it holds one of `config.markers`, or, without markers, when a
-provider recognizes it. A path of `config.extra_paths` is always a member.
+provider recognizes it. A submodule of the root whose path matches `config.submodules` is a
+member, with the status `uninitialized` when it has no checkout. A path of
+`config.extra_paths` is always a member.
 
 * **Parameters:**
   * **config** ([*DiscoveryConfig*](workspace-domain.md#stelion.workspace.domain.manifest.DiscoveryConfig)) – Discovery rules from the workspace manifest.
   * **extractor** ([*MetadataExtractor*](#stelion.workspace.application.protocols.MetadataExtractor)) – Reader that recognizes members and reads each through its provider.
   * **manifest_dir** (*Path*) – Absolute path to the directory containing stelion.yml.
+  * **submodules** ([*SubmoduleReader*](#stelion.workspace.application.protocols.SubmoduleReader) *|* *None*) – Reader of the submodules of the root, required when `config.submodules` is set.
 * **Returns:**
   All discovered projects with their metadata.
 * **Return type:**
   [ProjectInventory](workspace-domain.md#stelion.workspace.domain.project.ProjectInventory)
+
+<a id="stelion.workspace.application.discovery.matches_any"></a>
+
+### stelion.workspace.application.discovery.matches_any(path, patterns)
+
+Return whether *path* matches a pattern segment by segment, so `*` stays in one folder.
+
+### Examples
+
+```pycon
+>>> matches_any("projects/alpha", ("projects/*",))
+True
+>>> matches_any("projects/alpha/vendor", ("projects/*",))
+False
+```
 
 <a id="module-stelion.workspace.application.registration"></a>
 
@@ -1500,7 +1535,8 @@ for backward compatibility.
 
 Run an operation on each project, collecting all outcomes.
 
-Never short-circuits on failure: all projects are processed.
+Never short-circuits on failure: all projects are processed. A submodule member without a
+checkout is skipped, since the operation has no tree to run on.
 
 * **Parameters:**
   * **projects** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *,*  *...* *]*) – Projects to operate on.

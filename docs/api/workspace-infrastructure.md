@@ -914,6 +914,39 @@ Parse *content* using the parser identified by *hint* or *extension*.
 * **Return type:**
   [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+<a id="module-stelion.workspace.infrastructure.gitmodules_reader"></a>
+
+<a id="gitmodules-reader"></a>
+
+## Gitmodules Reader
+
+Read the submodules that a repository declares in `.gitmodules`, through `git config`.
+
+Git owns the format of `.gitmodules`, with its quoting, its case rules and its includes, so the
+file is read by `git config --file` instead of a parser of Stelion.
+
+<a id="stelion.workspace.infrastructure.gitmodules_reader.GitConfigSubmoduleReader"></a>
+
+### *class* stelion.workspace.infrastructure.gitmodules_reader.GitConfigSubmoduleReader
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Read the submodule paths of a repository with `git config --file .gitmodules`.
+
+<a id="stelion.workspace.infrastructure.gitmodules_reader.GitConfigSubmoduleReader.paths"></a>
+
+#### paths(repo_dir)
+
+Return the path of each submodule of *repo_dir*, by the name of the submodule.
+
+* **Parameters:**
+  **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+* **Returns:**
+  Submodule paths, relative to *repo_dir*, keyed by submodule name; empty when the
+  repository declares no submodule or Git is unavailable.
+* **Return type:**
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
 <a id="module-stelion.workspace.infrastructure.gitmodules_parser"></a>
 
 <a id="gitmodules-parser"></a>

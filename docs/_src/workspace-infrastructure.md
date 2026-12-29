@@ -146,6 +146,15 @@ Infrastructure implementations of the application-layer protocols: filesystem, g
    :show-inheritance:
 ```
 
+## Gitmodules Reader
+
+```{eval-rst}
+.. automodule:: stelion.workspace.infrastructure.gitmodules_reader
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Gitmodules Parser
 
 ```{eval-rst}

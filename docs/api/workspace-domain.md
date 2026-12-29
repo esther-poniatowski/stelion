@@ -38,6 +38,12 @@ No metadata file of a provider exists, so the fallback read the README only.
 
 The metadata file of the provider exists but cannot be parsed.
 
+<a id="stelion.workspace.domain.project.MetadataStatus.UNINITIALIZED"></a>
+
+#### UNINITIALIZED *= 'uninitialized'*
+
+The member is a submodule without a checkout, so no provider can read it.
+
 <a id="stelion.workspace.domain.project.GithubSlug"></a>
 
 ### *class* stelion.workspace.domain.project.GithubSlug(owner, repo)
@@ -97,6 +103,12 @@ if the URL does not match a GitHub pattern.
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Metadata of one member, as the provider of its packaging reads it.
+
+<a id="stelion.workspace.domain.project.ProjectMetadata.UNINITIALIZED_ISSUE"></a>
+
+#### UNINITIALIZED_ISSUE *= 'uninitialized-project'*
+
+Code of the issue of a submodule member without a checkout.
 
 <a id="stelion.workspace.domain.project.ProjectMetadata.name"></a>
 
@@ -210,7 +222,7 @@ Immutable domain models for workspace manifest configuration.
 
 <a id="stelion.workspace.domain.manifest.DiscoveryConfig"></a>
 
-### *class* stelion.workspace.domain.manifest.DiscoveryConfig(scan_dirs, exclude=(), markers=(), extra_paths=(), include_self=True, self_name='', providers=('python', 'tex', 'node'), member_providers=<factory>)
+### *class* stelion.workspace.domain.manifest.DiscoveryConfig(scan_dirs, exclude=(), markers=(), extra_paths=(), include_self=True, self_name='', providers=('python', 'tex', 'node'), member_providers=<factory>, submodules=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -267,6 +279,13 @@ the first that recognizes a member reads it.
 #### member_providers *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
 
 Provider that reads a member, by the name of its folder, in place of the order.
+
+<a id="stelion.workspace.domain.manifest.DiscoveryConfig.submodules"></a>
+
+#### submodules *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
+
+Patterns over the submodule paths of the root, such as `projects/*`; each matching
+submodule is a member, checked out or not.
 
 <a id="stelion.workspace.domain.manifest.TemplateConfig"></a>
 
