@@ -1,4 +1,4 @@
-"""Readings shared by every provider: README description, languages, Git and homepage."""
+"""Readings shared by every provider: the languages, Git and the homepage."""
 
 from __future__ import annotations
 
@@ -6,44 +6,6 @@ import subprocess
 from pathlib import Path
 
 from ...domain.project import GithubSlug, MetadataStatus, ProjectMetadata
-
-
-def readme_description(member_dir: Path) -> str:
-    """Return the first prose line of the README of a member, or an empty string.
-
-    Headings, badges, rules and HTML comments are skipped. Step A6 moves this rule to Architekta.
-
-    Parameters
-    ----------
-    member_dir : Path
-        Folder of the member.
-
-    Returns
-    -------
-    str
-        First prose line, or an empty string without a README.
-    """
-    readme = member_dir / "README.md"
-    if not readme.is_file():
-        return ""
-    in_comment = False
-    for line in readme.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if "<!--" in stripped:
-            in_comment = True
-        if in_comment:
-            if "-->" in stripped:
-                in_comment = False
-            continue
-        if (
-            not stripped
-            or stripped.startswith("#")
-            or stripped.startswith("[![")
-            or stripped == "---"
-        ):
-            continue
-        return stripped
-    return ""
 
 
 _EXTENSION_MAP: dict[str, str] = {
@@ -124,7 +86,6 @@ def member_metadata(
     provider: str,
     *,
     name: str | None = None,
-    description: str = "",
     version: str | None = None,
     homepage: str | None = None,
     github: GithubSlug | None = None,
@@ -133,8 +94,9 @@ def member_metadata(
 ) -> ProjectMetadata:
     """Return the metadata of a member from the fields that its metadata file states.
 
-    The fallbacks are shared by every provider: the folder name for the name, the README for the
-    description, the GitHub remote for the homepage, and the homepage for the GitHub repository.
+    The fallbacks are shared by every provider: the folder name for the name, the GitHub remote for
+    the homepage, and the homepage for the GitHub repository. A provider reads no description: the
+    registry takes it from a job.
 
     Parameters
     ----------
@@ -142,7 +104,7 @@ def member_metadata(
         Folder of the member.
     provider : str
         Name of the provider that read the member.
-    name, description, version, homepage, github : optional
+    name, version, homepage, github : optional
         Fields that the metadata file states; an absent field takes its fallback.
     status : MetadataStatus
         Status of the reading of the metadata file.
@@ -158,7 +120,6 @@ def member_metadata(
     return ProjectMetadata(
         name=name or member_dir.name,
         path=member_dir,
-        description=description or readme_description(member_dir),
         version=version or None,
         homepage=homepage,
         github=github or (GithubSlug.from_url(homepage) if homepage else None),

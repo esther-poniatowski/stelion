@@ -1,4 +1,4 @@
-"""Fallback provider: reads a member that no other provider recognizes, from its README only."""
+"""Fallback provider: reads a member that no other provider recognizes, without a metadata file."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from ...domain.provider import FALLBACK, PROVIDERS
 from .common import member_metadata
 
 
-class ReadmeProvider:
-    """Read the description of the README and the homepage of the remote.
+class FallbackProvider:
+    """Read the folder name, the remote and the languages of a member without known packaging.
 
     The member has no metadata file of a provider, so its status is ``missing_metadata``.
     """

@@ -51,9 +51,9 @@ Distinct development projects often share configurations, environments, and tool
 
 ### Workspace Management (implemented)
 
-- [X] Discover projects by scanning directories, and read each through the provider of its packaging: Python, TeX, Node, or its README.
+- [X] Discover projects by scanning directories, and read each through the provider of its packaging: Python, TeX, Node, or none.
 - [X] Generate VS Code multi-root workspace files from discovered projects.
-- [X] Generate project registry (`projects.yml`) with description, status, provider, and language detection.
+- [X] Generate project registry (`projects.yml`) with status, provider, language detection, and the description that a job prints.
 - [X] Generate a typed dependency graph with self-contained edge records.
 - [X] Generate shared Conda environment from merged project environments.
 - [X] Bootstrap new projects from a configured template by replacing placeholders.

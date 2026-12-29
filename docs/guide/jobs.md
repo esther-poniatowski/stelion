@@ -1,6 +1,6 @@
 # Jobs
 
-A job runs the command of another tool on chosen members of a workspace. The manifest declares each job once, under the key `jobs`. The section `discovery` of the manifest finds the members of the workspace. Stelion itself names no other tool in its code, since each command comes from the manifest. A command without a job runs through `stelion workspace exec`, as the [guide to bulk operations](bulk-operations.md) describes.
+A job runs the command of another tool on chosen members of a workspace. The manifest declares each job once, under the key `jobs`. The section `discovery` of the manifest finds the members of the workspace. Stelion itself names no other tool in its code, since each command comes from the manifest. A command without a job runs through `stelion workspace exec`, as the [guide to bulk operations](bulk-operations.md) describes. A job can also print the descriptions of the registry, as the [guide to members](members.md) describes.
 
 ## Declaring a Job
 

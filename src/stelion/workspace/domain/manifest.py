@@ -110,6 +110,9 @@ class ProjectsRegistryConfig:
 
     output: str = "projects.yml"
     """Filename for the generated projects registry."""
+    description_job: str = ""
+    """Job that prints the description of each member, run when the registry is written or
+    checked; without it, the registry shows no description."""
 
 
 @dataclass(frozen=True)

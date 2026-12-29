@@ -1,6 +1,6 @@
 # Member providers
 
-**Status**: Accepted
+**Status**: Accepted. Step A6 amended it on 2026-12-29: the descriptions come from a job.
 
 ## Problem
 
@@ -36,11 +36,13 @@ Four providers read the members:
 - `python` reads the table `[project]` of `pyproject.toml`;
 - `tex` reads the `module` and `packageversion` of `build.lua`, the build file of l3build, and also recognizes a `*.sty` or `*.cls` file at the root;
 - `node` reads `package.json`;
-- `readme`, the fallback, reads the README of a member that no other provider recognizes.
+- `none`, the fallback, reads no metadata file of a member that no other provider recognizes.
 
-The key `discovery.providers` orders the first three, by default `[python, tex, node]`, and the key `discovery.member_providers` names the provider of a member by its folder. The default of `discovery.markers` becomes empty, and a folder is a member when a provider recognizes it. When a manifest sets markers, the markers decide membership, and the providers still choose the reader. Every provider applies the same fallbacks: the folder name, the first prose line of the README, and the GitHub remote.
+The key `discovery.providers` orders the first three, by default `[python, tex, node]`, and the key `discovery.member_providers` names the provider of a member by its folder. The default of `discovery.markers` becomes empty, and a folder is a member when a provider recognizes it. When a manifest sets markers, the markers decide membership, and the providers still choose the reader. Every provider applies the same fallbacks: the folder name and the GitHub remote.
 
 The registry states the provider of each member. Its statuses are `current`, `missing_metadata` and `invalid_metadata` for every provider, and it omits an absent version instead of writing a placeholder. The default editor extensions split into a generic list and one list per provider. A workspace file recommends the lists of the providers that read its members.
+
+No provider reads a description. The description of a repository is the first line of prose of its README, by the rule of `architekta description show`. The registry shows the description that a job prints, the job named by `generate.projects_registry.description_job`. Only `workspace sync` and `workspace status` run it, since one call of Architekta per member costs about 0.2 s. A declared field, such as the `description` of `pyproject.toml`, is a copy that Architekta aligns, so Stelion does not read it.
 
 The environment of a member keeps one reader, of the Conda file `environment.yml`, for every provider. Python and TeX members declare that file. Node members lack that file, and for them the reader returns `None`. A provider gains its own environment reader when its packaging reads environments differently, such as Node with `package-lock.json`.
 
@@ -48,4 +50,4 @@ The environment of a member keeps one reader, of the Conda file `environment.yml
 
 - A new packaging enters as one provider and one extension list. The selector and the registry stay unchanged.
 - A workspace that listed markers to admit other packagings can drop them, since the default membership follows the providers.
-- The description of a member follows one rule for every provider. Step A6 of the migration of the repository tools moves that rule to Architekta.
+- The registry and GitHub show one description, since both take it from the rule of Architekta. Without the job, the registry omits the description.

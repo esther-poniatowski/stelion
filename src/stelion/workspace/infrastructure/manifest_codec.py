@@ -102,7 +102,7 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
     references_raw = _get_section(raw, "references")
 
     try:
-        return WorkspaceManifest(
+        manifest = WorkspaceManifest(
             discovery=DiscoveryConfig(
                 scan_dirs=_coalesce_tuple(
                     discovery_raw.get("scan_dirs"),
@@ -203,6 +203,14 @@ def parse_workspace_manifest(raw: Mapping[str, Any], manifest_dir: Path) -> Work
         )
     except ValueError as exc:
         raise ManifestValidationError(str(exc)) from exc
+    job = manifest.generate.projects_registry.description_job
+    if job and job not in manifest.jobs:
+        known = ", ".join(sorted(manifest.jobs)) or "none"
+        raise ManifestValidationError(
+            f"Field 'generate.projects_registry.description_job' names the unknown job {job!r};"
+            f" the jobs of the manifest are: {known}."
+        )
+    return manifest
 
 
 def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
@@ -247,7 +255,10 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
         },
         "generate": {
             "workspace_file": {"output": manifest.generate.workspace_file.output},
-            "projects_registry": {"output": manifest.generate.projects_registry.output},
+            "projects_registry": {
+                "output": manifest.generate.projects_registry.output,
+                "description_job": manifest.generate.projects_registry.description_job,
+            },
             "dependency_graph": {"output": manifest.generate.dependency_graph.output},
             "shared_environment": {
                 "output": manifest.generate.shared_environment.output,
@@ -422,7 +433,12 @@ def _parse_generate_config(raw: Mapping[str, Any], defaults: GenerateConfig) -> 
                 pr.get("output"),
                 defaults.projects_registry.output,
                 "generate.projects_registry.output",
-            )
+            ),
+            description_job=_coalesce_str(
+                pr.get("description_job"),
+                defaults.projects_registry.description_job,
+                "generate.projects_registry.description_job",
+            ),
         ),
         dependency_graph=DependencyGraphConfig(
             output=_coalesce_str(

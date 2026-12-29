@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
-- The providers that read the members of a workspace: `python` reads `pyproject.toml`, `tex` reads `build.lua` of l3build, `node` reads `package.json`, and the fallback `readme` reads the README. The key `discovery.providers` orders the providers, and the key `discovery.member_providers` names the provider of one member. The registry `projects.yml` states the provider of each member.
+- The providers that read the members of a workspace: `python` reads `pyproject.toml`, `tex` reads `build.lua` of l3build, `node` reads `package.json`, and the fallback `none` reads no metadata file. The key `discovery.providers` orders the providers, and the key `discovery.member_providers` names the provider of one member. The registry `projects.yml` states the provider of each member.
+- The key `generate.projects_registry.description_job`: the job that prints the description of each member, such as `architekta description show`. The commands `workspace sync` and `workspace status` run that job before they write or check the registry.
 - The editor recommendations of each provider: the workspace file recommends LaTeX Workshop for a TeX member and ESLint for a Node member, after the generic extensions.
 - The key `jobs` of the manifest and the commands `stelion job run` and `stelion job list`. A job holds the command of another tool as a list of arguments. Stelion runs that command in the folder of each selected member. In each argument, the fields `{name}`, `{path}` and `{root}` name that member. The report states each exit status in text, or in one record per member with `--format json`. When the command fails on one member, the exit status of the run is 1.
 - The command `stelion layout check`, which checks a repository against a layout that its consumer declares, in the new format `stelion:layout@1`, and reports twelve rules: missing kinds of file, the placement, role and sections of a kind of file, the roles admitted per area, the forbidden link directions between areas, the retired paths, and the root entries, placements, untracked paths and size limit of the tree. The report is text or a findings log in the profile of Elenchos. The package ships the schema of the format and the default layout `project`, which a layout extends by name.
@@ -38,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Breaking.** The providers read no description. The registry shows only the description that the description job prints, and omits it without that job. Before, the registry showed the `description` of `pyproject.toml`, else the first line of the README.
 - **Breaking.** The statuses `missing_pyproject` and `invalid_pyproject` of the registry become `missing_metadata` and `invalid_metadata`, for every provider. The registry omits an absent version instead of writing `0.0.0` or `<missing-pyproject>`.
 - **Breaking.** The default of `discovery.markers` becomes empty. Then a folder is a member when a provider recognizes it. A manifest that sets markers keeps its members.
 - The default extension list holds only the generic extensions. The Python extensions are recommended when a Python member exists.

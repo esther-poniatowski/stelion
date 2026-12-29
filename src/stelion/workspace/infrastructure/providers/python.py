@@ -11,7 +11,7 @@ from .common import member_metadata
 
 
 class PythonProvider:
-    """Read the table ``[project]`` of ``pyproject.toml``."""
+    """Read the name, the version and the homepage of ``[project]`` in ``pyproject.toml``."""
 
     name = "python"
 
@@ -22,8 +22,8 @@ class PythonProvider:
     def read(self, member_dir: Path) -> ProjectMetadata:
         """Return the metadata of the member.
 
-        The description falls back on the README, and the homepage on the GitHub remote. A file
-        that cannot be parsed gives the status ``invalid_metadata``.
+        The homepage falls back on the GitHub remote. A file that cannot be parsed gives the status
+        ``invalid_metadata``.
 
         Parameters
         ----------
@@ -49,7 +49,6 @@ class PythonProvider:
             member_dir,
             self.name,
             name=project.get("name"),
-            description=project.get("description", ""),
             version=project.get("version"),
             homepage=project.get("urls", {}).get("homepage"),
             status=status,

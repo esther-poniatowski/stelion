@@ -31,8 +31,7 @@ class TexProvider:
         """Return the metadata of the member.
 
         The name is the ``module`` of ``build.lua``, or the folder name when the module is empty,
-        as in a repository of several packages. The description comes from the README and the
-        homepage from the GitHub remote.
+        as in a repository of several packages. The homepage comes from the GitHub remote.
 
         Parameters
         ----------

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, Mapping
 
@@ -42,13 +42,14 @@ from .application.providers import ProviderSelector
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
 from .application.jobs import find_job, select_job_members
-from .domain.bulk import BulkResult, ProjectFilter
+from .domain.bulk import BulkResult, CommandRun, ProjectFilter
 from .domain.dependency import DependencyGraph
 from .domain.environment import EnvironmentSpec
 from .domain.manifest import DiscoveryConfig, WorkspaceManifest
 from .domain.project import ProjectInventory, ProjectMetadata
 from .domain.status import DriftReport
 from .domain.sync import SyncOrigin, SyncResult
+from .exceptions import WorkspaceError
 from .infrastructure.bootstrap_git import init_repository, read_git_identity
 from .infrastructure.bulk_operations import (
     CommandOperation,
@@ -74,7 +75,7 @@ from .infrastructure.manifest_loader import load_manifest, load_manifest_mapping
 from .infrastructure.settings_locator import SettingsLocation
 from .infrastructure.providers.node import NodeProvider
 from .infrastructure.providers.python import PythonProvider
-from .infrastructure.providers.readme import ReadmeProvider
+from .infrastructure.providers.fallback import FallbackProvider
 from .infrastructure.providers.tex import TexProvider
 from .infrastructure.renderers.vscode import VSCodeWorkspaceFileRenderer
 from .infrastructure.renderers.yaml import (
@@ -179,7 +180,7 @@ def create_services() -> WorkspaceServices:
     }
     return WorkspaceServices(
         providers=providers,
-        fallback=ReadmeProvider(),
+        fallback=FallbackProvider(),
         env_reader=env_reader,
         dependency_scanners=(
             EditablePipDependencyScanner(env_reader),
@@ -430,6 +431,54 @@ def initialize_workspace_manifest(
     )
 
 
+def describe_members(ctx: WorkspaceContext) -> WorkspaceContext:
+    """Return *ctx* with the description that the description job prints for each of its members.
+
+    The job named by ``generate.projects_registry.description_job`` runs in the folder of each of
+    its members. The first line of its output, on status 0, is the description. Status 1 means that
+    the member has no description; any other status is recorded in the ``issue`` of the member.
+    Without the key, or without a member of the job, *ctx* is returned unchanged.
+
+    Parameters
+    ----------
+    ctx : WorkspaceContext
+        Resolved workspace state.
+
+    Returns
+    -------
+    WorkspaceContext
+        The state with the described inventory.
+    """
+    name = ctx.manifest.generate.projects_registry.description_job
+    if not name:
+        return ctx
+    job = ctx.manifest.jobs[name]
+    try:
+        members = select_job_members(ctx.inventory, job, ProjectFilter())
+    except WorkspaceError:
+        return ctx
+    root = ctx.manifest.manifest_dir
+    operation = CommandOperation(
+        f"job: {name}", lambda member: job.arguments_for(member, root), create_command_runner()
+    )
+    runs = {outcome.path: outcome.run for outcome in execute_bulk(members, operation).outcomes}
+    projects = tuple(
+        _described(project, runs.get(project.path), name) for project in ctx.inventory.projects
+    )
+    return replace(ctx, inventory=ProjectInventory(projects=projects))
+
+
+def _described(project: ProjectMetadata, run: CommandRun | None, job: str) -> ProjectMetadata:
+    """Return *project* with the description of *run*, or with its failure in ``issue``."""
+    if run is None or run.exit_status is None or run.exit_status == 1:
+        return project
+    if not run.exit_status:
+        lines = run.stdout.strip().splitlines()
+        return replace(project, description=lines[0].strip() if lines else "")
+    failure = f"{project.name}: description job {job} exited with {run.exit_status}"
+    return replace(project, issue="; ".join(part for part in (project.issue, failure) if part))
+
+
 def run_generate(
     ctx: WorkspaceContext,
     services: WorkspaceServices,
@@ -458,6 +507,7 @@ def run_generate(
         Results for each generated artifact.
     """
     gen_services = generation_services or _make_generation_services(services)
+    ctx = describe_members(ctx)
     return generate_all(
         manifest=ctx.manifest,
         inventory=ctx.inventory,
@@ -494,6 +544,7 @@ def run_drift_check(
         Report describing which artifacts have drifted.
     """
     gen_services = generation_services or _make_generation_services(services)
+    ctx = describe_members(ctx)
     return compute_drift(
         manifest=ctx.manifest,
         inventory=ctx.inventory,

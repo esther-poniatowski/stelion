@@ -17,28 +17,43 @@ Each provider recognizes the files of its packaging and reads the metadata of th
 
 | Provider | Recognizes | Reads |
 | --- | --- | --- |
-| `python` | `pyproject.toml` | the name, version, description and `urls.homepage` of the table `[project]` |
+| `python` | `pyproject.toml` | the name, version and `urls.homepage` of the table `[project]` |
 | `tex` | `build.lua`, or a `*.sty` or `*.cls` file at the root | the `module` and `packageversion` of the build file of l3build |
-| `node` | `package.json` | the `name`, `version`, `description`, `homepage` and `repository` |
-| `readme` | any folder | the README only |
+| `node` | `package.json` | the `name`, `version`, `homepage` and `repository` |
+| `none` | any folder | no metadata file: the folder name and the remote only |
 
-The key `discovery.providers` lists the providers in the order of trial, by default `[python, tex, node]`. The first provider that recognizes a member reads it, so a Python package that also ships a `.sty` file is read by `python`. A provider absent from the list reads only the members that `discovery.member_providers` assigns to it. The fallback `readme` reads every member that the listed providers leave, and the list never holds it.
+The key `discovery.providers` lists the providers in the order of trial, by default `[python, tex, node]`. The first provider that recognizes a member reads it, so a Python package that also ships a `.sty` file is read by `python`. A provider absent from the list reads only the members that `discovery.member_providers` assigns to it. The fallback `none` reads every member that the listed providers leave, and the list never holds it.
 
-The key `discovery.member_providers` names the provider of one member, by the name of its folder, in place of the order. For example, the README can serve as the source of a repository whose `pyproject.toml` is a template with placeholders:
+The key `discovery.member_providers` names the provider of one member, by the name of its folder, in place of the order. For example, the fallback can read a repository whose `pyproject.toml` is a template with placeholders:
 
 ```yaml
 discovery:
   scan_dirs: [../]
   providers: [python, tex, node]
   member_providers:
-    keystone: readme
+    keystone: none
 ```
 
 Every provider applies the same fallbacks to the fields that its file leaves out:
 
 - The name falls back on the name of the folder. A build file of l3build that holds several packages sets `module = ""`, so its member takes the name of its folder.
-- The description falls back on the first line of `README.md` that holds text. Blank lines, HyperText Markup Language (HTML) comments, and lines that start with `#`, `[![` or `---` are skipped.
 - The homepage falls back on the remote `origin`, when that remote is on GitHub.
+
+## Describing the Members
+
+No provider reads a description. The description of a repository is the first line of prose of its README, by a rule that Architekta owns. The key `generate.projects_registry.description_job` names a job of the manifest that prints that description for each member, as `architekta description show` does:
+
+```yaml
+jobs:
+  describe:
+    description: Print the description of each member.
+    command: [architekta, description, show, "{path}"]
+generate:
+  projects_registry:
+    description_job: describe
+```
+
+Only the commands `stelion workspace sync` and `stelion workspace status` run the job, before they write or check the registry. On status 0, the first line of the output of the job is the description of the member. Status 1 marks a member without a description. Any other status is recorded in the field `issue` of the member. Without the key, the registry omits every description.
 
 ## Reading the Registry
 
@@ -48,14 +63,14 @@ The command `stelion workspace sync` writes the registry `projects.yml`, with on
 | --- | --- |
 | `status` | `current`: the provider read its metadata file; `missing_metadata`: the member holds no metadata file; `invalid_metadata`: the file cannot be parsed |
 | `provider` | the provider that read the member |
-| `description` | the description, from the metadata file or the README |
+| `description` | the description that the description job prints |
 | `version` | the declared version |
 | `languages` | the languages of the source files, from their extensions |
 | `path` | the folder of the member, relative to the root |
 | `github`, `homepage` | the GitHub repository and the homepage |
 | `issue` | the metadata file that is missing or unreadable |
 
-The registry omits a field that the member does not state, such as the version of a member read by its README.
+The registry omits a field that the member does not state, such as the version of a member that the fallback reads.
 
 ## Recommending Editor Extensions
 

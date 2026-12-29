@@ -11,7 +11,7 @@ from .common import member_metadata
 
 
 class NodeProvider:
-    """Read the name, version, description and homepage of ``package.json``."""
+    """Read the name, the version and the repository of ``package.json``."""
 
     name = "node"
 
@@ -56,7 +56,6 @@ class NodeProvider:
             member_dir,
             self.name,
             name=data.get("name"),
-            description=data.get("description") or "",
             version=data.get("version"),
             homepage=homepage,
             github=github,
