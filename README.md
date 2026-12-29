@@ -1,6 +1,6 @@
 # stelion
 
-[![Maintenance](https://img.shields.io/maintenance/yes/2026)]()
+![Maintenance](https://img.shields.io/maintenance/yes/2026)
 [![Last Commit](https://img.shields.io/github/last-commit/esther-poniatowski/stelion)](https://github.com/esther-poniatowski/stelion/commits/main)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.12-blue)](https://www.python.org/)
 [![License: GPL](https://img.shields.io/badge/License-GPL--3.0-yellow.svg)](https://opensource.org/licenses/GPL-3.0)
