@@ -491,22 +491,7 @@ Load and validate a comparison spec from a YAML file.
 
 ## Providers — Common
 
-Readings shared by every provider: README description, languages, Git and homepage.
-
-<a id="stelion.workspace.infrastructure.providers.common.readme_description"></a>
-
-### stelion.workspace.infrastructure.providers.common.readme_description(member_dir)
-
-Return the first prose line of the README of a member, or an empty string.
-
-Headings, badges, rules and HTML comments are skipped. Step A6 moves this rule to Architekta.
-
-* **Parameters:**
-  **member_dir** (*Path*) – Folder of the member.
-* **Returns:**
-  First prose line, or an empty string without a README.
-* **Return type:**
-  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
+Readings shared by every provider: the languages, Git and the homepage.
 
 <a id="stelion.workspace.infrastructure.providers.common.detect_languages"></a>
 
@@ -546,18 +531,18 @@ Return the GitHub page of the remote `origin` of a member, or `None`.
 
 <a id="stelion.workspace.infrastructure.providers.common.member_metadata"></a>
 
-### stelion.workspace.infrastructure.providers.common.member_metadata(member_dir, provider, \*, name=None, description='', version=None, homepage=None, github=None, status=MetadataStatus.CURRENT, issue='')
+### stelion.workspace.infrastructure.providers.common.member_metadata(member_dir, provider, \*, name=None, version=None, homepage=None, github=None, status=MetadataStatus.CURRENT, issue='')
 
 Return the metadata of a member from the fields that its metadata file states.
 
-The fallbacks are shared by every provider: the folder name for the name, the README for the
-description, the GitHub remote for the homepage, and the homepage for the GitHub repository.
+The fallbacks are shared by every provider: the folder name for the name, the GitHub remote for
+the homepage, and the homepage for the GitHub repository. A provider reads no description: the
+registry takes it from a job.
 
 * **Parameters:**
   * **member_dir** (*Path*) – Folder of the member.
   * **provider** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the provider that read the member.
   * **name** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
-  * **description** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
   * **version** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
   * **homepage** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
   * **github** (*optional*) – Fields that the metadata file states; an absent field takes its fallback.
@@ -582,7 +567,7 @@ Provider of Python members: reads `pyproject.toml`.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Read the table `[project]` of `pyproject.toml`.
+Read the name, the version and the homepage of `[project]` in `pyproject.toml`.
 
 <a id="stelion.workspace.infrastructure.providers.python.PythonProvider.name"></a>
 
@@ -600,8 +585,8 @@ Return whether the member holds `pyproject.toml`.
 
 Return the metadata of the member.
 
-The description falls back on the README, and the homepage on the GitHub remote. A file
-that cannot be parsed gives the status `invalid_metadata`.
+The homepage falls back on the GitHub remote. A file that cannot be parsed gives the status
+`invalid_metadata`.
 
 * **Parameters:**
   **member_dir** (*Path*) – Folder of the member.
@@ -646,8 +631,7 @@ Return whether the member holds `build.lua`, or a `.sty` or `.cls` at its root.
 Return the metadata of the member.
 
 The name is the `module` of `build.lua`, or the folder name when the module is empty,
-as in a repository of several packages. The description comes from the README and the
-homepage from the GitHub remote.
+as in a repository of several packages. The homepage comes from the GitHub remote.
 
 * **Parameters:**
   **member_dir** (*Path*) – Folder of the member.
@@ -670,7 +654,7 @@ Provider of Node members: reads `package.json`.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Read the name, version, description and homepage of `package.json`.
+Read the name, the version and the repository of `package.json`.
 
 <a id="stelion.workspace.infrastructure.providers.node.NodeProvider.name"></a>
 
@@ -698,35 +682,35 @@ remote. A file that cannot be parsed gives the status `invalid_metadata`.
 * **Return type:**
   [ProjectMetadata](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata)
 
-<a id="module-stelion.workspace.infrastructure.providers.readme"></a>
+<a id="module-stelion.workspace.infrastructure.providers.fallback"></a>
 
-<a id="providers-readme"></a>
+<a id="providers-fallback"></a>
 
-## Providers — README
+## Providers — Fallback
 
-Fallback provider: reads a member that no other provider recognizes, from its README only.
+Fallback provider: reads a member that no other provider recognizes, without a metadata file.
 
-<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider"></a>
+<a id="stelion.workspace.infrastructure.providers.fallback.FallbackProvider"></a>
 
-### *class* stelion.workspace.infrastructure.providers.readme.ReadmeProvider
+### *class* stelion.workspace.infrastructure.providers.fallback.FallbackProvider
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Read the description of the README and the homepage of the remote.
+Read the folder name, the remote and the languages of a member without known packaging.
 
 The member has no metadata file of a provider, so its status is `missing_metadata`.
 
-<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.name"></a>
+<a id="stelion.workspace.infrastructure.providers.fallback.FallbackProvider.name"></a>
 
-#### name *= 'readme'*
+#### name *= 'none'*
 
-<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.recognizes"></a>
+<a id="stelion.workspace.infrastructure.providers.fallback.FallbackProvider.recognizes"></a>
 
 #### recognizes(member_dir)
 
 Return `True`: the fallback reads any member.
 
-<a id="stelion.workspace.infrastructure.providers.readme.ReadmeProvider.read"></a>
+<a id="stelion.workspace.infrastructure.providers.fallback.FallbackProvider.read"></a>
 
 #### read(member_dir)
 

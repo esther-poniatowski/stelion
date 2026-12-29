@@ -379,7 +379,7 @@ Filename for the generated .code-workspace file.
 
 <a id="stelion.workspace.domain.manifest.ProjectsRegistryConfig"></a>
 
-### *class* stelion.workspace.domain.manifest.ProjectsRegistryConfig(output='projects.yml')
+### *class* stelion.workspace.domain.manifest.ProjectsRegistryConfig(output='projects.yml', description_job='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -390,6 +390,13 @@ Generation target for the projects registry (YAML).
 #### output *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'projects.yml'*
 
 Filename for the generated projects registry.
+
+<a id="stelion.workspace.domain.manifest.ProjectsRegistryConfig.description_job"></a>
+
+#### description_job *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+Job that prints the description of each member, run when the registry is written or
+checked; without it, the registry shows no description.
 
 <a id="stelion.workspace.domain.manifest.DependencyGraphConfig"></a>
 
@@ -2388,7 +2395,8 @@ Names of the providers that read the members of a workspace.
 
 A provider reads one packaging: its metadata file, the fields it states, and the editor extensions
 that its members need. Each provider recognizes its own files, so the manifest states only the order
-in which providers are tried and the exceptions for chosen members.
+in which providers are tried and the exceptions for chosen members. No provider reads a description:
+the registry takes it from the job that `generate.projects_registry.description_job` names.
 
 <a id="stelion.workspace.domain.provider.PROVIDERS"></a>
 
@@ -2401,12 +2409,15 @@ the first that recognizes a member reads it.
 
 <a id="stelion.workspace.domain.provider.FALLBACK"></a>
 
-### stelion.workspace.domain.provider.FALLBACK *= 'readme'*
+### stelion.workspace.domain.provider.FALLBACK *= 'none'*
 
-Provider that reads a member that no other provider recognizes, from its README only.
+it reads no metadata file.
+
+* **Type:**
+  Provider of a member that no other provider recognizes
 
 <a id="stelion.workspace.domain.provider.ALL_PROVIDERS"></a>
 
-### stelion.workspace.domain.provider.ALL_PROVIDERS *= ('python', 'tex', 'node', 'readme')*
+### stelion.workspace.domain.provider.ALL_PROVIDERS *= ('python', 'tex', 'node', 'none')*
 
 Every provider that a manifest may name.

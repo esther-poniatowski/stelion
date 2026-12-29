@@ -286,6 +286,24 @@ Create and optionally write a default manifest for a new workspace.
 * **Return type:**
   [ManifestInitResult](workspace-application.md#stelion.workspace.application.manifest_init.ManifestInitResult)
 
+<a id="stelion.workspace.composition.describe_members"></a>
+
+### stelion.workspace.composition.describe_members(ctx)
+
+Return *ctx* with the description that the description job prints for each of its members.
+
+The job named by `generate.projects_registry.description_job` runs in the folder of each of
+its members. The first line of its output, on status 0, is the description. Status 1 means that
+the member has no description; any other status is recorded in the `issue` of the member.
+Without the key, or without a member of the job, *ctx* is returned unchanged.
+
+* **Parameters:**
+  **ctx** ([*WorkspaceContext*](#stelion.workspace.composition.WorkspaceContext)) – Resolved workspace state.
+* **Returns:**
+  The state with the described inventory.
+* **Return type:**
+  [WorkspaceContext](#stelion.workspace.composition.WorkspaceContext)
+
 <a id="stelion.workspace.composition.run_generate"></a>
 
 ### stelion.workspace.composition.run_generate(ctx, services, force=False, selected_targets=(), generation_services=None)

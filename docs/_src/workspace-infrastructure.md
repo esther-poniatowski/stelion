@@ -119,10 +119,10 @@ Infrastructure implementations of the application-layer protocols: filesystem, g
    :show-inheritance:
 ```
 
-## Providers — README
+## Providers — Fallback
 
 ```{eval-rst}
-.. automodule:: stelion.workspace.infrastructure.providers.readme
+.. automodule:: stelion.workspace.infrastructure.providers.fallback
    :members:
    :undoc-members:
    :show-inheritance:
