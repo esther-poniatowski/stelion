@@ -1136,7 +1136,7 @@ Short label describing the outcome (e.g. `"created"`, `"current"`).
 
 <a id="stelion.workspace.application.generation.GenerationArtifact"></a>
 
-### *class* stelion.workspace.application.generation.GenerationArtifact(\*values)
+### *class* stelion.workspace.application.generation.GenerationArtifact
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 

@@ -201,7 +201,7 @@ Typer commands for cross-project comparison.
 
 <a id="stelion.workspace.adapters.comparison_commands.ReportFormat"></a>
 
-### *class* stelion.workspace.adapters.comparison_commands.ReportFormat(\*values)
+### *class* stelion.workspace.adapters.comparison_commands.ReportFormat
 
 Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 

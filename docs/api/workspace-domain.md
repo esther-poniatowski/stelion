@@ -14,7 +14,7 @@ Domain models for project metadata and inventory.
 
 <a id="stelion.workspace.domain.project.MetadataStatus"></a>
 
-### *class* stelion.workspace.domain.project.MetadataStatus(\*values)
+### *class* stelion.workspace.domain.project.MetadataStatus
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -812,7 +812,7 @@ Domain models for inter-project dependency tracking.
 
 <a id="stelion.workspace.domain.dependency.DependencyKind"></a>
 
-### *class* stelion.workspace.domain.dependency.DependencyKind(\*values)
+### *class* stelion.workspace.domain.dependency.DependencyKind
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -836,7 +836,7 @@ Semantic role that one project has for another.
 
 <a id="stelion.workspace.domain.dependency.DependencyMechanism"></a>
 
-### *class* stelion.workspace.domain.dependency.DependencyMechanism(\*values)
+### *class* stelion.workspace.domain.dependency.DependencyMechanism
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -864,7 +864,7 @@ Mechanism that realizes a dependency edge.
 
 <a id="stelion.workspace.domain.dependency.EdgeProvenance"></a>
 
-### *class* stelion.workspace.domain.dependency.EdgeProvenance(\*values)
+### *class* stelion.workspace.domain.dependency.EdgeProvenance
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -1114,7 +1114,7 @@ Project names to exclude from selection.
 
 <a id="stelion.workspace.domain.bulk.OutcomeStatus"></a>
 
-### *class* stelion.workspace.domain.bulk.OutcomeStatus(\*values)
+### *class* stelion.workspace.domain.bulk.OutcomeStatus
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -1357,7 +1357,7 @@ Immutable domain models and pure functions for cross-project comparison.
 
 <a id="stelion.workspace.domain.comparison.MatchMethod"></a>
 
-### *class* stelion.workspace.domain.comparison.MatchMethod(\*values)
+### *class* stelion.workspace.domain.comparison.MatchMethod
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -1377,7 +1377,7 @@ How correspondence between nodes was established.
 
 <a id="stelion.workspace.domain.comparison.ContentKind"></a>
 
-### *class* stelion.workspace.domain.comparison.ContentKind(\*values)
+### *class* stelion.workspace.domain.comparison.ContentKind
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -1393,7 +1393,7 @@ Dispatches the comparison strategy for file content.
 
 <a id="stelion.workspace.domain.comparison.FileGranularity"></a>
 
-### *class* stelion.workspace.domain.comparison.FileGranularity(\*values)
+### *class* stelion.workspace.domain.comparison.FileGranularity
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
@@ -2073,7 +2073,7 @@ Domain models for workspace drift detection.
 
 <a id="stelion.workspace.domain.status.FileStatus"></a>
 
-### *class* stelion.workspace.domain.status.FileStatus(\*values)
+### *class* stelion.workspace.domain.status.FileStatus
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -2152,7 +2152,7 @@ Domain models for submodule synchronization.
 
 <a id="stelion.workspace.domain.sync.SyncOrigin"></a>
 
-### *class* stelion.workspace.domain.sync.SyncOrigin(\*values)
+### *class* stelion.workspace.domain.sync.SyncOrigin
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -2294,7 +2294,7 @@ Remote push parameters, if a push is planned.
 
 <a id="stelion.workspace.domain.sync.OutcomeKind"></a>
 
-### *class* stelion.workspace.domain.sync.OutcomeKind(\*values)
+### *class* stelion.workspace.domain.sync.OutcomeKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
