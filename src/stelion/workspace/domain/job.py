@@ -2,7 +2,9 @@
 
 A job names the command of another tool and the members it runs on, so that the code of Stelion
 names no such tool. Each argument of the command may name the member it runs on through the
-placeholders ``{name}``, ``{path}`` and ``{root}``; a literal brace is written twice.
+placeholders ``{name}``, ``{path}`` and ``{root}``; a literal brace is written twice. A job may
+also declare the exit statuses by which its command succeeds, and the log that its command writes
+for each member, named through the same placeholders.
 """
 
 from __future__ import annotations
@@ -16,6 +18,9 @@ from .project import ProjectMetadata
 
 PLACEHOLDERS = ("name", "path", "root")
 """Fields that an argument may name: the member name, the member folder and the workspace root."""
+
+DEFAULT_EXIT_CODES = frozenset({0})
+"""Exit statuses by which the command of a job succeeds when the job declares none."""
 
 
 def check_arguments(arguments: tuple[str, ...]) -> None:
@@ -69,11 +74,24 @@ class JobDefinition:
     """Purpose of the job, shown by ``stelion job list``."""
     members: ProjectFilter = field(default_factory=ProjectFilter)
     """Members that the job runs on; every member of the workspace by default."""
+    exit_codes: frozenset[int] = DEFAULT_EXIT_CODES
+    """Exit statuses by which the command succeeds on a member, such as ``{0, 1}`` for a checker
+    that exits 1 when it reports findings."""
+    log: str | None = None
+    """Log that the command writes for each member, which may name the fields of
+    :data:`PLACEHOLDERS`; a relative path lies in the folder of the member. None when the command
+    writes no log that Stelion checks."""
 
     def __post_init__(self) -> None:
         if not self.command:
             raise ValueError(f"Job {self.name!r} has an empty command.")
         check_arguments(self.command)
+        if not self.exit_codes:
+            raise ValueError(f"Job {self.name!r} declares no exit status.")
+        if self.log is not None:
+            if not self.log:
+                raise ValueError(f"Job {self.name!r} declares an empty log.")
+            check_arguments((self.log,))
 
     def arguments_for(self, member: ProjectMetadata, root: Path) -> tuple[str, ...]:
         """Return the command with its fields replaced for *member*.
@@ -96,5 +114,38 @@ class JobDefinition:
         >>> job.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
         ('echo', 'alpha', '{x}')
         """
-        values = {"name": member.name, "path": str(member.path), "root": str(root)}
+        values = _values(member, root)
         return tuple(argument.format_map(values) for argument in self.command)
+
+    def log_for(self, member: ProjectMetadata, root: Path) -> Path | None:
+        """Return the log that the command writes for *member*, or None when the job declares none.
+
+        Parameters
+        ----------
+        member : ProjectMetadata
+            Member that the command runs on.
+        root : Path
+            Root of the workspace.
+
+        Returns
+        -------
+        Path | None
+            The log, its fields replaced; a relative log lies in the folder of the member.
+
+        Examples
+        --------
+        >>> job = JobDefinition("check", ("check",), log="{root}/build/{name}.sarif")
+        >>> job.log_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+        PosixPath('/w/build/alpha.sarif')
+        >>> JobDefinition("check", ("check",), log="out.sarif").log_for(
+        ...     ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+        PosixPath('/w/alpha/out.sarif')
+        """
+        if self.log is None:
+            return None
+        return member.path / self.log.format_map(_values(member, root))
+
+
+def _values(member: ProjectMetadata, root: Path) -> dict[str, str]:
+    """Return the value of each field of :data:`PLACEHOLDERS` for *member*."""
+    return {"name": member.name, "path": str(member.path), "root": str(root)}

@@ -849,6 +849,8 @@ def run_job(
         f"job: {job.name}",
         lambda member: job.arguments_for(member, root),
         create_command_runner(),
+        exit_codes=job.exit_codes,
+        log_for=lambda member: job.log_for(member, root),
     )
     return execute_bulk(members, operation, dry_run=dry_run)
 

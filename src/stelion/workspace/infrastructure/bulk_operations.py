@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shlex
+from pathlib import Path
 from typing import Callable
 
 from ..application.protocols import CommandRunner
@@ -13,7 +14,11 @@ from ..domain.project import ProjectMetadata
 class CommandOperation:
     """Run one command in the folder of each project, without a shell.
 
-    The outcome of each project carries the run, with its exit status and its captured output.
+    The outcome of each project carries the run, with its exit status and its captured output. The
+    command succeeds when its program exits with a status of success and, when the operation
+    declares a log for the project, writes that log. Before the run, the operation deletes an
+    earlier log and creates the folder of the log, so that a log left by an earlier run never
+    counts.
 
     Parameters
     ----------
@@ -23,6 +28,10 @@ class CommandOperation:
         Program and arguments to run for a project.
     runner : CommandRunner
         Backend used to invoke processes.
+    exit_codes : frozenset[int], default frozenset({0})
+        Exit statuses of success.
+    log_for : Callable[[ProjectMetadata], Path | None] | None, default None
+        Log that the command must write for a project, or None when it must write none.
     """
 
     def __init__(
@@ -30,10 +39,14 @@ class CommandOperation:
         label: str,
         arguments_for: Callable[[ProjectMetadata], tuple[str, ...]],
         runner: CommandRunner,
+        exit_codes: frozenset[int] = frozenset({0}),
+        log_for: Callable[[ProjectMetadata], Path | None] | None = None,
     ) -> None:
         self._label = label
         self._arguments_for = arguments_for
         self._runner = runner
+        self._exit_codes = exit_codes
+        self._log_for = log_for
 
     @property
     def label(self) -> str:
@@ -56,9 +69,19 @@ class CommandOperation:
                 f"would run: {shlex.join(arguments)}",
                 run=CommandRun(arguments, None),
             )
+        log = None if self._log_for is None else self._log_for(project)
+        if log is not None:
+            try:
+                log.unlink(missing_ok=True)
+                log.parent.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                message = f"cannot prepare the log {log}: {exc}"
+                return ProjectOutcome(
+                    project.name, project.path, OutcomeStatus.FAILED, message, message
+                )
         result = self._runner.run(arguments, project.path)
         run = CommandRun(arguments, result.return_code, result.stdout, result.stderr)
-        if result.return_code:
+        if result.return_code not in self._exit_codes:
             return ProjectOutcome(
                 project.name,
                 project.path,
@@ -66,6 +89,17 @@ class CommandOperation:
                 "",
                 result.stderr.strip(),
                 run,
+            )
+        if log is not None and not log.is_file():
+            message = f"no-log: the command wrote no log at {log}"
+            return ProjectOutcome(
+                project.name,
+                project.path,
+                OutcomeStatus.FAILED,
+                message,
+                message,
+                run,
+                missing_log=log,
             )
         return ProjectOutcome(
             project.name,

@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from ..composition import run_job
+from ..composition import build_workspace_context, create_services, run_job
 from ..domain.bulk import BulkResult, OutcomeStatus, ProjectFilter, ProjectOutcome
 from ..domain.job import JobDefinition
 from ..exceptions import JobError, WorkspaceError
@@ -26,12 +26,15 @@ from ._cli_common import (
     opt_pattern,
     opt_root,
     parse_project_filter,
-    resolve_workspace,
     stop_with_usage_error,
 )
+from .job_sarif import no_members_report, sarif_report
 
-FORMATS = ("text", "json")
+FORMATS = ("text", "json", "sarif")
 """Formats of the report of ``job run``."""
+
+FILE_FORMATS = ("json", "sarif")
+"""Formats of the report that ``--output`` may write to a file."""
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -51,7 +54,16 @@ def job_run(
     exclude: Optional[str] = opt_exclude,
     dry_run: bool = opt_dry_run,
     output_format: str = typer.Option(
-        "text", "--format", help="Report format: `text`, or `json` for one record per member."
+        "text",
+        "--format",
+        help="Report format: `text`, `json` for one record per member, or `sarif` for one result"
+        " per member that did not succeed.",
+    ),
+    output: Optional[Path] = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="File receiving the report of format `json` or `sarif`, instead of standard output.",
     ),
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
@@ -61,26 +73,50 @@ def job_run(
 
     The filter options narrow the members that the job declares. The exit status is 0 when the
     command succeeds on every member, 1 when it fails on one or when no member is selected, and 2
-    when the job is unknown or the configuration is invalid.
+    when the job is unknown or the configuration is invalid. A member is skipped, and fails no
+    run, when it is a submodule without checkout.
     """
     if output_format not in FORMATS:
         known = ", ".join(FORMATS)
         raise stop_with_usage_error(f"Unknown format {output_format!r}; the formats are {known}.")
+    if output is not None and output_format not in FILE_FORMATS:
+        raise stop_with_usage_error("Option --output requires --format json or sarif.")
+    if dry_run and output_format == "sarif":
+        raise stop_with_usage_error("Option --dry-run gives no report of format sarif.")
     filter_ = parse_project_filter(names, pattern, git_only, exclude)
-    ctx, _services = resolve_workspace(root, config)
+    location, manifest = load_settings(root, config)
+    ctx = build_workspace_context(manifest, create_services())
     try:
         result = run_job(ctx, name, filter_=filter_, dry_run=dry_run)
     except JobError as exc:
         raise stop_with_usage_error(exc) from exc
     except WorkspaceError as exc:
         errors.print(f"[red]Error:[/red] {escape(str(exc))}")
+        if output_format == "sarif":
+            report = no_members_report(name, str(exc), location.settings_path, location.root)
+            _write_report(report, output)
         raise typer.Exit(1) from exc
     if output_format == "json":
-        typer.echo(json.dumps(_result_to_dict(name, result, dry_run), indent=2))
+        _write_report(_result_to_dict(name, result, dry_run), output)
+    elif output_format == "sarif":
+        _write_report(sarif_report(result, location.root), output)
     else:
         _print_run(result, dry_run)
     if result.has_errors:
         raise typer.Exit(1)
+
+
+def _write_report(report: dict[str, Any], output: Path | None) -> None:
+    """Write a report as JSON to *output*, creating its folder, or to the standard output."""
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if output is None:
+        typer.echo(text)
+        return
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise stop_with_usage_error(f"Cannot write the report {output}: {exc}") from exc
 
 
 @app.command("list")
@@ -178,7 +214,8 @@ def _result_to_dict(name: str, result: BulkResult, dry_run: bool) -> dict[str, A
 def _outcome_to_dict(outcome: ProjectOutcome) -> dict[str, Any]:
     """Return the record of one member; a dry run gives its planned command and no exit status.
 
-    The detail states why a member was skipped, such as a dry run or a submodule without checkout.
+    The detail states why a member was skipped, such as a dry run or a submodule without checkout,
+    or why a member whose program succeeded failed, such as a log that the command did not write.
     """
     run = outcome.run
     return {
@@ -189,5 +226,9 @@ def _outcome_to_dict(outcome: ProjectOutcome) -> dict[str, Any]:
         "exit_status": run.exit_status if run is not None else None,
         "stdout": run.stdout if run is not None else "",
         "stderr": run.stderr if run is not None else "",
-        "detail": outcome.detail if outcome.status == OutcomeStatus.SKIPPED else "",
+        "detail": (
+            outcome.detail
+            if outcome.status == OutcomeStatus.SKIPPED or outcome.missing_log is not None
+            else ""
+        ),
     }

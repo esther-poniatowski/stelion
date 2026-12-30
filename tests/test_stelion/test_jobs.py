@@ -36,7 +36,9 @@ def _no_root_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("STELION_ROOT", raising=False)
 
 
-def _workspace(root: Path, jobs: dict[str, Any], members: tuple[str, ...] = ("alpha", "beta")) -> Path:
+def _workspace(
+    root: Path, jobs: dict[str, Any], members: tuple[str, ...] = ("alpha", "beta")
+) -> Path:
     """Write the members and a manifest declaring *jobs* below *root*, and return *root*."""
     for name in members:
         folder = root / "projects" / name
@@ -96,7 +98,9 @@ def test_a_job_runs_in_each_member_with_its_fields_replaced(tmp_path: Path) -> N
 
 
 def test_the_output_of_a_member_keeps_its_brackets(tmp_path: Path) -> None:
-    root = _workspace(tmp_path, {"say": {"command": [sys.executable, "-c", "print('[red]x[/red]')"]}})
+    root = _workspace(
+        tmp_path, {"say": {"command": [sys.executable, "-c", "print('[red]x[/red]')"]}}
+    )
 
     result = _run(root, "run", "say")
 
@@ -170,7 +174,7 @@ def test_an_unknown_job_stops_with_status_2(tmp_path: Path) -> None:
 def test_an_unknown_format_stops_with_status_2(tmp_path: Path) -> None:
     root = _workspace(tmp_path, {"probe": {"command": [sys.executable, "-c", "pass"]}})
 
-    assert _run(root, "run", "probe", "--format", "sarif").exit_code == 2
+    assert _run(root, "run", "probe", "--format", "xml").exit_code == 2
 
 
 @pytest.mark.parametrize(
@@ -185,6 +189,12 @@ def test_an_unknown_format_stops_with_status_2(tmp_path: Path) -> None:
         ({"command": ["tool"], "runs": 1}, "Unknown key(s) in section 'jobs.probe'"),
         ({"command": ["tool"], "members": {"kind": "x"}}, "section 'jobs.probe.members'"),
         ({"command": ["tool"], "members": {"pattern": "("}}, "not a regular expression"),
+        ({"command": ["tool"], "exit_codes": []}, "nonempty list of integers"),
+        ({"command": ["tool"], "exit_codes": [True]}, "nonempty list of integers"),
+        ({"command": ["tool"], "exit_codes": [0, 0]}, "repeats an exit status"),
+        ({"command": ["tool"], "log": 3}, "'jobs.probe.log' must be a string"),
+        ({"command": ["tool"], "log": ""}, "empty log"),
+        ({"command": ["tool"], "log": "{member}.sarif"}, "unknown field 'member'"),
     ],
 )
 def test_an_invalid_job_is_rejected(job: dict[str, Any], message: str, tmp_path: Path) -> None:
@@ -211,6 +221,8 @@ def test_a_rendered_job_reads_back_unchanged(tmp_path: Path) -> None:
             "description": "Check each member.",
             "command": ["tool", "check", "--root", "{path}"],
             "members": {"pattern": "^a", "git_only": True, "exclude": ["b"]},
+            "exit_codes": [0, 1],
+            "log": "{root}/build/{name}.sarif",
         }
     }
 
@@ -221,6 +233,8 @@ def test_a_rendered_job_reads_back_unchanged(tmp_path: Path) -> None:
         ("tool", "check", "--root", "{path}"),
         "Check each member.",
         ProjectFilter(pattern="^a", git_only=True, exclude=("b",)),
+        frozenset({0, 1}),
+        "{root}/build/{name}.sarif",
     )
     assert manifest_to_dict(parsed)["jobs"] == raw["jobs"]
 
@@ -250,9 +264,140 @@ def test_exec_reports_the_exit_status_of_each_member(tmp_path: Path) -> None:
     root = _workspace(tmp_path, {})
 
     result = runner.invoke(
-        app, ["workspace", "exec", "test \"$(basename $PWD)\" = alpha", "--root", str(root)]
+        app, ["workspace", "exec", 'test "$(basename $PWD)" = alpha', "--root", str(root)]
     )
 
     assert result.exit_code == 1
     assert "Exit status" in result.output
     assert "1 of 2 succeeded, 1 failed" in result.output
+
+
+# --- Exit statuses and logs of a job -------------------------------------------------------------
+
+
+WRITE_LOG_IN_ALPHA = (
+    "import pathlib, sys; name = '{name}'; "
+    "name == 'alpha' and pathlib.Path(sys.argv[1]).write_text('{{}}'); sys.exit(1)"
+)
+"""Program that writes the log named by its first argument in alpha only, then exits 1."""
+
+
+def test_declared_exit_codes_decide_the_success_of_a_member(tmp_path: Path) -> None:
+    """A member succeeds when its program exits with a status that the job declares."""
+    job = {"command": [sys.executable, "-c", EXIT_BY_MEMBER], "exit_codes": [0, 3]}
+    root = _workspace(tmp_path, {"probe": job})
+
+    result = _run(root, "run", "probe", "--format", "json")
+
+    assert result.exit_code == 0, result.output
+    assert {r["status"] for r in _records(result.stdout).values()} == {"success"}
+
+
+def test_a_member_whose_command_writes_no_declared_log_fails(tmp_path: Path) -> None:
+    """A member fails when its command writes no log at the declared place, and a log left by
+    an earlier run is deleted before the run, so that it never counts."""
+    log = "{root}/build/logs/{name}.sarif"
+    job = {"command": [sys.executable, "-c", WRITE_LOG_IN_ALPHA, log], "exit_codes": [0, 1]}
+    root = _workspace(tmp_path, {"probe": {**job, "log": log}})
+    earlier = root / "build" / "logs" / "beta.sarif"
+    earlier.parent.mkdir(parents=True)
+    earlier.write_text("{}", encoding="utf-8")
+
+    result = _run(root, "run", "probe", "--format", "json")
+
+    assert result.exit_code == 1
+    records = _records(result.stdout)
+    assert records["alpha"]["status"] == "success"
+    assert records["beta"]["status"] == "failed"
+    assert records["beta"]["exit_status"] == 1
+    assert records["beta"]["detail"].startswith("no-log: the command wrote no log at ")
+    assert not earlier.exists()
+
+
+def test_a_relative_log_lies_in_the_folder_of_the_member(tmp_path: Path) -> None:
+    """A log written as a relative path is read in the folder of the member."""
+    job = {
+        "command": [sys.executable, "-c", WRITE_LOG_IN_ALPHA, "out/log.sarif"],
+        "log": "out/log.sarif",
+    }
+    root = _workspace(tmp_path, {"probe": {**job, "exit_codes": [1]}}, members=("alpha",))
+
+    result = _run(root, "run", "probe")
+
+    assert result.exit_code == 0, result.output
+    assert (root / "projects" / "alpha" / "out" / "log.sarif").is_file()
+
+
+# --- SARIF report ---------------------------------------------------------------------------------
+
+
+def _violations(log: dict[str, Any]) -> list[Any]:
+    """Return the breaches of the findings profile of Elenchos by *log*."""
+    profile = pytest.importorskip("elenchos.profile")
+    return list(profile.violations(log))
+
+
+def test_the_sarif_report_holds_one_result_per_member_that_did_not_succeed(
+    tmp_path: Path,
+) -> None:
+    """The report is a log of the findings profile, holding one result located at the folder
+    of each member that failed or wrote no log."""
+    log = "{root}/build/logs/{name}.sarif"
+    jobs = {
+        "probe": {
+            "command": [sys.executable, "-c", EXIT_BY_MEMBER],
+            "members": {"names": ["alpha", "beta"]},
+        },
+        "logged": {
+            "command": [sys.executable, "-c", WRITE_LOG_IN_ALPHA, log],
+            "exit_codes": [0, 1],
+            "log": log,
+        },
+    }
+    root = _workspace(tmp_path, jobs, members=("alpha", "beta", "gamma"))
+    output = root / "build" / "stelion" / "probe.sarif"
+
+    probe = _run(root, "run", "probe", "--format", "sarif", "--output", str(output))
+    logged = _run(root, "run", "logged", "--format", "sarif")
+
+    assert probe.exit_code == 1
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert not _violations(report)
+    (run,) = report["runs"]
+    assert run["tool"]["driver"]["name"] == "stelion"
+    assert [
+        (r["ruleId"], r["locations"][0]["logicalLocations"][0]["name"]) for r in run["results"]
+    ] == [("member/failed", "path:projects/beta/")]
+    assert "exited with status 3" in run["results"][0]["message"]["text"]
+    assert logged.exit_code == 1
+    results = json.loads(logged.stdout)["runs"][0]["results"]
+    assert [r["ruleId"] for r in results] == ["member/no-log", "member/no-log"]
+
+
+def test_a_job_without_members_reports_at_the_manifest(tmp_path: Path) -> None:
+    """A job that selects no member reports `job/no-members` at the configuration file."""
+    job = {"command": [sys.executable, "-c", "pass"], "members": {"names": ["alpha"]}}
+    root = _workspace(tmp_path, {"probe": job})
+
+    result = _run(root, "run", "probe", "--names", "beta", "--format", "sarif")
+
+    assert result.exit_code == 1
+    report = json.loads(result.stdout[result.stdout.index("{") :])
+    assert not _violations(report)
+    (outcome,) = report["runs"][0]["results"]
+    assert outcome["ruleId"] == "job/no-members"
+    assert outcome["locations"][0]["logicalLocations"][0]["name"] == "path:stelion.yml"
+
+
+@pytest.mark.parametrize(
+    "options",
+    [("--format", "sarif", "--dry-run"), ("--output", "report.json")],
+    ids=["sarif-dry-run", "text-output"],
+)
+def test_a_report_option_outside_its_format_stops_with_status_2(
+    options: tuple[str, ...], tmp_path: Path
+) -> None:
+    """`--dry-run` gives no SARIF report, and `--output` writes only a JSON or SARIF report."""
+    root = _workspace(tmp_path, {"probe": {"command": [sys.executable, "-c", "pass"]}})
+
+    assert _run(root, "run", "probe", *options).exit_code == 2

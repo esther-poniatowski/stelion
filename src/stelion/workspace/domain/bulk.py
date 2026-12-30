@@ -60,6 +60,9 @@ class ProjectOutcome:
     """Error message, empty if the operation succeeded."""
     run: CommandRun | None = None
     """The command run or planned on the project, absent for an operation of several commands."""
+    missing_log: Path | None = None
+    """Log that the command had to write and did not write, set only on a failed outcome whose
+    program exited with a status of success."""
 
 
 @dataclass(frozen=True)

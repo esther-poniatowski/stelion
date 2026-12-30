@@ -154,10 +154,10 @@ The manifest declares each job under the key `jobs`, as a command of another too
 
 ### `stelion job run`
 
-Run a job in the folder of each of its members, without a shell. The filter options of the bulk commands narrow the members of the job and never add one. The option `--format json` writes one record per member, with its arguments, exit status and captured output.
+Run a job in the folder of each of its members, without a shell. The filter options of the bulk commands narrow the members of the job and never add one. The option `--format json` writes one record per member, with its arguments, exit status and captured output. The option `--format sarif` writes one finding per member that did not succeed. The option `--output PATH` writes either report to a file.
 
 ```sh
-stelion job run <name> [FILTER OPTIONS] [--dry-run] [--format text|json]
+stelion job run <name> [FILTER OPTIONS] [--dry-run] [--format text|json|sarif] [--output PATH]
 ```
 
 The exit status states the outcome of the whole run:

@@ -49,14 +49,17 @@ A job of the key `jobs` holds three fields:
 
 - `command`, a nonempty list of strings, run without a shell in the folder of each member;
 - `description`, optional, shown by `stelion job list`;
-- `members`, optional, a filter with the keys `names`, `pattern`, `git_only` and `exclude` of the bulk filter options.
+- `members`, optional, a filter with the keys `names`, `pattern`, `git_only` and `exclude` of the bulk filter options;
+- `exit_codes`, optional, the exit statuses that mean success, `[0]` by default (amended on 2026-12-30);
+- `log`, optional, the file written by the command for each member, named by the same fields as an argument. A member whose log is absent after the run fails (amended on 2026-12-30).
 
 Each argument of the command may hold the fields `{name}`, `{path}` and `{root}`, and a doubled brace gives a literal brace. Stelion checks the fields when it reads the manifest. The check rejects any other field, an unbalanced brace, a conversion and a format.
 
 The filter options of `stelion job run` narrow the members that the job declares and never add one. Stelion captures the output of each member and reports the run in two formats:
 
 - the text report shows the output of each member under its name, followed by a table of statuses and exit statuses;
-- the report `--format json` gives one record per member. The record holds the name, path and status of the member, the arguments and exit status of the program, its standard output and standard error, and the reason of a skip.
+- the report `--format json` gives one record per member. The record holds the name, path and status of the member, the arguments and exit status of the program, its standard output and standard error, and the reason of a skip;
+- the report `--format sarif` gives one log of the findings profile of Elenchos, with one result per member that was skipped, failed or wrote no log, located at the folder of the member (amended on 2026-12-30).
 
 When the program of a member cannot be found, its exit status is 127. When the program cannot run, its exit status is 126. A POSIX (Portable Operating System Interface) shell gives the same two statuses. The exit status of `stelion job run` states the outcome of the whole run:
 
@@ -70,5 +73,6 @@ The command `stelion workspace exec` keeps its shell string for an unnamed comma
 
 - A consumer names a tool only in its manifest. Therefore, running the command of a new tool requires no change of Stelion.
 - The vault can replace its gate entries per member with one job, reading the record of each member to apply its own policy on blocking findings.
+- A gate reads one job as one check (amended on 2026-12-30). The gate reads the log of each member, and the report `--format sarif` of the job. In that report, a skipped or failed member, or a member without its log, is a finding at the folder of the member. Then, the gate blocks or relaxes each member by its own policy.
 - A metadata provider can read the standard output of a job as data, such as the description of a repository that another tool owns.
 - A job with a pipe declares the shell explicitly.

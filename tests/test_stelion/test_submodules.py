@@ -117,3 +117,23 @@ def test_the_patterns_read_back_unchanged(tmp_path: Path) -> None:
 
     assert parsed.discovery.submodules == ("projects/*", "vendor/*")
     assert manifest_to_dict(parsed)["discovery"]["submodules"] == ["projects/*", "vendor/*"]
+
+
+def test_the_sarif_report_of_a_job_names_a_member_without_checkout(tmp_path: Path) -> None:
+    """A submodule without checkout is reported as `member/skipped` at its folder."""
+    root = _root(tmp_path, {"submodules": ["projects/*"]})
+
+    result = runner.invoke(app, ["job", "run", "probe", "--format", "sarif", "--root", str(root)])
+
+    assert result.exit_code == 0, result.output
+    (run,) = json.loads(result.stdout)["runs"]
+    assert [
+        (r["ruleId"], r["locations"][0]["logicalLocations"][0]["name"], r["message"]["text"])
+        for r in run["results"]
+    ] == [
+        (
+            "member/skipped",
+            "path:projects/gamma/",
+            "member gamma: uninitialized-project: no checkout",
+        )
+    ]

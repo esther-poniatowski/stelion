@@ -32,7 +32,7 @@ from ..domain.manifest import (
     WorkspaceFileConfig,
     WorkspaceManifest,
 )
-from ..domain.job import JobDefinition
+from ..domain.job import DEFAULT_EXIT_CODES, JobDefinition
 from ..domain.provider import ALL_PROVIDERS, FALLBACK, PROVIDERS
 from ..exceptions import ManifestValidationError
 
@@ -309,7 +309,8 @@ def manifest_to_dict(manifest: WorkspaceManifest) -> dict[str, Any]:
 
 
 def _job_to_dict(job: JobDefinition) -> dict[str, Any]:
-    """Serialize one job, writing only the fields of ``members`` that select."""
+    """Serialize one job, writing only the fields of ``members`` that select, and ``exit_codes``
+    and ``log`` only when the job declares them."""
     members: dict[str, Any] = {}
     if job.members.names:
         members["names"] = list(job.members.names)
@@ -319,7 +320,16 @@ def _job_to_dict(job: JobDefinition) -> dict[str, Any]:
         members["git_only"] = True
     if job.members.exclude:
         members["exclude"] = list(job.members.exclude)
-    return {"description": job.description, "command": list(job.command), "members": members}
+    raw: dict[str, Any] = {
+        "description": job.description,
+        "command": list(job.command),
+        "members": members,
+    }
+    if job.exit_codes != DEFAULT_EXIT_CODES:
+        raw["exit_codes"] = sorted(job.exit_codes)
+    if job.log is not None:
+        raw["log"] = job.log
+    return raw
 
 
 def render_manifest(manifest: WorkspaceManifest) -> str:
@@ -710,15 +720,16 @@ def _parse_member_providers(value: Any) -> dict[str, str]:
     return chosen
 
 
-_JOB_KEYS = {"description", "command", "members"}
+_JOB_KEYS = {"description", "command", "members", "exit_codes", "log"}
 _MEMBER_KEYS = {"names", "pattern", "git_only", "exclude"}
 
 
 def _parse_jobs(raw: Mapping[str, Any]) -> dict[str, JobDefinition]:
     """Build the jobs from the section ``jobs``, keyed by their names.
 
-    Each job requires ``command``, a nonempty list of strings; ``description`` and ``members``
-    are optional. The fields of ``members`` are those of the filter options of the command line.
+    Each job requires ``command``, a nonempty list of strings; ``description``, ``members``,
+    ``exit_codes`` and ``log`` are optional. The fields of ``members`` are those of the filter
+    options of the command line.
     """
     jobs: dict[str, JobDefinition] = {}
     for name, value in raw.items():
@@ -745,9 +756,7 @@ def _parse_jobs(raw: Mapping[str, Any]) -> dict[str, JobDefinition]:
             jobs[name] = JobDefinition(
                 name=name,
                 command=_to_str_tuple(job_raw["command"], f"{label}.command"),
-                description=_coalesce_str(
-                    job_raw.get("description"), "", f"{label}.description"
-                ),
+                description=_coalesce_str(job_raw.get("description"), "", f"{label}.description"),
                 members=ProjectFilter(
                     names=_to_str_tuple(members_raw.get("names"), f"{label}.members.names"),
                     pattern=pattern,
@@ -756,10 +765,37 @@ def _parse_jobs(raw: Mapping[str, Any]) -> dict[str, JobDefinition]:
                     ),
                     exclude=_to_str_tuple(members_raw.get("exclude"), f"{label}.members.exclude"),
                 ),
+                exit_codes=_to_exit_codes(job_raw.get("exit_codes"), f"{label}.exit_codes"),
+                log=_coalesce_optional_str(job_raw.get("log"), f"{label}.log"),
             )
         except ValueError as exc:
             raise ManifestValidationError(f"Section '{label}': {exc}") from exc
     return jobs
+
+
+def _to_exit_codes(value: Any, label: str) -> frozenset[int]:
+    """Return the exit statuses of a job, ``{0}`` when absent; reject a value that is not a
+    nonempty list of distinct integers."""
+    if value is None:
+        return DEFAULT_EXIT_CODES
+    if (
+        not isinstance(value, list)
+        or not value
+        or any(isinstance(code, bool) or not isinstance(code, int) for code in value)
+    ):
+        raise ManifestValidationError(f"Field '{label}' must be a nonempty list of integers.")
+    if len(set(value)) != len(value):
+        raise ManifestValidationError(f"Field '{label}' repeats an exit status.")
+    return frozenset(value)
+
+
+def _coalesce_optional_str(value: Any, label: str) -> str | None:
+    """Return *value* as a string, or None when absent; reject any other type."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ManifestValidationError(f"Field '{label}' must be a string.")
+    return value
 
 
 def _get_section(raw: Mapping[str, Any], name: str, required: bool = False) -> Mapping[str, Any]:
