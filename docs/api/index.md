@@ -76,6 +76,7 @@
   * [Commands](workspace-adapters.md#module-stelion.workspace.adapters.commands)
   * [Bulk Commands](workspace-adapters.md#module-stelion.workspace.adapters.bulk_commands)
   * [Job Commands](workspace-adapters.md#module-stelion.workspace.adapters.job_commands)
+  * [Job Report](workspace-adapters.md#module-stelion.workspace.adapters.job_sarif)
   * [Comparison Commands](workspace-adapters.md#module-stelion.workspace.adapters.comparison_commands)
   * [Submodule Commands](workspace-adapters.md#module-stelion.workspace.adapters.submodule_commands)
 * [Workspace Infrastructure](workspace-infrastructure.md)

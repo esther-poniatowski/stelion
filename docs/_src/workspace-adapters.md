@@ -29,6 +29,15 @@ CLI adapters exposing workspace use-cases as Typer commands.
    :show-inheritance:
 ```
 
+## Job Report
+
+```{eval-rst}
+.. automodule:: stelion.workspace.adapters.job_sarif
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Comparison Commands
 
 ```{eval-rst}

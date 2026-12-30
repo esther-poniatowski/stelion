@@ -165,9 +165,15 @@ Typer commands for the jobs that the manifest of a workspace declares under `job
 
 <a id="stelion.workspace.adapters.job_commands.FORMATS"></a>
 
-### stelion.workspace.adapters.job_commands.FORMATS *= ('text', 'json')*
+### stelion.workspace.adapters.job_commands.FORMATS *= ('text', 'json', 'sarif')*
 
 Formats of the report of `job run`.
+
+<a id="stelion.workspace.adapters.job_commands.FILE_FORMATS"></a>
+
+### stelion.workspace.adapters.job_commands.FILE_FORMATS *= ('json', 'sarif')*
+
+Formats of the report that `--output` may write to a file.
 
 <a id="stelion.workspace.adapters.job_commands.console"></a>
 
@@ -177,19 +183,132 @@ Report of a run, on the standard output.
 
 <a id="stelion.workspace.adapters.job_commands.job_run"></a>
 
-### stelion.workspace.adapters.job_commands.job_run(name=<typer.models.ArgumentInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, output_format=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
+### stelion.workspace.adapters.job_commands.job_run(name=<typer.models.ArgumentInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, output_format=<typer.models.OptionInfo object>, output=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 Run a job of the manifest in the folder of each of its members.
 
 The filter options narrow the members that the job declares. The exit status is 0 when the
 command succeeds on every member, 1 when it fails on one or when no member is selected, and 2
-when the job is unknown or the configuration is invalid.
+when the job is unknown or the configuration is invalid. A member is skipped, and fails no
+run, when it is a submodule without checkout.
 
 <a id="stelion.workspace.adapters.job_commands.job_list"></a>
 
 ### stelion.workspace.adapters.job_commands.job_list(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
 List the jobs of the manifest, with their purposes, commands and members.
+
+<a id="module-stelion.workspace.adapters.job_sarif"></a>
+
+<a id="job-report"></a>
+
+## Job Report
+
+SARIF report of a run of a job: one run of driver `stelion`, one result per member that did not
+succeed.
+
+The report follows the findings profile of Elenchos, so that a gate reads it beside the logs that
+the command of the job writes for each member. A member is located by its folder relative to the
+root of the workspace, `path:<folder>/`; a member outside the root is located by its name,
+`id:<name>`. Every result has the level `error`.
+
+<a id="stelion.workspace.adapters.job_sarif.SARIF_VERSION"></a>
+
+### stelion.workspace.adapters.job_sarif.SARIF_VERSION *= '2.1.0'*
+
+Version of SARIF written by the report.
+
+<a id="stelion.workspace.adapters.job_sarif.SARIF_SCHEMA"></a>
+
+### stelion.workspace.adapters.job_sarif.SARIF_SCHEMA *= 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json'*
+
+Schema URI of SARIF 2.1.0 errata 01, written in `$schema`.
+
+<a id="stelion.workspace.adapters.job_sarif.TOOL"></a>
+
+### stelion.workspace.adapters.job_sarif.TOOL *= 'stelion'*
+
+Name of the driver of the run.
+
+<a id="stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED"></a>
+
+### stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED *= 'member/skipped'*
+
+the job did not run on a member, such as a submodule without checkout.
+
+* **Type:**
+  Rule
+
+<a id="stelion.workspace.adapters.job_sarif.MEMBER_FAILED"></a>
+
+### stelion.workspace.adapters.job_sarif.MEMBER_FAILED *= 'member/failed'*
+
+the command of the job exited on a member with a status outside its exit statuses.
+
+* **Type:**
+  Rule
+
+<a id="stelion.workspace.adapters.job_sarif.MEMBER_NO_LOG"></a>
+
+### stelion.workspace.adapters.job_sarif.MEMBER_NO_LOG *= 'member/no-log'*
+
+the command of the job succeeded on a member, but wrote no log at the declared place.
+
+* **Type:**
+  Rule
+
+<a id="stelion.workspace.adapters.job_sarif.JOB_NO_MEMBERS"></a>
+
+### stelion.workspace.adapters.job_sarif.JOB_NO_MEMBERS *= 'job/no-members'*
+
+no member of the job passes the filters of the command line.
+
+* **Type:**
+  Rule
+
+<a id="stelion.workspace.adapters.job_sarif.RULES"></a>
+
+### stelion.workspace.adapters.job_sarif.RULES *= {'job/no-members': 'No member of the job passes the filters of the command line.', 'member/failed': 'The command of the job exited on a member with a status of failure.', 'member/no-log': 'The command of the job wrote no log for a member at the declared place.', 'member/skipped': 'The job did not run on a member, such as a submodule without checkout.'}*
+
+Short description of each rule, written in the descriptors of the driver.
+
+<a id="stelion.workspace.adapters.job_sarif.LEVEL"></a>
+
+### stelion.workspace.adapters.job_sarif.LEVEL *= 'error'*
+
+Level of every result.
+
+<a id="stelion.workspace.adapters.job_sarif.sarif_report"></a>
+
+### stelion.workspace.adapters.job_sarif.sarif_report(result, root)
+
+Return the SARIF log of a run of a job: one result per member that did not succeed.
+
+* **Parameters:**
+  * **result** ([*BulkResult*](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)) – Outcomes of the job, which ran without `--dry-run`.
+  * **root** (*Path*) – Root of the workspace, against which the folders of the members are located.
+* **Returns:**
+  A SARIF log of one run, holding a result of `member/skipped`, `member/failed` or
+  `member/no-log` for each member that did not succeed.
+* **Return type:**
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
+
+<a id="stelion.workspace.adapters.job_sarif.no_members_report"></a>
+
+### stelion.workspace.adapters.job_sarif.no_members_report(job, message, manifest, root)
+
+Return the SARIF log of a job that selects no member, located at the manifest.
+
+* **Parameters:**
+  * **job** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the job.
+  * **message** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Reason given by the selection of the members.
+  * **manifest** (*Path* *|* *None*) – Configuration file that declares the job; the root locates the result when the file is
+    absent or lies outside the root.
+  * **root** (*Path*) – Root of the workspace.
+* **Returns:**
+  A SARIF log of one run, holding one result of `job/no-members`.
+* **Return type:**
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="module-stelion.workspace.adapters.comparison_commands"></a>
 

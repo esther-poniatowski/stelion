@@ -1591,6 +1591,34 @@ job declared for some members cannot run on another.
 * **Raises:**
   [**WorkspaceError**](workspace-exceptions.md#stelion.workspace.exceptions.WorkspaceError) – If a name of either filter is unknown, or if no member passes both filters.
 
+<a id="stelion.workspace.application.jobs.check_distinct_logs"></a>
+
+### stelion.workspace.application.jobs.check_distinct_logs(job, members, root)
+
+Refuse a job whose field `log` names one file for two of *members*.
+
+Before the run on a member, the job deletes its log. Therefore, a log shared by two members
+would keep only the log of the later member, and the findings of the earlier member would be
+lost without any report.
+
+* **Parameters:**
+  * **job** ([*JobDefinition*](workspace-domain.md#stelion.workspace.domain.job.JobDefinition)) – Job about to run.
+  * **members** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *,*  *...* *]*) – Members of the run.
+  * **root** (*Path*) – Root of the workspace.
+* **Raises:**
+  [**JobError**](workspace-exceptions.md#stelion.workspace.exceptions.JobError) – If two members share one log.
+
+### Examples
+
+```pycon
+>>> job = JobDefinition("check", ("check",), log="{root}/build/{name}.sarif")
+>>> twins = (ProjectMetadata("alpha", Path("/w/a")), ProjectMetadata("alpha", Path("/w/b")))
+>>> check_distinct_logs(job, twins, Path("/w"))
+Traceback (most recent call last):
+...
+stelion.workspace.exceptions.JobError: Job 'check' names the log /w/build/alpha.sarif for the members /w/a and /w/b; a field such as {path} or {name} must tell them apart.
+```
+
 <a id="module-stelion.workspace.application.comparison"></a>
 
 <a id="comparison"></a>

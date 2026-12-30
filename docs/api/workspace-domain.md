@@ -1167,7 +1167,7 @@ Captured standard error.
 
 <a id="stelion.workspace.domain.bulk.ProjectOutcome"></a>
 
-### *class* stelion.workspace.domain.bulk.ProjectOutcome(project, path, status, detail, error='', run=None)
+### *class* stelion.workspace.domain.bulk.ProjectOutcome(project, path, status, detail, error='', run=None, missing_log=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1208,6 +1208,13 @@ Error message, empty if the operation succeeded.
 #### run *: [CommandRun](#stelion.workspace.domain.bulk.CommandRun) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
 
 The command run or planned on the project, absent for an operation of several commands.
+
+<a id="stelion.workspace.domain.bulk.ProjectOutcome.missing_log"></a>
+
+#### missing_log *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Log that the command had to write and did not write, set only on a failed outcome whose
+program exited with a status of success.
 
 <a id="stelion.workspace.domain.bulk.BulkResult"></a>
 
@@ -1261,7 +1268,9 @@ Domain model of a job: a command of the manifest, run on chosen members of a wor
 
 A job names the command of another tool and the members it runs on, so that the code of Stelion
 names no such tool. Each argument of the command may name the member it runs on through the
-placeholders `{name}`, `{path}` and `{root}`; a literal brace is written twice.
+placeholders `{name}`, `{path}` and `{root}`; a literal brace is written twice. A job may
+also declare the exit statuses by which its command succeeds, and the log that its command writes
+for each member, named through the same placeholders.
 
 <a id="stelion.workspace.domain.job.PLACEHOLDERS"></a>
 
@@ -1271,6 +1280,12 @@ the member name, the member folder and the workspace root.
 
 * **Type:**
   Fields that an argument may name
+
+<a id="stelion.workspace.domain.job.DEFAULT_EXIT_CODES"></a>
+
+### stelion.workspace.domain.job.DEFAULT_EXIT_CODES *= frozenset({0})*
+
+Exit statuses by which the command of a job succeeds when the job declares none.
 
 <a id="stelion.workspace.domain.job.check_arguments"></a>
 
@@ -1295,7 +1310,7 @@ ValueError: Argument '{member}': unknown field 'member'; the fields are name, pa
 
 <a id="stelion.workspace.domain.job.JobDefinition"></a>
 
-### *class* stelion.workspace.domain.job.JobDefinition(name, command, description='', members=<factory>)
+### *class* stelion.workspace.domain.job.JobDefinition(name, command, description='', members=<factory>, exit_codes=frozenset({0}), log=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1325,6 +1340,21 @@ Purpose of the job, shown by `stelion job list`.
 
 Members that the job runs on; every member of the workspace by default.
 
+<a id="stelion.workspace.domain.job.JobDefinition.exit_codes"></a>
+
+#### exit_codes *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[int](https://docs.python.org/3/builtins/functions.html#int)]* *= frozenset({0})*
+
+Exit statuses by which the command succeeds on a member, such as `{0, 1}` for a checker
+that exits 1 when it reports findings.
+
+<a id="stelion.workspace.domain.job.JobDefinition.log"></a>
+
+#### log *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Log that the command writes for each member, which may name the fields of
+[`PLACEHOLDERS`](#stelion.workspace.domain.job.PLACEHOLDERS); a relative path lies in the folder of the member. None when the command
+writes no log that Stelion checks.
+
 <a id="stelion.workspace.domain.job.JobDefinition.arguments_for"></a>
 
 #### arguments_for(member, root)
@@ -1345,6 +1375,31 @@ Return the command with its fields replaced for *member*.
 >>> job = JobDefinition("show", ("echo", "{name}", "{{x}}"))
 >>> job.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
 ('echo', 'alpha', '{x}')
+```
+
+<a id="stelion.workspace.domain.job.JobDefinition.log_for"></a>
+
+#### log_for(member, root)
+
+Return the log that the command writes for *member*, or None when the job declares none.
+
+* **Parameters:**
+  * **member** ([*ProjectMetadata*](#stelion.workspace.domain.project.ProjectMetadata)) – Member that the command runs on.
+  * **root** (*Path*) – Root of the workspace.
+* **Returns:**
+  The log, its fields replaced; a relative log lies in the folder of the member.
+* **Return type:**
+  Path | None
+
+### Examples
+
+```pycon
+>>> job = JobDefinition("check", ("check",), log="{root}/build/{name}.sarif")
+>>> job.log_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+PosixPath('/w/build/alpha.sarif')
+>>> JobDefinition("check", ("check",), log="out.sarif").log_for(
+...     ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
+PosixPath('/w/alpha/out.sarif')
 ```
 
 <a id="module-stelion.workspace.domain.comparison"></a>

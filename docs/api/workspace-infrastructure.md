@@ -1140,18 +1140,24 @@ Concrete bulk operation implementations.
 
 <a id="stelion.workspace.infrastructure.bulk_operations.CommandOperation"></a>
 
-### *class* stelion.workspace.infrastructure.bulk_operations.CommandOperation(label, arguments_for, runner)
+### *class* stelion.workspace.infrastructure.bulk_operations.CommandOperation(label, arguments_for, runner, exit_codes=frozenset({0}), log_for=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Run one command in the folder of each project, without a shell.
 
-The outcome of each project carries the run, with its exit status and its captured output.
+The outcome of each project carries the run, with its exit status and its captured output. The
+command succeeds when its program exits with a status of success and, when the operation
+declares a log for the project, writes that log. Before the run, the operation deletes an
+earlier log and creates the folder of the log, so that a log left by an earlier run never
+counts.
 
 * **Parameters:**
   * **label** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Label of the operation, such as `exec: <command>` or `job: <name>`.
   * **arguments_for** (*Callable* *[* *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *]* *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]* *]*) – Program and arguments to run for a project.
   * **runner** ([*CommandRunner*](workspace-application.md#stelion.workspace.application.protocols.CommandRunner)) – Backend used to invoke processes.
+  * **exit_codes** ([*frozenset*](https://docs.python.org/3/builtins/stdtypes.html#frozenset) *[*[*int*](https://docs.python.org/3/builtins/functions.html#int) *]* *,* *default frozenset* *(* *{0}* *)*) – Exit statuses of success.
+  * **log_for** (*Callable* *[* *[*[*ProjectMetadata*](workspace-domain.md#stelion.workspace.domain.project.ProjectMetadata) *]* *,* *Path* *|* *None* *]*  *|* *None* *,* *default None*) – Log that the command must write for a project, or None when it must write none.
 
 <a id="stelion.workspace.infrastructure.bulk_operations.CommandOperation.label"></a>
 

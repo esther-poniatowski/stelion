@@ -486,7 +486,7 @@ Run the job *name* of the manifest on each of its members that *filter_* selects
 * **Return type:**
   [BulkResult](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)
 * **Raises:**
-  * [**JobError**](workspace-exceptions.md#stelion.workspace.exceptions.JobError) – If the manifest declares no job *name*.
+  * [**JobError**](workspace-exceptions.md#stelion.workspace.exceptions.JobError) – If the manifest declares no job *name*, or if two members share one log.
   * [**WorkspaceError**](workspace-exceptions.md#stelion.workspace.exceptions.WorkspaceError) – If no member of the job passes the filter.
 
 <a id="stelion.workspace.composition.run_bulk_commit"></a>
