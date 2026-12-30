@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from ..domain.bulk import ProjectFilter
 from ..domain.manifest import WorkspaceManifest
 from ..domain.project import ProjectInventory, ProjectMetadata
@@ -72,3 +74,49 @@ def select_job_members(
     if not members:
         raise WorkspaceError(f"No member of job {job.name!r} matches the given filters.")
     return members
+
+
+def check_distinct_logs(
+    job: JobDefinition, members: tuple[ProjectMetadata, ...], root: Path
+) -> None:
+    """Refuse a job whose field ``log`` names one file for two of *members*.
+
+    Before the run on a member, the job deletes its log. Therefore, a log shared by two members
+    would keep only the log of the later member, and the findings of the earlier member would be
+    lost without any report.
+
+    Parameters
+    ----------
+    job : JobDefinition
+        Job about to run.
+    members : tuple[ProjectMetadata, ...]
+        Members of the run.
+    root : Path
+        Root of the workspace.
+
+    Raises
+    ------
+    JobError
+        If two members share one log.
+
+    Examples
+    --------
+    >>> job = JobDefinition("check", ("check",), log="{root}/build/{name}.sarif")
+    >>> twins = (ProjectMetadata("alpha", Path("/w/a")), ProjectMetadata("alpha", Path("/w/b")))
+    >>> check_distinct_logs(job, twins, Path("/w"))
+    Traceback (most recent call last):
+    ...
+    stelion.workspace.exceptions.JobError: Job 'check' names the log /w/build/alpha.sarif for \
+the members /w/a and /w/b; a field such as {path} or {name} must tell them apart.
+    """
+    owners: dict[Path, ProjectMetadata] = {}
+    for member in members:
+        log = job.log_for(member, root)
+        if log is None:
+            return
+        earlier = owners.setdefault(log, member)
+        if earlier is not member:
+            raise JobError(
+                f"Job {job.name!r} names the log {log} for the members {earlier.path} and"
+                f" {member.path}; a field such as {{path}} or {{name}} must tell them apart."
+            )

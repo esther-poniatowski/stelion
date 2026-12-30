@@ -58,6 +58,8 @@ A member succeeds when its program exits with a status of `exit_codes`. When the
 
 Before the run on a member, Stelion deletes its log and creates the folder of the log. Therefore, a log left by an earlier run never counts. When the program succeeds and the log is absent after the run, the member fails. Its record gives the reason `no-log`.
 
+Two members may share a name, such as two packages of one name in different folders. With the field `{name}`, their logs would be one file, and the run on the later member would delete the log of the earlier one. Therefore, Stelion stops the run with status 2 before any command when `log` names one file for two members. The field `{path}`, or a relative log, tells such members apart.
+
 ## Running a Job
 
 ```sh
@@ -70,7 +72,11 @@ The exit status of `stelion job run` states the outcome of the whole run:
 
 - 0: the command succeeds on every member, apart from the skipped members.
 - 1: the command fails on at least one member, or no member is selected.
-- 2: the manifest declares no job of that name, the configuration is invalid, or the options of the report conflict.
+- 2: `stelion job run` stops before any member runs, in four cases:
+  - the manifest declares no job of that name;
+  - the configuration is invalid;
+  - `log` names one file for two members;
+  - two options of the report conflict.
 
 A failure on one member does not stop the run on the others. The exit status of each member is the status of its program. When the program cannot be found, the status is 127. When the program cannot run, the status is 126. A POSIX (Portable Operating System Interface) shell gives the same two statuses.
 

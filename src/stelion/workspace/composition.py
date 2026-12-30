@@ -42,7 +42,7 @@ from .application.protocols import (
 from .application.providers import ProviderSelector
 from .application.registration import execute_registration
 from .application.sync import execute_sync, plan_sync, resolve_submodule_targets
-from .application.jobs import find_job, select_job_members
+from .application.jobs import check_distinct_logs, find_job, select_job_members
 from .domain.bulk import BulkResult, CommandRun, ProjectFilter
 from .domain.dependency import DependencyGraph
 from .domain.environment import EnvironmentSpec
@@ -838,13 +838,14 @@ def run_job(
     Raises
     ------
     JobError
-        If the manifest declares no job *name*.
+        If the manifest declares no job *name*, or if two members share one log.
     WorkspaceError
         If no member of the job passes the filter.
     """
     job = find_job(ctx.manifest, name)
     members = select_job_members(ctx.inventory, job, filter_ or ProjectFilter())
     root = ctx.manifest.manifest_dir
+    check_distinct_logs(job, members, root)
     operation = CommandOperation(
         f"job: {job.name}",
         lambda member: job.arguments_for(member, root),

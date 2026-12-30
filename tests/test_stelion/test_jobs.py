@@ -328,6 +328,28 @@ def test_a_relative_log_lies_in_the_folder_of_the_member(tmp_path: Path) -> None
     assert (root / "projects" / "alpha" / "out" / "log.sarif").is_file()
 
 
+def test_a_log_shared_by_two_members_stops_the_run_with_status_2(tmp_path: Path) -> None:
+    """Two members whose packages share one name would write one log, so the run stops before
+    any command, and a log keyed by the folder of the member tells them apart."""
+    marker = tmp_path / "ran"
+    command = [sys.executable, "-c", f"open({str(marker)!r}, 'w').close()"]
+    jobs = {
+        "by-name": {"command": command, "log": "{root}/build/{name}.sarif"},
+        "by-folder": {"command": [*command, "{path}"], "log": "log.sarif", "exit_codes": [0]},
+    }
+    root = _workspace(tmp_path, jobs)
+    (root / "projects" / "beta" / "pyproject.toml").write_text(
+        "[project]\nname = 'alpha'\nversion = '0.1.0'\n", encoding="utf-8"
+    )
+
+    result = _run(root, "run", "by-name")
+
+    assert result.exit_code == 2
+    assert "names the log" in result.output
+    assert not marker.exists()
+    assert _run(root, "run", "by-folder", "--dry-run").exit_code == 0
+
+
 # --- SARIF report ---------------------------------------------------------------------------------
 
 
