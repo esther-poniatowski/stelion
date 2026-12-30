@@ -389,11 +389,11 @@ def test_the_sarif_report_holds_one_result_per_member_that_did_not_succeed(
     assert run["tool"]["driver"]["name"] == "stelion"
     assert [
         (r["ruleId"], r["locations"][0]["logicalLocations"][0]["name"]) for r in run["results"]
-    ] == [("member/failed", "path:projects/beta/")]
+    ] == [("target/failed", "path:projects/beta/")]
     assert "exited with status 3" in run["results"][0]["message"]["text"]
     assert logged.exit_code == 1
     results = json.loads(logged.stdout)["runs"][0]["results"]
-    assert [r["ruleId"] for r in results] == ["member/no-log", "member/no-log"]
+    assert [r["ruleId"] for r in results] == ["target/no-log", "target/no-log"]
 
 
 def test_a_job_without_members_reports_at_the_manifest(tmp_path: Path) -> None:

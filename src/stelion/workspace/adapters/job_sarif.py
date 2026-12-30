@@ -4,7 +4,8 @@ succeed.
 The report follows the findings profile of Elenchos, so that a gate reads it beside the logs that
 the command of the job writes for each member. A member is located by its folder relative to the
 root of the workspace, ``path:<folder>/``; a member outside the root is located by its name,
-``id:<name>``. Every result has the level ``error``.
+``id:<name>``. Every result has the level ``error``. The rules on a member take the namespace
+``target/``, which the profile reserves for a target that a producer could not analyze.
 """
 
 from __future__ import annotations
@@ -27,13 +28,13 @@ SARIF_SCHEMA = (
 TOOL = "stelion"
 """Name of the driver of the run."""
 
-MEMBER_SKIPPED = "member/skipped"
+MEMBER_SKIPPED = "target/skipped"
 """Rule: the job did not run on a member, such as a submodule without checkout."""
 
-MEMBER_FAILED = "member/failed"
+MEMBER_FAILED = "target/failed"
 """Rule: the command of the job exited on a member with a status outside its exit statuses."""
 
-MEMBER_NO_LOG = "member/no-log"
+MEMBER_NO_LOG = "target/no-log"
 """Rule: the command of the job succeeded on a member, but wrote no log at the declared place."""
 
 JOB_NO_MEMBERS = "job/no-members"
@@ -64,8 +65,8 @@ def sarif_report(result: BulkResult, root: Path) -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        A SARIF log of one run, holding a result of ``member/skipped``, ``member/failed`` or
-        ``member/no-log`` for each member that did not succeed.
+        A SARIF log of one run, holding a result of ``target/skipped``, ``target/failed`` or
+        ``target/no-log`` for each member that did not succeed.
     """
     results = [
         _member_result(outcome, root)

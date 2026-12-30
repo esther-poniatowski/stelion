@@ -100,10 +100,12 @@ With `--format sarif`, the report is one Static Analysis Results Interchange For
 
 | Rule | Case | Location |
 | --- | --- | --- |
-| `member/skipped` | The job did not run on the member, such as a submodule without checkout. | The folder of the member |
-| `member/failed` | The program exited with a status outside `exit_codes`. | The folder of the member |
-| `member/no-log` | The program succeeded, but wrote no log at the place of `log`. | The folder of the member |
+| `target/skipped` | The job did not run on the member, such as a submodule without checkout. | The folder of the member |
+| `target/failed` | The program exited with a status outside `exit_codes`. | The folder of the member |
+| `target/no-log` | The program succeeded, but wrote no log at the place of `log`. | The folder of the member |
 | `job/no-members` | No member of the job passes the filters of the command line. | The configuration file |
+
+The first three rules report a member left unanalyzed by the job. The [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md#41-ruleid) reserves their namespace `target/` for such results, so a gate selects them by the prefix `target/`. The other members keep their results.
 
 A folder is located relative to the root of the workspace, such as `path:projects/alpha/`. A member outside the root is located by its name, such as `id:alpha`. A dry run plans the commands and gives no findings. Therefore, `--dry-run` with the format `sarif` stops the command with status 2.
 

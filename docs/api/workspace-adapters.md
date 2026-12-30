@@ -210,7 +210,8 @@ succeed.
 The report follows the findings profile of Elenchos, so that a gate reads it beside the logs that
 the command of the job writes for each member. A member is located by its folder relative to the
 root of the workspace, `path:<folder>/`; a member outside the root is located by its name,
-`id:<name>`. Every result has the level `error`.
+`id:<name>`. Every result has the level `error`. The rules on a member take the namespace
+`target/`, which the profile reserves for a target that a producer could not analyze.
 
 <a id="stelion.workspace.adapters.job_sarif.SARIF_VERSION"></a>
 
@@ -232,7 +233,7 @@ Name of the driver of the run.
 
 <a id="stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED"></a>
 
-### stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED *= 'member/skipped'*
+### stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED *= 'target/skipped'*
 
 the job did not run on a member, such as a submodule without checkout.
 
@@ -241,7 +242,7 @@ the job did not run on a member, such as a submodule without checkout.
 
 <a id="stelion.workspace.adapters.job_sarif.MEMBER_FAILED"></a>
 
-### stelion.workspace.adapters.job_sarif.MEMBER_FAILED *= 'member/failed'*
+### stelion.workspace.adapters.job_sarif.MEMBER_FAILED *= 'target/failed'*
 
 the command of the job exited on a member with a status outside its exit statuses.
 
@@ -250,7 +251,7 @@ the command of the job exited on a member with a status outside its exit statuse
 
 <a id="stelion.workspace.adapters.job_sarif.MEMBER_NO_LOG"></a>
 
-### stelion.workspace.adapters.job_sarif.MEMBER_NO_LOG *= 'member/no-log'*
+### stelion.workspace.adapters.job_sarif.MEMBER_NO_LOG *= 'target/no-log'*
 
 the command of the job succeeded on a member, but wrote no log at the declared place.
 
@@ -268,7 +269,7 @@ no member of the job passes the filters of the command line.
 
 <a id="stelion.workspace.adapters.job_sarif.RULES"></a>
 
-### stelion.workspace.adapters.job_sarif.RULES *= {'job/no-members': 'No member of the job passes the filters of the command line.', 'member/failed': 'The command of the job exited on a member with a status of failure.', 'member/no-log': 'The command of the job wrote no log for a member at the declared place.', 'member/skipped': 'The job did not run on a member, such as a submodule without checkout.'}*
+### stelion.workspace.adapters.job_sarif.RULES *= {'job/no-members': 'No member of the job passes the filters of the command line.', 'target/failed': 'The command of the job exited on a member with a status of failure.', 'target/no-log': 'The command of the job wrote no log for a member at the declared place.', 'target/skipped': 'The job did not run on a member, such as a submodule without checkout.'}*
 
 Short description of each rule, written in the descriptors of the driver.
 
@@ -288,8 +289,8 @@ Return the SARIF log of a run of a job: one result per member that did not succe
   * **result** ([*BulkResult*](workspace-domain.md#stelion.workspace.domain.bulk.BulkResult)) – Outcomes of the job, which ran without `--dry-run`.
   * **root** (*Path*) – Root of the workspace, against which the folders of the members are located.
 * **Returns:**
-  A SARIF log of one run, holding a result of `member/skipped`, `member/failed` or
-  `member/no-log` for each member that did not succeed.
+  A SARIF log of one run, holding a result of `target/skipped`, `target/failed` or
+  `target/no-log` for each member that did not succeed.
 * **Return type:**
   [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 

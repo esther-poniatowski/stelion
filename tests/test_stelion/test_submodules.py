@@ -120,7 +120,7 @@ def test_the_patterns_read_back_unchanged(tmp_path: Path) -> None:
 
 
 def test_the_sarif_report_of_a_job_names_a_member_without_checkout(tmp_path: Path) -> None:
-    """A submodule without checkout is reported as `member/skipped` at its folder."""
+    """A submodule without checkout is reported as `target/skipped` at its folder."""
     root = _root(tmp_path, {"submodules": ["projects/*"]})
 
     result = runner.invoke(app, ["job", "run", "probe", "--format", "sarif", "--root", str(root)])
@@ -132,7 +132,7 @@ def test_the_sarif_report_of_a_job_names_a_member_without_checkout(tmp_path: Pat
         for r in run["results"]
     ] == [
         (
-            "member/skipped",
+            "target/skipped",
             "path:projects/gamma/",
             "member gamma: uninitialized-project: no checkout",
         )
