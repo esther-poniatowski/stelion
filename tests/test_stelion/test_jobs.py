@@ -13,10 +13,11 @@ from typing import Any
 
 import pytest
 import yaml
-from elenchos_profile import log_text, violations
+from elenchos_profile import Finding, build_log, log_text, violations
 from typer.testing import CliRunner
 
 from stelion.cli import app
+from stelion.workspace.adapters.job_sarif import MEMBER_FAILED, TOOL
 from stelion.workspace.domain.bulk import ProjectFilter
 from stelion.workspace.domain.job import JobDefinition
 from stelion.workspace.exceptions import ManifestValidationError
@@ -385,7 +386,6 @@ def test_the_sarif_report_holds_one_result_per_member_that_did_not_succeed(
     assert probe.exit_code == 1
     report = json.loads(output.read_text(encoding="utf-8"))
     assert not _violations(report)
-    assert output.read_bytes() == log_text(report).encode("utf-8")
     (run,) = report["runs"]
     assert run["tool"]["driver"]["name"] == "stelion"
     assert [
@@ -419,12 +419,19 @@ def test_the_sarif_report_escapes_the_folder_of_a_member(tmp_path: Path) -> None
     job = {"command": [sys.executable, "-c", "import sys; sys.exit(3)"]}
     root = _workspace(tmp_path, {"probe": job}, members=("b%#c@d",))
 
+    output = root / "build" / "probe.sarif"
     result = _run(root, "run", "probe", "--format", "sarif")
+    written = _run(root, "run", "probe", "--format", "sarif", "--output", str(output))
 
-    assert result.exit_code == 1
+    assert result.exit_code == written.exit_code == 1
     report = json.loads(result.stdout)
     assert not _violations(report)
-    assert result.stdout == log_text(report)
+    # The expected text comes from the writer: a text read back from the report would keep any
+    # order of its members.
+    message = "member b%#c@d: the command exited with status 3"
+    expected = log_text(build_log(TOOL, [Finding(MEMBER_FAILED, message, "path:projects/b%#c@d/")]))
+    assert result.stdout == expected
+    assert output.read_bytes() == expected.encode("utf-8")
     (location,) = report["runs"][0]["results"][0]["locations"]
     assert location["logicalLocations"] == [{"name": "path:projects/b%25%23c@d/"}]
     assert location["physicalLocation"]["artifactLocation"]["uri"] == "projects/b%25%23c@d/"
