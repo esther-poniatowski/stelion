@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 import typer
+from elenchos_profile import log_text
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
@@ -94,27 +95,32 @@ def job_run(
         errors.print(f"[red]Error:[/red] {escape(str(exc))}")
         if output_format == "sarif":
             report = no_members_report(name, str(exc), location.settings_path, location.root)
-            _write_report(report, output)
+            _write_report(log_text(report), output)
         raise typer.Exit(1) from exc
     if output_format == "json":
-        _write_report(_result_to_dict(name, result, dry_run), output)
+        record = _result_to_dict(name, result, dry_run)
+        _write_report(json.dumps(record, indent=2, ensure_ascii=False) + "\n", output)
     elif output_format == "sarif":
-        _write_report(sarif_report(result, location.root), output)
+        _write_report(log_text(sarif_report(result, location.root)), output)
     else:
         _print_run(result, dry_run)
     if result.has_errors:
         raise typer.Exit(1)
 
 
-def _write_report(report: dict[str, Any], output: Path | None) -> None:
-    """Write a report as JSON to *output*, creating its folder, or to the standard output."""
-    text = json.dumps(report, indent=2, ensure_ascii=False)
+def _write_report(text: str, output: Path | None) -> None:
+    """Write the text of a report, ending with a newline, to *output* or to the standard output.
+
+    The folder of *output* is created when it is absent. A SARIF report takes the canonical text of
+    the findings profile, which ``log_text`` returns, so that two runs on unchanged members write
+    the same bytes.
+    """
     if output is None:
-        typer.echo(text)
+        typer.echo(text, nl=False)
         return
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(text + "\n", encoding="utf-8")
+        output.write_bytes(text.encode("utf-8"))
     except OSError as exc:
         raise stop_with_usage_error(f"Cannot write the report {output}: {exc}") from exc
 

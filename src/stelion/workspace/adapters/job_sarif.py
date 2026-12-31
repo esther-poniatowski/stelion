@@ -2,31 +2,23 @@
 succeed.
 
 The report follows the findings profile of Elenchos, so that a gate reads it beside the logs that
-the command of the job writes for each member. A member is located by its folder relative to the
-root of the workspace, ``path:<folder>/``; a member outside the root is located by its name,
-``id:<name>``. Every result has the level ``error``. The rules on a member take the namespace
-``target/``, which the profile reserves for a target that a producer could not analyze.
+the command of the job writes for each member. The writer of ``elenchos_profile`` builds the log in
+the canonical form of the profile, from the rules below and one finding per member. A member is
+located by its folder relative to the root of the workspace, ``path:<folder>/``; a member outside
+the root is located by its name, ``id:<name>``. Every result has the level ``error``. The rules on a
+member take the namespace ``target/``, which the profile reserves for a target that a producer could
+not analyze.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+
+from elenchos_profile import Finding, Rule, Tool, build_log
 
 from ... import __version__
 from ..domain.bulk import BulkResult, OutcomeStatus, ProjectOutcome
-
-SARIF_VERSION = "2.1.0"
-"""Version of SARIF written by the report."""
-
-SARIF_SCHEMA = (
-    "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
-)
-"""Schema URI of SARIF 2.1.0 errata 01, written in ``$schema``."""
-
-TOOL = "stelion"
-"""Name of the driver of the run."""
 
 MEMBER_SKIPPED = "target/skipped"
 """Rule: the job did not run on a member, such as a submodule without checkout."""
@@ -40,16 +32,38 @@ MEMBER_NO_LOG = "target/no-log"
 JOB_NO_MEMBERS = "job/no-members"
 """Rule: no member of the job passes the filters of the command line."""
 
-RULES = {
-    MEMBER_SKIPPED: "The job did not run on a member, such as a submodule without checkout.",
-    MEMBER_FAILED: "The command of the job exited on a member with a status of failure.",
-    MEMBER_NO_LOG: "The command of the job wrote no log for a member at the declared place.",
-    JOB_NO_MEMBERS: "No member of the job passes the filters of the command line.",
-}
-"""Short description of each rule, written in the descriptors of the driver."""
+TOOL = Tool(
+    name="stelion",
+    version=__version__,
+    rules=[
+        Rule(
+            MEMBER_SKIPPED,
+            "The job did not run on a member, such as a submodule without checkout.",
+            "error",
+        ),
+        Rule(
+            MEMBER_FAILED,
+            "The command of the job exited on a member with a status of failure.",
+            "error",
+        ),
+        Rule(
+            MEMBER_NO_LOG,
+            "The command of the job wrote no log for a member at the declared place.",
+            "error",
+        ),
+        Rule(
+            JOB_NO_MEMBERS,
+            "No member of the job passes the filters of the command line.",
+            "error",
+        ),
+    ],
+)
+"""The driver of the report, with the level and the short description of each of its rules.
 
-LEVEL = "error"
-"""Level of every result."""
+The value holds the version of the installed package, so the API pages leave it out.
+
+:meta hide-value:
+"""
 
 
 def sarif_report(result: BulkResult, root: Path) -> dict[str, Any]:
@@ -68,12 +82,12 @@ def sarif_report(result: BulkResult, root: Path) -> dict[str, Any]:
         A SARIF log of one run, holding a result of ``target/skipped``, ``target/failed`` or
         ``target/no-log`` for each member that did not succeed.
     """
-    results = [
-        _member_result(outcome, root)
+    findings = [
+        _member_finding(outcome, root)
         for outcome in result.outcomes
         if outcome.status != OutcomeStatus.SUCCESS
     ]
-    return _log(results)
+    return build_log(TOOL, findings)
 
 
 def no_members_report(job: str, message: str, manifest: Path | None, root: Path) -> dict[str, Any]:
@@ -100,17 +114,17 @@ def no_members_report(job: str, message: str, manifest: Path | None, root: Path)
     place = None if manifest is None else manifest.resolve()
     inside = place is not None and place.is_relative_to(base)
     resource = place.relative_to(base).as_posix() if place is not None and inside else "./"
-    text = f"job {job}: {message}"
-    return _log([_result(JOB_NO_MEMBERS, text, f"path:{resource}", resource)])
+    finding = Finding(JOB_NO_MEMBERS, f"job {job}: {message}", f"path:{resource}")
+    return build_log(TOOL, [finding])
 
 
-def _member_result(outcome: ProjectOutcome, root: Path) -> dict[str, Any]:
-    """Return the result of one member that did not succeed."""
-    resource, uri = _member_location(outcome.path, outcome.project, root)
+def _member_finding(outcome: ProjectOutcome, root: Path) -> Finding:
+    """Return the finding of one member that did not succeed."""
+    resource = _member_resource(outcome.path, outcome.project, root)
     if outcome.status == OutcomeStatus.SKIPPED:
-        return _result(MEMBER_SKIPPED, f"member {outcome.project}: {outcome.detail}", resource, uri)
+        return Finding(MEMBER_SKIPPED, f"member {outcome.project}: {outcome.detail}", resource)
     if outcome.missing_log is not None:
-        return _result(MEMBER_NO_LOG, f"member {outcome.project}: {outcome.detail}", resource, uri)
+        return Finding(MEMBER_NO_LOG, f"member {outcome.project}: {outcome.detail}", resource)
     run = outcome.run
     if run is None or run.exit_status is None:
         text = f"member {outcome.project}: {outcome.error or outcome.detail}"
@@ -118,61 +132,23 @@ def _member_result(outcome: ProjectOutcome, root: Path) -> dict[str, Any]:
         lines = [line.strip() for line in outcome.error.splitlines() if line.strip()]
         tail = f": {lines[-1]}" if lines else ""
         text = f"member {outcome.project}: the command exited with status {run.exit_status}{tail}"
-    return _result(MEMBER_FAILED, text, resource, uri)
+    return Finding(MEMBER_FAILED, text, resource)
 
 
-def _member_location(path: Path, name: str, root: Path) -> tuple[str, str | None]:
-    """Return the resource of a member and the URI of its folder, None outside the root.
+def _member_resource(path: Path, name: str, root: Path) -> str:
+    """Return the resource of a member: its folder under the root, or its name outside the root.
 
     Examples
     --------
-    >>> _member_location(Path("/w/projects/a"), "a", Path("/w"))
-    ('path:projects/a/', 'projects/a/')
-    >>> _member_location(Path("/w"), "w", Path("/w"))
-    ('path:./', './')
-    >>> _member_location(Path("/elsewhere/b"), "b", Path("/w"))
-    ('id:b', None)
+    >>> _member_resource(Path("/w/projects/a"), "a", Path("/w"))
+    'path:projects/a/'
+    >>> _member_resource(Path("/w"), "w", Path("/w"))
+    'path:./'
+    >>> _member_resource(Path("/elsewhere/b"), "b", Path("/w"))
+    'id:b'
     """
     resolved, base = path.resolve(), root.resolve()
     if not resolved.is_relative_to(base):
-        return f"id:{name}", None
+        return f"id:{name}"
     relative = resolved.relative_to(base).as_posix()
-    uri = "./" if relative == "." else f"{relative}/"
-    return f"path:{uri}", uri
-
-
-def _result(rule_id: str, text: str, resource: str, uri: str | None) -> dict[str, Any]:
-    """Return one result of the profile at a resource, with the URI of its file or folder."""
-    location: dict[str, Any] = {"logicalLocations": [{"name": resource}]}
-    if uri is not None:
-        artifact = {"uri": quote(uri), "uriBaseId": "SRCROOT"}
-        location["physicalLocation"] = {"artifactLocation": artifact}
-    return {
-        "ruleId": rule_id,
-        "level": LEVEL,
-        "message": {"text": text},
-        "locations": [location],
-    }
-
-
-def _log(results: list[dict[str, Any]]) -> dict[str, Any]:
-    """Return a SARIF log of one complete run of the driver, holding *results*."""
-    driver = {
-        "name": TOOL,
-        "version": __version__,
-        "rules": [
-            {
-                "id": rule_id,
-                "shortDescription": {"text": text},
-                "defaultConfiguration": {"level": LEVEL},
-            }
-            for rule_id, text in RULES.items()
-        ],
-    }
-    run = {
-        "tool": {"driver": driver},
-        "columnKind": "unicodeCodePoints",
-        "invocations": [{"executionSuccessful": True}],
-        "results": results,
-    }
-    return {"$schema": SARIF_SCHEMA, "version": SARIF_VERSION, "runs": [run]}
+    return "path:./" if relative == "." else f"path:{relative}/"

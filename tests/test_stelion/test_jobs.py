@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 import yaml
+from elenchos_profile import log_text, violations
 from typer.testing import CliRunner
 
 from stelion.cli import app
@@ -355,8 +356,7 @@ def test_a_log_shared_by_two_members_stops_the_run_with_status_2(tmp_path: Path)
 
 def _violations(log: dict[str, Any]) -> list[Any]:
     """Return the breaches of the findings profile of Elenchos by *log*."""
-    profile = pytest.importorskip("elenchos.profile")
-    return list(profile.violations(log))
+    return list(violations(log))
 
 
 def test_the_sarif_report_holds_one_result_per_member_that_did_not_succeed(
@@ -385,6 +385,7 @@ def test_the_sarif_report_holds_one_result_per_member_that_did_not_succeed(
     assert probe.exit_code == 1
     report = json.loads(output.read_text(encoding="utf-8"))
     assert not _violations(report)
+    assert output.read_bytes() == log_text(report).encode("utf-8")
     (run,) = report["runs"]
     assert run["tool"]["driver"]["name"] == "stelion"
     assert [
@@ -409,6 +410,24 @@ def test_a_job_without_members_reports_at_the_manifest(tmp_path: Path) -> None:
     (outcome,) = report["runs"][0]["results"]
     assert outcome["ruleId"] == "job/no-members"
     assert outcome["locations"][0]["logicalLocations"][0]["name"] == "path:stelion.yml"
+
+
+def test_the_sarif_report_escapes_the_folder_of_a_member(tmp_path: Path) -> None:
+    """A folder holding `%` and `#` keeps one resource: the name of its logical location writes
+    them `%25` and `%23`, its URI percent-encodes them and keeps `@`, and the report takes the
+    canonical text."""
+    job = {"command": [sys.executable, "-c", "import sys; sys.exit(3)"]}
+    root = _workspace(tmp_path, {"probe": job}, members=("b%#c@d",))
+
+    result = _run(root, "run", "probe", "--format", "sarif")
+
+    assert result.exit_code == 1
+    report = json.loads(result.stdout)
+    assert not _violations(report)
+    assert result.stdout == log_text(report)
+    (location,) = report["runs"][0]["results"][0]["locations"]
+    assert location["logicalLocations"] == [{"name": "path:projects/b%25%23c@d/"}]
+    assert location["physicalLocation"]["artifactLocation"]["uri"] == "projects/b%25%23c@d/"
 
 
 @pytest.mark.parametrize(

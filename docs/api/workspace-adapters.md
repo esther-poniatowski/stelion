@@ -208,28 +208,12 @@ SARIF report of a run of a job: one run of driver `stelion`, one result per memb
 succeed.
 
 The report follows the findings profile of Elenchos, so that a gate reads it beside the logs that
-the command of the job writes for each member. A member is located by its folder relative to the
-root of the workspace, `path:<folder>/`; a member outside the root is located by its name,
-`id:<name>`. Every result has the level `error`. The rules on a member take the namespace
-`target/`, which the profile reserves for a target that a producer could not analyze.
-
-<a id="stelion.workspace.adapters.job_sarif.SARIF_VERSION"></a>
-
-### stelion.workspace.adapters.job_sarif.SARIF_VERSION *= '2.1.0'*
-
-Version of SARIF written by the report.
-
-<a id="stelion.workspace.adapters.job_sarif.SARIF_SCHEMA"></a>
-
-### stelion.workspace.adapters.job_sarif.SARIF_SCHEMA *= 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json'*
-
-Schema URI of SARIF 2.1.0 errata 01, written in `$schema`.
-
-<a id="stelion.workspace.adapters.job_sarif.TOOL"></a>
-
-### stelion.workspace.adapters.job_sarif.TOOL *= 'stelion'*
-
-Name of the driver of the run.
+the command of the job writes for each member. The writer of `elenchos_profile` builds the log in
+the canonical form of the profile, from the rules below and one finding per member. A member is
+located by its folder relative to the root of the workspace, `path:<folder>/`; a member outside
+the root is located by its name, `id:<name>`. Every result has the level `error`. The rules on a
+member take the namespace `target/`, which the profile reserves for a target that a producer could
+not analyze.
 
 <a id="stelion.workspace.adapters.job_sarif.MEMBER_SKIPPED"></a>
 
@@ -267,17 +251,13 @@ no member of the job passes the filters of the command line.
 * **Type:**
   Rule
 
-<a id="stelion.workspace.adapters.job_sarif.RULES"></a>
+<a id="stelion.workspace.adapters.job_sarif.TOOL"></a>
 
-### stelion.workspace.adapters.job_sarif.RULES *= {'job/no-members': 'No member of the job passes the filters of the command line.', 'target/failed': 'The command of the job exited on a member with a status of failure.', 'target/no-log': 'The command of the job wrote no log for a member at the declared place.', 'target/skipped': 'The job did not run on a member, such as a submodule without checkout.'}*
+### stelion.workspace.adapters.job_sarif.TOOL
 
-Short description of each rule, written in the descriptors of the driver.
+The driver of the report, with the level and the short description of each of its rules.
 
-<a id="stelion.workspace.adapters.job_sarif.LEVEL"></a>
-
-### stelion.workspace.adapters.job_sarif.LEVEL *= 'error'*
-
-Level of every result.
+The value holds the version of the installed package, so the API pages leave it out.
 
 <a id="stelion.workspace.adapters.job_sarif.sarif_report"></a>
 

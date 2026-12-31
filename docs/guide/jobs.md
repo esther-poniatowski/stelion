@@ -107,7 +107,7 @@ With `--format sarif`, the report is one Static Analysis Results Interchange For
 
 The first three rules report a member left unanalyzed by the job. The [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md#41-ruleid) reserves their namespace `target/` for such results, so a gate selects them by the prefix `target/`. The other members keep their results.
 
-A folder is located relative to the root of the workspace, such as `path:projects/alpha/`. A member outside the root is located by its name, such as `id:alpha`. A dry run plans the commands and gives no findings. Therefore, `--dry-run` with the format `sarif` stops the command with status 2.
+A folder is located relative to the root of the workspace, such as `path:projects/alpha/`. A member outside the root is located by its name, such as `id:alpha`. In these names, Stelion writes a `%` of a folder as `%25` and a `#` as `%23`. The [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md#45-logical-location-resource-and-locus) requires both escapes. The package `elenchos-profile` writes the log in the canonical form of the profile. Hence two runs on unchanged members write the same bytes. A dry run plans the commands and gives no findings. Therefore, `--dry-run` with the format `sarif` stops the command with status 2.
 
 The option `--output PATH` writes the report of format `json` or `sarif` to a file. Stelion creates the folder of that file when it is absent. Then, a gate can read the report of the job beside the logs of the members. The text report has no such option.
 

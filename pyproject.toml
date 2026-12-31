@@ -38,6 +38,8 @@ dependencies = [
     "rich",              # Improved CLI output formatting
     # The root of a workspace and the places of stelion.yml are located by Hodegos.
     "hodegos>=0.1,<1",
+    # The SARIF report of a job is built and written by the writer of the findings profile.
+    "elenchos-profile>=0.3,<1",
 ]
 
 [project.optional-dependencies]

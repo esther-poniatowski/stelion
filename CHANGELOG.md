@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- The report `stelion job run --format sarif` writes the characters `%` and `#` of the folder of a member as `%25` and `%23` in the name that locates the member. Before, a folder holding either character broke the findings profile, and a gate refused the whole log.
 - A submodule checkout counts as a Git repository, although its `.git` is a file.
 - The table of a bulk command keeps the brackets of a captured output. Before, Rich read a text such as `[x]` as markup and dropped it.
 - When the program of a bulk operation cannot be found, the operation fails on that project with status 127. When the program cannot run, the status is 126. Before, the error stopped the command.
@@ -34,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- The writer of the package `elenchos-profile` builds the report `stelion job run --format sarif`, and Stelion requires that package. The report takes the canonical form of the findings profile. Hence the driver declares `isComprehensive`, a run without results omits `columnKind`, and the URI of a folder leaves `@` and the sub-delimiters unencoded.
 - **Breaking.** The providers read no description. The registry shows only the description that the description job prints, and omits it without that job. Before, the registry showed the `description` of `pyproject.toml`, else the first line of the README.
 - **Breaking.** The statuses `missing_pyproject` and `invalid_pyproject` of the registry become `missing_metadata` and `invalid_metadata`, for every provider. The registry omits an absent version instead of writing `0.0.0` or `<missing-pyproject>`.
 - **Breaking.** The default of `discovery.markers` becomes empty. Then a folder is a member when a provider recognizes it. A manifest that sets markers keeps its members.

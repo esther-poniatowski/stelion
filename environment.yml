@@ -34,4 +34,6 @@ dependencies:
       # Sibling tools, in the ranges of pyproject.toml, pinned at exact commits.
       # The root of a workspace and the places of stelion.yml are located by Hodegos.
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+      # The SARIF report of a job is built and written by the writer of the findings profile.
+      - elenchos-profile @ git+https://github.com/esther-poniatowski/elenchos.git@b4dce7bf2a4b2c78103cf19696597565170ac784#subdirectory=packages/profile-python
 variables:
