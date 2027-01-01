@@ -90,7 +90,7 @@ Three statuses are possible:
 | **skipped** | The operation was not applicable (no git repo, clean working tree, or dry-run mode). |
 | **failed** | The operation executed but returned a non-zero exit code. The error message is shown in the detail column. |
 
-Submodules without a checkout are skipped. An empty set of projects or a failed command gives status 1. Otherwise, the command exits with status 0.
+Submodules without a checkout are skipped. An unknown project name, an empty set of projects or a failed command gives status 1, and a configuration error gives status 2. Otherwise, the command exits with status 0.
 
 ## Error Handling
 

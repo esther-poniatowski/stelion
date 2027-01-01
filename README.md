@@ -21,9 +21,9 @@ Coordinates projects of any kind within a shared workspace.
 
 ## Overview
 
-The members of a workspace are discovered by Stelion, which coordinates operations across them. The members, their readers, the files to generate and the jobs to run are selected in the file `stelion.yml`.
+The members of a workspace are discovered by Stelion, which coordinates operations across them. The selection of the members, their readers, the generated files and the jobs are configured in the file `stelion.yml`.
 
-A layout check can be run on every selected repository by a job. The rules of the check are owned by Architekta, whereas the selection of the members and the report of their outcomes belong to Stelion. Under the approved plan, templates will be rendered and updated by Copier. With the current command `workspace new`, a project is created from a local template and must be registered in a separate step. [Repository roles](docs/adr/repository-roles.md)
+A layout check can be run on every selected repository by a job. The rules of the check are owned by Architekta, whereas the selection of the members and the report of their outcomes belong to Stelion. Under the approved plan, templates will be rendered and updated by Copier. With the current command `workspace new`, a project is created from a local template, and the workspace files must be regenerated in a separate step. [Repository roles](docs/adr/repository-roles.md)
 
 ---
 
@@ -80,7 +80,7 @@ A layout check can be run on every selected repository by a job. The rules of th
 
 ## Quick Start
 
-Initialize a workspace in a directory containing sibling projects:
+Initialize a workspace in a directory placed beside the projects:
 
 ```sh
 cd dev/

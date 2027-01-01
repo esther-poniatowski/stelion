@@ -53,7 +53,7 @@ To include the new project in the generated files, register its directory. The e
 stelion workspace register ../myproject
 ```
 
-To check for drift, run the status command. Status 1 indicates at least one stale or missing artifact.
+To check for drift, run the status command. Status 1 indicates at least one stale or missing artifact, or a failed check.
 
 ```sh
 stelion workspace status

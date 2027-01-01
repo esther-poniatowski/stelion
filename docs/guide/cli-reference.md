@@ -58,7 +58,7 @@ stelion workspace render-manifest OVERLAY [--output/-o PATH] [--root/-r PATH] [-
 
 ### `stelion workspace init`
 
-Initialize or regenerate a workspace. Without a configuration file, the file `stelion.yml` is written at the root, with auto-discovered projects and consumer-agnostic defaults. With a configuration file, all workspace artifacts are generated.
+Initialize or regenerate a workspace. Without a configuration file, the file `stelion.yml` is written at the root with consumer-agnostic defaults, and the names of the discovered projects are printed. With a configuration file, all workspace artifacts are generated.
 
 ```sh
 stelion workspace init [--root/-r PATH] [--config/-c PATH] [--dry-run]
@@ -91,11 +91,11 @@ stelion workspace new <name> "<description>" [--root/-r PATH] [--config/-c PATH]
 | `--no-git` | Skip `git init`. | Off |
 | `--dry-run` | Show the target folder without writing. | Off |
 
-The project name must start with a lowercase letter and continue with lowercase letters, digits or underscores. An existing template directory must be given under the key `template.source`, and the target must not exist. After creating the project, regenerate the workspace files with the command `stelion workspace register`, applied to the new directory.
+The project name must start with a lowercase letter and continue with lowercase letters, digits or underscores. An existing template directory must be given under the key `template.source`, and the target must not exist. After creating the project, regenerate the workspace files with the command `stelion workspace register`, applied to the new directory, or with the command `stelion workspace sync`.
 
 ### `stelion workspace register`
 
-Register an existing project and regenerate workspace artifacts. A project outside the scan roots needs an entry under the key `discovery.extra_paths`. This entry is added by the command after a confirmation. The manifest is then rewritten in its canonical form, and its comments are lost. To authorize the rewrite in advance, use the option `--yes`. Without a terminal and without the option `--yes`, the command exits with status 2.
+Register an existing project and regenerate workspace artifacts. A project that is not found by the discovery needs an entry under the key `discovery.extra_paths`. This entry is added by the command after a confirmation. The manifest is then rewritten in its canonical form, and its comments are lost. To authorize the rewrite in advance, use the option `--yes`. When the confirmation is required, the command exits with status 2 without a terminal and without the option `--yes`.
 
 ```sh
 stelion workspace register <path> [--root/-r PATH] [--config/-c PATH] [--yes]

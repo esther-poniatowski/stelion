@@ -18,7 +18,7 @@ stelion compare tree [--subtree PATH] [--include GLOB] [--exclude-pattern GLOB] 
 | `--include GLOB` | Comma-separated glob patterns for files to include (e.g. `*.py,*.toml`) |
 | `--exclude-pattern GLOB` | Comma-separated glob patterns to exclude (e.g. `__pycache__,*.pyc`) |
 
-Directories are matched first at each depth level, then files within matched directories. A directory rename, such as `docs/guide/` to `docs/guides/`, therefore appears as a single correspondence between directories, not as a list of unrelated fuzzy file matches.
+Directories are matched first at each depth level, then files within matched directories. A directory rename, such as `docs/guide/` to `docs/guides/`, therefore appears as a single correspondence between directories when each of the two names is held by one project only. The files below the renamed directory are not matched: they are reported as present only in the project whose directory name is shown.
 
 At each level, matching proceeds in three passes:
 
@@ -37,16 +37,19 @@ stelion compare tree --names architekta,morpha,glossa --subtree docs/
 Output:
 
 ```text
-                  Architecture Comparison (docs/)
-┌───────────────────┬──────┬────────────┬────────┬────────┬───────┬────────────┐
-│ Path              │ Type │ architekta │ morpha │ glossa │ Match │ Similarity │
-├───────────────────┼──────┼────────────┼────────┼────────┼───────┼────────────┤
-│ docs/guide        │ dir  │     ✓      │   ✓    │   ✓    │ exact │            │
-│ docs/adr          │ dir  │     ✓      │   ✓    │   ✗    │ exact │            │
-│ docs/_src/conf.py │ file │     ✓      │   ✓    │   ✓    │ exact │            │
-└───────────────────┴──────┴────────────┴────────┴────────┴───────┴────────────┘
+                        Architecture Comparison (docs/)
+┏━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━┓
+┃ Path             ┃ Type ┃ architekta ┃ glossa ┃ morpha ┃ Match ┃ Similarity ┃
+┡━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━┩
+│ _src             │ dir  │     ✓      │   ✓    │   ✓    │ exact │            │
+│   _src/conf.py   │ file │     ✓      │   ✓    │   ✓    │ exact │            │
+│ adr              │ dir  │     ✓      │   ✗    │   ✓    │ exact │            │
+│   adr/a.md       │ file │     ✓      │   ✗    │   ✓    │ exact │            │
+│ guide            │ dir  │     ✓      │   ✓    │   ✓    │ exact │            │
+│   guide/usage.md │ file │     ✓      │   ✓    │   ✓    │ exact │            │
+└──────────────────┴──────┴────────────┴────────┴────────┴───────┴────────────┘
 
-Summary: 3 nodes — 2 in all, 1 in some, 0 unique  (2 dirs, 1 files)
+Summary: 6 nodes — 4 in all, 2 in some, 0 unique  (3 dirs, 3 files)
 ```
 
 ### `stelion compare files`
@@ -66,9 +69,9 @@ stelion compare files <paths...> [--granularity survey|detail] [FILTERS]
 
 The comparison strategy depends on the file type:
 
-**Structured files** (`.toml`, `.yaml`, `.yml`, `.json`): Parsed into nested dictionaries and compared field by field using dotted paths (e.g. `project.version`, `tool.pytest.ini_options.testpaths`). Each field shows its value per project, with absent fields marked explicitly.
+**Structured files** (`.toml`, `.yaml`, `.yml`, `.json`, `.md`): Parsed into nested dictionaries and compared field by field using dotted paths (e.g. `project.version`, `tool.pytest.ini_options.testpaths`). Each field shows its value per project, with absent fields marked explicitly. In a Markdown file, each section is one field, and the level-1 title is ignored together with the text that directly follows it. The option `--granularity` has no effect on these files.
 
-**Unstructured files** (Markdown, plain text, etc.): In `survey` mode (default), compared by **variant grouping** --- projects with identical content are grouped together. The divergence between projects is measured by pairwise similarity scores. In `detail` mode, unified diffs are computed from the `--reference` project to every other project.
+**Unstructured files** (every other extension, and files without extension): In `survey` mode (default), compared by **variant grouping** --- projects with identical content are grouped together. The divergence between projects is measured by pairwise similarity scores. In `detail` mode, unified diffs are computed from the `--reference` project to every other project.
 
 #### Example: structured comparison
 
@@ -93,13 +96,13 @@ Summary: 1 files — 0 identical, 1 different, 0 errors
 #### Example: unstructured comparison
 
 ```sh
-stelion compare files README.md --names architekta,morpha,glossa
+stelion compare files NOTICE --names architekta,morpha,glossa
 ```
 
 Output:
 
 ```text
-╭─ README.md — differs ─────────────────────────────────╮
+╭─ NOTICE — differs ────────────────────────────────────╮
 │   Group 1: architekta (45 lines)                      │
 │   Group 2: glossa (52 lines)                          │
 │   Group 3: morpha (38 lines)                          │
@@ -113,30 +116,30 @@ Output:
 #### Example: detail mode with reference
 
 ```sh
-stelion compare files README.md --granularity detail --reference architekta --names architekta,morpha,glossa
+stelion compare files NOTICE --granularity detail --reference architekta --names architekta,morpha,glossa
 ```
 
 Output:
 
 ```text
-╭─ README.md — differs ───────────────────────────────────────╮
+╭─ NOTICE — differs ──────────────────────────────────────────╮
 │ Reference: architekta                                       │
-│                                                             │
-│ architekta -> morpha                                        │
-│ --- architekta                                              │
-│ +++ morpha                                                  │
-│ @@ -1,2 +1,2 @@                                            │
-│  # Shared Title                                             │
-│ -Architekta specific.                                       │
-│ +Morpha specific.                                           │
 │                                                             │
 │ architekta -> glossa                                        │
 │ (no changes)                                                │
 │                                                             │
+│ architekta -> morpha                                        │
+│ --- architekta                                              │
+│ +++ morpha                                                  │
+│ @@ -1,2 +1,2 @@                                             │
+│  Shared line                                                │
+│ -Architekta specific.                                       │
+│ +Morpha specific.                                           │
+│                                                             │
 │ Similarities:                                               │
 │ architekta ↔ glossa: 100.0%                                 │
-│ architekta ↔ morpha: 78.3%                                  │
-│ glossa ↔ morpha: 78.3%                                      │
+│ architekta ↔ morpha: 83.9%                                  │
+│ glossa ↔ morpha: 83.9%                                      │
 ╰─────────────────────────────────────────────────────────────╯
 ```
 
@@ -152,6 +155,7 @@ In both commands, the projects can be selected with the filter options of the bu
 | `--exclude x,y` | Exclude named projects |
 | `--format text` | (Default) Rich terminal table |
 | `--format yaml` | Machine-parseable YAML output |
+| `--output FILE` / `-o` | Save the report to a file; a `.yml` or `.yaml` name selects YAML |
 | `--instruction FILE` | Load comparison spec from a YAML instruction file |
 | `--root PATH` / `-r`, `--config PATH` / `-c` | Root of the workspace and configuration file (see the CLI reference) |
 
@@ -203,8 +207,8 @@ files:
   granularity: detail
   reference: architekta
   entries:
-    - canonical: README.md
-    - canonical: CONTRIBUTING.md
+    - canonical: NOTICE
+    - canonical: LICENSE
 ```
 
 ### Entry fields

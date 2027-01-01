@@ -31,7 +31,7 @@ Each member is recognized by the files present in its folder, and its metadata a
 | `python` | `pyproject.toml` | the name, version and `urls.homepage` of the table `[project]` |
 | `tex` | `build.lua`, or a `*.sty` or `*.cls` file at the root | the `module` and `packageversion` of the build file of l3build |
 | `node` | `package.json` | the `name`, `version`, `homepage` and `repository` |
-| `none` | any folder | no metadata file: the folder name and the remote only |
+| `none` | any folder | no metadata file: the folder name, the remote and the languages only |
 
 The order in which the providers are tried is set by the key `discovery.providers`, by default `[python, tex, node]`. Each member is read by the first provider that recognizes it, so a Python package that also ships a `.sty` file is read by the provider `python`. A provider absent from the list reads only the members assigned to it under the key `discovery.member_providers`. Every member recognized by none of the listed providers is read by the fallback `none`, which must not be listed.
 
@@ -70,7 +70,7 @@ On status 0, the first output line is taken as the description of the member. St
 
 ## Reading the Registry
 
-The registry `projects.yml` is written by the command `stelion workspace sync`, with one entry per member:
+The registry `projects.yml` is written with the other artifacts, for instance by the command `stelion workspace sync`. It holds one entry per member name:
 
 | Field | Value |
 | --- | --- |
@@ -87,4 +87,4 @@ Absent values are omitted from the registry. For example, no version is supplied
 
 ## Recommending Editor Extensions
 
-With the default editor settings, two groups of extensions are recommended in the workspace file, `dev-repos.code-workspace` by default. A generic group, such as spelling and Git, comes first. Then come the extensions of each provider that reads at least one member, in the order of the key `discovery.providers`. For example, LaTeX Workshop is recommended in a workspace with a TeX member, and ESLint only in a workspace with a Node member. The overrides listed under the key `vscode.extensions_overrides` follow, and each extension appears once. When a settings file is named under the key `vscode.source`, only the extensions listed under the key `vscode.extensions_overrides` are recommended.
+With the default editor settings, two groups of extensions are recommended in the workspace file, `dev-repos.code-workspace` by default. A generic group, such as spelling and Git, comes first. Then come the extensions of each provider that reads at least one member, in the order of the key `discovery.providers`; those of a provider absent from this key come last. For example, LaTeX Workshop is recommended in a workspace with a TeX member, and ESLint only in a workspace with a Node member. The overrides listed under the key `vscode.extensions_overrides` follow, and each extension appears once. When a settings file is named under the key `vscode.source`, only the extensions listed under the key `vscode.extensions_overrides` are recommended.
