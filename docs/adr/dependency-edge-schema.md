@@ -39,6 +39,18 @@ One record stores the shared properties:
 
 The `integration_path` field stores any path required by the mechanism.
 
+## Assessment
+
+| Driver | Mechanism only | Role-specific records | Normalized edges |
+| --- | --- | --- | --- |
+| Exact semantics | Low, transport only | High, role-specific types | High, separate kind and mechanism |
+| Traceable sources | Low, untyped detail | Medium, repeated fields | High, common source fields |
+| Uniform queries | Medium, limited role information | Low, variant handling | High, common edge type |
+| Stable extension | Low, a new mechanism changes the vocabulary | Medium, new variants | High, independent fields |
+| Compatible manifests | High, legacy form | Medium, conversion per variant | High, one conversion |
+
+The normalized record preserves distinct declarations for one pair of endpoints. Its cost is validation of the allowed combinations of kind and mechanism. A role-specific record would become preferable if the roles acquired distinct lifecycles.
+
 ## Decision
 
 Stelion uses normalized dependency edges. Four semantic kinds form the initial vocabulary:
@@ -61,3 +73,9 @@ The editable-pip, Git-submodule and workspace scanners emit required edges. A co
 - The `provenance` field identifies how Stelion acquired the edge, not how Stelion updates the dependency.
 - A kind override applies to every detected edge for one dependency name within a manifest.
 - Separate variants would become preferable if the four roles later require different fields or lifecycle methods.
+
+## References
+
+- [Edge model](../../src/stelion/workspace/domain/dependency.py) defines the record and the allowed combinations.
+- [Graph construction](../../src/stelion/workspace/application/graph.py) applies kind overrides and manual precedence.
+- [Dependency tests](../../tests/test_stelion/test_dependency_edges.py) cover legacy input, independent sources and YAML output.

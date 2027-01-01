@@ -29,6 +29,19 @@ The key `discovery.markers` maps each provider to its markers, in order of prece
 
 Each member names its provider in a file of its own. The file restates the packaging that `pyproject.toml`, `build.lua` or `package.json` already declares. That declaration also puts a file of Stelion in every repository.
 
+## Assessment
+
+| Driver | Provider recognition | Markers per provider | Member declaration |
+| --- | --- | --- | --- |
+| One source of recognition | High, provider owns recognition | Low, repeated file rules | Low, repeated packaging |
+| Separate membership | High, independent discovery | Low, marker required | Low, file required |
+| Configurable precedence | High, order and exceptions | Medium, marker order | Medium, local choice |
+| Tool independence | High, native files | High, workspace settings | Low, member file |
+
+A provider needs a recognition rule and a metadata reader. A workspace can then change precedence without changing either. An explicit member override handles a repository whose files match several providers. Submodule selection can identify a member even before checkout.
+
+The registry can obtain descriptions from a declared field, parse the README itself or run its owner's command. The first route permits stale copies. The second duplicates the prose selection rule. The job preserves one rule at the cost of a command per member.
+
 ## Decision
 
 Four providers read the members:
@@ -44,10 +57,16 @@ The registry states the provider of each member. Its statuses are `current`, `mi
 
 No provider reads a description. The description of a repository is the first line of prose of its README, by the rule of `architekta description show`. The registry shows the description that a job prints, the job named by `generate.projects_registry.description_job`. Only `workspace sync` and `workspace status` run it, since one call of Architekta per member costs about 0.2 s. A declared field, such as the `description` of `pyproject.toml`, is a copy that Architekta aligns, so Stelion does not read it.
 
-The environment of a member keeps one reader, of the Conda file `environment.yml`, for every provider. Python and TeX members declare that file. Node members lack that file, and for them the reader returns `None`. A provider gains its own environment reader when its packaging reads environments differently, such as Node with `package-lock.json`.
+The environment reader checks the Conda file `environment.yml` for every provider. An absent file yields no environment. A separate reader would require a distinct environment format and a rule for merging its requirements.
 
 ## Consequences
 
 - A new packaging enters as one provider and one extension list. The selector and the registry stay unchanged.
 - A workspace that listed markers to admit other packagings can drop them, since the default membership follows the providers.
 - The registry and GitHub show one description, since both take it from the rule of Architekta. Without the job, the registry omits the description.
+
+## References
+
+- [Provider and description decisions](https://github.com/esther-poniatowski/geonexus/blob/f53582f97cb392b6dfd288d7215be95cd074f6c1/_handoff_tool-boundaries.md#L846-L847) record the rejected alternatives and ownership of descriptions.
+- [Provider tests](../../tests/test_stelion/test_providers.py) exercise recognition, precedence and fallbacks.
+- [Description tests](../../tests/test_stelion/test_descriptions.py) distinguish the job output from the copy in package metadata.
