@@ -37,6 +37,9 @@ def render_dependency_yaml(graph: DependencyGraph) -> str:
                 "optional": edge.optional,
                 "provenance": edge.provenance.value,
                 "integration_path": edge.integration_path,
+                **({"commit": edge.commit} if edge.commit is not None else {}),
+                **({"resource": edge.resource} if edge.resource is not None else {}),
+                **({"pin_type": edge.pin_type} if edge.pin_type is not None else {}),
             }
             for edge in graph.all_edges
         ]

@@ -56,19 +56,7 @@ def build_dependency_graph(
 
     for project_name, project_path in scan_dirs:
         for scanner in scanners:
-            for edge in scanner.scan(project_name, project_path, all_names):
-                policy = manifest.integrations.canonical_mechanisms.get(edge.dependency)
-                if policy is not None and policy.edge_kind:
-                    try:
-                        overridden_kind = DependencyKind(policy.edge_kind)
-                    except ValueError as exc:
-                        known = ", ".join(kind.value for kind in DependencyKind)
-                        raise ValueError(
-                            f"Unknown edge kind '{policy.edge_kind}' for integration "
-                            f"'{edge.dependency}'. Known kinds: {known}"
-                        ) from exc
-                    edge = replace(edge, kind=overridden_kind)
-                detected.append(edge)
+            detected.extend(scanner.scan(project_name, project_path, all_names))
 
     workspace_name = manifest.discovery.self_name or manifest.manifest_dir.name
     for project in inventory.projects:
@@ -89,14 +77,31 @@ def build_dependency_graph(
         )
 
     manual = tuple(manual_edge_to_dependency_edge(e) for e in manifest.dependencies.manual_edges)
-    manually_asserted_pairs = {(edge.dependent, edge.dependency) for edge in manual}
-    detected = [
-        edge
-        for edge in detected
-        if (edge.dependent, edge.dependency) not in manually_asserted_pairs
-    ]
+    return merge_detected(manifest, DependencyGraph(manual=manual), tuple(detected))
 
-    return DependencyGraph(
-        detected=tuple(detected),
-        manual=manual,
-    )
+
+def merge_detected(
+    manifest: WorkspaceManifest, graph: DependencyGraph, edges: tuple[DependencyEdge, ...]
+) -> DependencyGraph:
+    """Apply semantic overrides and manual precedence to the additional declarations."""
+    asserted = {(edge.dependent, edge.dependency) for edge in graph.manual}
+    detected = list(graph.detected)
+    for edge in edges:
+        policy = manifest.integrations.canonical_mechanisms.get(edge.dependency)
+        if (
+            edge.kind != DependencyKind.WORKSPACE_CONTAINMENT
+            and policy is not None
+            and policy.edge_kind
+        ):
+            try:
+                kind = DependencyKind(policy.edge_kind)
+            except ValueError as exc:
+                known = ", ".join(kind.value for kind in DependencyKind)
+                raise ValueError(
+                    f"Unknown edge kind '{policy.edge_kind}' for integration "
+                    f"'{edge.dependency}'. Known kinds: {known}"
+                ) from exc
+            edge = replace(edge, kind=kind)
+        if (edge.dependent, edge.dependency) not in asserted:
+            detected.append(edge)
+    return DependencyGraph(detected=tuple(detected), manual=graph.manual)

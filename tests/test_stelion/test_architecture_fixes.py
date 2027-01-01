@@ -174,7 +174,6 @@ def test_workspace_manifest_parses_through_infrastructure_codec(tmp_path: Path) 
             "generate": {},
             "template": {"renames": {"src/template": "src/{{ project_name }}"}},
             "vscode": {"settings_overrides": {"files.exclude": {"__pycache__": True}}},
-            "names_in_use": {"old": "new"},
             "dependencies": {
                 "scan_paths": ["../vendors"],
                 "superproject_paths": ["../apps"],
@@ -186,9 +185,30 @@ def test_workspace_manifest_parses_through_infrastructure_codec(tmp_path: Path) 
     assert manifest.discovery.scan_dirs == ("../projects",)
     assert manifest.template.renames["src/template"] == "src/{{ project_name }}"
     assert manifest.vscode.settings_overrides["files.exclude"] == {"__pycache__": True}
-    assert manifest.names_in_use["old"] == "new"
     assert manifest.dependencies.scan_paths == ("../vendors",)
     assert manifest.dependencies.superproject_paths == ("../apps",)
+
+
+@pytest.mark.parametrize(
+    ("section", "value", "key"),
+    [
+        ("names_in_use", {"old": "new"}, "names_in_use"),
+        ("references", {"expected": []}, "references"),
+        ("integrations", {"reference_implementations": []}, "reference_implementations"),
+    ],
+)
+def test_removed_manifest_keys_are_absent_and_rejected(
+    tmp_path: Path, section: str, value: dict, key: str
+) -> None:
+    """A removed setting must neither inherit a default nor survive validation."""
+    raw = manifest_to_dict(default_workspace_manifest(tmp_path))
+    with pytest.raises(ManifestValidationError, match=key):
+        parse_workspace_manifest({**raw, section: value}, tmp_path)
+    if section == "integrations":
+        assert key not in raw[section]
+        assert "canonical_mechanisms" in raw[section]
+    else:
+        assert key not in raw
 
 
 def test_workspace_manifest_rejects_unknown_keys_at_codec_boundary(

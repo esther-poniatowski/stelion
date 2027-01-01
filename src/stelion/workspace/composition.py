@@ -17,7 +17,9 @@ from .application.generation import (
     compute_drift,
     generate_all,
 )
-from .application.graph import build_dependency_graph
+from .application.graph import build_dependency_graph, merge_detected
+from .application.pins import PinScan, inspect_pins
+from .application.pin_updates import RaiseResult, apply_raises
 from .application.manifest_init import (
     ManifestInitResult,
     ManifestInitServices,
@@ -454,16 +456,6 @@ def describe_members(ctx: WorkspaceContext) -> WorkspaceContext:
     its members. The first line of its output, on status 0, is the description. Status 1 means that
     the member has no description; any other status is recorded in the ``issue`` of the member.
     Without the key, or without a member of the job, *ctx* is returned unchanged.
-
-    Parameters
-    ----------
-    ctx : WorkspaceContext
-        Resolved workspace state.
-
-    Returns
-    -------
-    WorkspaceContext
-        The state with the described inventory.
     """
     name = ctx.manifest.generate.projects_registry.description_job
     if not name:
@@ -493,6 +485,52 @@ def _described(project: ProjectMetadata, run: CommandRun | None, job: str) -> Pr
         return replace(project, description=lines[0].strip() if lines else "")
     failure = f"{project.name}: description job {job} exited with {run.exit_status}"
     return replace(project, issue="; ".join(part for part in (project.issue, failure) if part))
+
+
+def scan_workspace_pins(
+    manifest: WorkspaceManifest,
+    services: WorkspaceServices,
+    *,
+    inventory: ProjectInventory | None = None,
+    check_copies: bool = False,
+) -> PinScan:
+    """Run owner commands only for a pin query or a requested graph artifact."""
+    if inventory is None:
+        inventory = discover_projects(
+            manifest.discovery,
+            member_reader(manifest.discovery, services),
+            manifest.manifest_dir,
+            services.members.submodules,
+        )
+    return inspect_pins(
+        manifest,
+        inventory,
+        services.members.submodules,
+        create_command_runner(),
+        check_copies=check_copies,
+    )
+
+
+def raise_workspace_pins(manifest: WorkspaceManifest, services: WorkspaceServices) -> RaiseResult:
+    """Plan from a fresh scan and execute only the changes authorized by alignment."""
+    if not manifest.alignment:
+        raise WorkspaceError("No alignment is configured.")
+    scan = scan_workspace_pins(manifest, services)
+    return apply_raises(manifest, scan.plan(manifest), create_command_runner())
+
+
+def _graph_for_targets(
+    ctx: WorkspaceContext,
+    services: WorkspaceServices,
+    selected_targets: tuple[GenerationArtifact, ...],
+) -> DependencyGraph:
+    """Enrich the graph before generation or drift checking, never during generic discovery."""
+    if selected_targets and GenerationArtifact.DEPENDENCIES not in selected_targets:
+        return ctx.graph
+    if not ctx.manifest.dependencies.pin_readers:
+        return ctx.graph
+    scan = scan_workspace_pins(ctx.manifest, services, inventory=ctx.inventory)
+    return merge_detected(ctx.manifest, ctx.graph, scan.graph().detected)
 
 
 def run_generate(
@@ -527,7 +565,7 @@ def run_generate(
     return generate_all(
         manifest=ctx.manifest,
         inventory=ctx.inventory,
-        graph=ctx.graph,
+        graph=_graph_for_targets(ctx, services, selected_targets),
         environment=ctx.environment,
         services=gen_services,
         force=force,
@@ -564,7 +602,7 @@ def run_drift_check(
     return compute_drift(
         manifest=ctx.manifest,
         inventory=ctx.inventory,
-        graph=ctx.graph,
+        graph=_graph_for_targets(ctx, services, selected_targets),
         environment=ctx.environment,
         services=gen_services,
         selected_targets=selected_targets,

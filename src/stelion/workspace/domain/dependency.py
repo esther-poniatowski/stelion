@@ -25,6 +25,7 @@ class DependencyMechanism(StrEnum):
     EDITABLE_PIP = "editable_pip"
     CONDA = "conda"
     GIT_SUBMODULE = "git_submodule"
+    PIN = "pin"
     WORKSPACE_DISCOVERY = "workspace_discovery"
     WORKSPACE_MANIFEST = "workspace_manifest"
 
@@ -37,7 +38,8 @@ class EdgeProvenance(StrEnum):
 
 
 @dataclass(frozen=True)
-class DependencyEdge:
+class DependencyEdge:  # pylint: disable=too-many-instance-attributes
+    # The public edge schema keeps all twelve fields directly queryable.
     """A resolved and evidenced relation between two projects."""
 
     dependent: str
@@ -58,12 +60,24 @@ class DependencyEdge:
     """Whether a scanner found the edge or the manifest asserted it."""
     integration_path: str = ""
     """Path or target used by the integration mechanism, when applicable."""
+    commit: str | None = None
+    """Commit recorded by the declaration, when available."""
+    resource: str | None = None
+    """Stable identity of the resource, independent of its display name."""
+    pin_type: str | None = None
+    """Manifest key selecting the commands for this pin."""
 
     def __post_init__(self) -> None:
         if not self.source_declaration:
             raise ValueError("Dependency edges require a source declaration.")
         if not self.version_policy:
             raise ValueError("Dependency edges require a version or commit policy.")
+        if self.commit is not None and not self.commit.strip():
+            raise ValueError("A declared commit must be nonempty.")
+        if self.mechanism == DependencyMechanism.PIN and not (
+            self.commit and self.resource and self.pin_type
+        ):
+            raise ValueError("A pin edge requires a commit, resource and pin type.")
         validate_kind_mechanism(self.kind, self.mechanism)
 
 
@@ -143,6 +157,22 @@ class DependencyGraph:
         for edge in self.all_edges:
             result.setdefault(edge.dependency, []).append(edge)
         return result
+
+    def divergent_pins(self) -> dict[str, list[DependencyEdge]]:
+        """Return all pinned declarations for each dependency with distinct commits.
+
+        A version policy alone does not establish a commit. Only edges that record
+        a commit participate in the comparison.
+        """
+        groups: dict[str, list[DependencyEdge]] = {}
+        for edge in self.all_edges:
+            if edge.commit is not None:
+                groups.setdefault(edge.resource or edge.dependency, []).append(edge)
+        return {
+            resource: pins
+            for resource, pins in groups.items()
+            if len({edge.commit for edge in pins}) > 1
+        }
 
     def dependents_of(self, name: str) -> list[str]:
         """Project names that directly depend on the given project.

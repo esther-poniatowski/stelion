@@ -290,6 +290,51 @@ def test_dependency_yaml_uses_one_complete_edge_schema() -> None:
     ]
 
 
+def _pin(member: str, commit: str) -> DependencyEdge:
+    """Supply a resolved declaration independently of its reader."""
+    return DependencyEdge(
+        dependent=member,
+        dependency="library",
+        kind=DependencyKind.RUNTIME_PACKAGE,
+        mechanism=DependencyMechanism.CONDA,
+        source_declaration=f"config/{member}.yml",
+        version_policy="pinned_commit",
+        optional=False,
+        provenance=EdgeProvenance.AUTOMATIC,
+        commit=commit,
+    )
+
+
+def test_pin_evidence_survives_graph_rendering() -> None:
+    """The exported record identifies the declaration and its exact revision."""
+    graph = DependencyGraph(detected=(_pin("alpha", "a" * 40),))
+    [record] = yaml.safe_load(render_dependency_yaml(graph))["edges"]
+    assert record["dependent"] == "alpha"
+    assert record["dependency"] == "library"
+    assert record["source_declaration"] == "config/alpha.yml"
+    assert record["commit"] == "a" * 40
+    assert record["version_policy"] == "pinned_commit"
+
+
+def test_pin_requires_a_commit_value() -> None:
+    """A blank revision cannot serve as evidence of a pin."""
+    with pytest.raises(ValueError, match="commit"):
+        _pin("alpha", " ")
+
+
+def test_pin_comparison_ignores_unpinned_edges_and_other_dependencies() -> None:
+    """A single pin has no peer even when the graph contains other declarations."""
+    pin = _pin("alpha", "a" * 40)
+    graph = DependencyGraph(
+        detected=(
+            pin,
+            replace(pin, dependent="beta", commit=None),
+            replace(pin, dependency="other", commit="b" * 40),
+        )
+    )
+    assert graph.divergent_pins() == {}
+
+
 def test_legacy_manual_detail_is_migrated_to_canonical_fields(tmp_path: Path) -> None:
     """Existing manifests must load while the next render emits the stronger schema."""
     raw = manifest_to_dict(default_workspace_manifest(tmp_path))

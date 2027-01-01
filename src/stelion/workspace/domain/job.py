@@ -114,8 +114,7 @@ class JobDefinition:
         >>> job.arguments_for(ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
         ('echo', 'alpha', '{x}')
         """
-        values = _values(member, root)
-        return tuple(argument.format_map(values) for argument in self.command)
+        return expand_arguments(self.command, member, root)
 
     def log_for(self, member: ProjectMetadata, root: Path) -> Path | None:
         """Return the log that the command writes for *member*, or None when the job declares none.
@@ -144,6 +143,14 @@ class JobDefinition:
         if self.log is None:
             return None
         return member.path / self.log.format_map(_values(member, root))
+
+
+def expand_arguments(
+    command: tuple[str, ...], member: ProjectMetadata, root: Path
+) -> tuple[str, ...]:
+    """Expand the validated fields of a command, preserving each argument boundary."""
+    values = _values(member, root)
+    return tuple(argument.format_map(values) for argument in command)
 
 
 def _values(member: ProjectMetadata, root: Path) -> dict[str, str]:

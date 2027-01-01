@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 from .job import JobDefinition
+from .pins import Alignment, PinReader
 from .provider import PROVIDERS
 
 
@@ -114,8 +115,8 @@ class ProjectsRegistryConfig:
     output: str = "projects.yml"
     """Filename for the generated projects registry."""
     description_job: str = ""
-    """Job that prints the description of each member, run when the registry is written or
-    checked; without it, the registry shows no description."""
+    """Job that prints the description of each member during generation and drift checks.
+    Without this job, the registry omits descriptions."""
 
 
 @dataclass(frozen=True)
@@ -163,34 +164,17 @@ class CanonicalMechanism:
 
 
 @dataclass(frozen=True)
-class ReferenceImplementation:
-    """A reference implementation of the integration module pattern."""
-
-    module: str
-    """Fully qualified module path."""
-    description: str
-    """Human-readable description of the reference implementation."""
-
-
-@dataclass(frozen=True)
 class IntegrationsConfig:
-    """Project-specific integration mechanism assignments and references."""
+    """Project-specific integration mechanism assignments."""
 
     canonical_mechanisms: Mapping[str, CanonicalMechanism] = field(default_factory=dict)
     """Library-to-mechanism assignments keyed by library name."""
-    reference_implementations: tuple[ReferenceImplementation, ...] = ()
-    """Known reference implementations of the integration pattern."""
 
     def __post_init__(self) -> None:
         object.__setattr__(
             self,
             "canonical_mechanisms",
             MappingProxyType(dict(self.canonical_mechanisms)),
-        )
-        object.__setattr__(
-            self,
-            "reference_implementations",
-            tuple(self.reference_implementations),
         )
 
 
@@ -232,13 +216,15 @@ class DependenciesConfig:
     by name.
     """
 
+    pin_readers: Mapping[str, PinReader] = field(default_factory=dict)
+    """Commands selected by the type of the declaration."""
+    pin_submodules: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    """Submodule patterns per scan root, used only for pin inspection."""
 
-@dataclass(frozen=True)
-class ReferencesConfig:
-    """Expected reference documents in the workspace."""
-
-    expected: tuple[str, ...] = ()
-    """Filenames of reference documents that should be present."""
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "pin_readers", MappingProxyType(dict(self.pin_readers)))
+        patterns = {root: tuple(paths) for root, paths in self.pin_submodules.items()}
+        object.__setattr__(self, "pin_submodules", MappingProxyType(patterns))
 
 
 @dataclass(frozen=True)
@@ -256,13 +242,9 @@ class WorkspaceManifest:
     generate: GenerateConfig
     """All generation target configurations."""
     integrations: IntegrationsConfig
-    """Integration mechanism assignments and references."""
-    names_in_use: Mapping[str, str]
-    """Reserved project names mapped to their descriptions."""
+    """Integration mechanism assignments."""
     dependencies: DependenciesConfig
     """Manual dependency declarations and scan paths."""
-    references: ReferencesConfig
-    """Expected reference documents in the workspace."""
     manifest_dir: Path
     """Root of the workspace, against which the paths written in the manifest are resolved.
 
@@ -271,8 +253,11 @@ class WorkspaceManifest:
     jobs: Mapping[str, JobDefinition] = field(default_factory=dict)
     """Jobs of the workspace by name, each a command run on chosen members."""
 
+    alignment: Mapping[str, Alignment] = field(default_factory=dict)
+    """Desired commits and selected members by resource identity."""
+
     def __post_init__(self) -> None:
-        object.__setattr__(self, "names_in_use", MappingProxyType(dict(self.names_in_use)))
+        object.__setattr__(self, "alignment", MappingProxyType(dict(self.alignment)))
         object.__setattr__(self, "jobs", MappingProxyType(dict(self.jobs)))
 
     def with_added_extra_path(self, extra_path: str) -> "WorkspaceManifest":

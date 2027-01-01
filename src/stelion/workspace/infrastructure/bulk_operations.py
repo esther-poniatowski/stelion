@@ -198,7 +198,7 @@ class GitCommitOperation:
 
 
 class GitPushOperation:
-    """Push the current branch to a remote.
+    """Push the named branch to a remote.
 
     Parameters
     ----------

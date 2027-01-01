@@ -7,6 +7,7 @@ Top-level commands:
 - ``info``: Display diagnostic information.
 - ``workspace``: Multi-project workspace management.
 - ``job``: Run the jobs of the manifest, each a command on chosen members.
+- ``pins``: Compare recorded commits across workspace members.
 - ``submodule``: Submodule synchronization commands.
 - ``compare``: Cross-project comparison commands.
 
@@ -22,6 +23,7 @@ from .workspace.adapters.commands import app as workspace_app
 from .workspace.adapters.comparison_commands import app as compare_app
 from .workspace.adapters.submodule_commands import app as submodule_app
 from .workspace.adapters.job_commands import app as job_app
+from .workspace.adapters.pins_commands import app as pins_app
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 
@@ -66,5 +68,6 @@ def main_callback(
 
 app.add_typer(workspace_app, name="workspace")
 app.add_typer(job_app, name="job")
+app.add_typer(pins_app, name="pins")
 app.add_typer(submodule_app, name="submodule")
 app.add_typer(compare_app, name="compare")

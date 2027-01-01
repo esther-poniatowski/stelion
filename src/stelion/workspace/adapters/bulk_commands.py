@@ -206,7 +206,7 @@ def workspace_push(
     root: Optional[Path] = opt_root,
     config: Optional[Path] = opt_config,
 ) -> None:
-    """Push the current branch to a remote across projects.
+    """Push the named branch to a remote across projects.
 
     Parameters
     ----------

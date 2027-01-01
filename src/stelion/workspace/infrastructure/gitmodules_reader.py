@@ -9,6 +9,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from ..exceptions import WorkspaceError
+
 _PATH_KEY = r"^submodule\..*\.path$"
 """Keys of ``.gitmodules`` that hold the path of a submodule."""
 
@@ -16,13 +18,15 @@ _PATH_KEY = r"^submodule\..*\.path$"
 class GitConfigSubmoduleReader:
     """Read the submodule paths of a repository with ``git config --file .gitmodules``."""
 
-    def paths(self, repo_dir: Path) -> dict[str, str]:
+    def paths(self, repo_dir: Path, *, strict: bool = False) -> dict[str, str]:
         """Return the path of each submodule of *repo_dir*, by the name of the submodule.
 
         Parameters
         ----------
         repo_dir : Path
             Folder that holds ``.gitmodules``.
+        strict : bool
+            Require a readable declaration and a successful enumeration for pin coverage.
 
         Returns
         -------
@@ -32,6 +36,8 @@ class GitConfigSubmoduleReader:
         """
         gitmodules = repo_dir / ".gitmodules"
         if not gitmodules.is_file():
+            if strict:
+                raise WorkspaceError(f"Missing submodule declaration: {gitmodules}")
             return {}
         try:
             result = subprocess.run(
@@ -40,11 +46,17 @@ class GitConfigSubmoduleReader:
                 text=True,
                 check=False,
             )
-        except OSError:
+        except OSError as exc:
+            if strict:
+                raise WorkspaceError(f"Cannot enumerate {gitmodules}: {exc}") from exc
             return {}
+        if strict and result.returncode not in (0, 1):
+            raise WorkspaceError(f"Cannot enumerate {gitmodules}: {result.stderr.strip()}")
         paths: dict[str, str] = {}
         for line in result.stdout.splitlines():
             key, _, path = line.partition(" ")
             name = key[len("submodule.") : -len(".path")]
+            if strict and (not path.strip() or name in paths):
+                raise WorkspaceError(f"Invalid submodule path in {gitmodules}: {line}")
             paths[name] = path.strip()
         return paths

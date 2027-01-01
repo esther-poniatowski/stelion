@@ -139,7 +139,11 @@ def workspace_init(
             console.print(f"  {target_path}")
         return
 
-    results = run_generate(ctx, services, force=True)
+    try:
+        results = run_generate(ctx, services, force=True)
+    except WorkspaceError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
     _print_generation_results("Workspace Init", results, m.manifest_dir)
 
 
@@ -176,12 +180,15 @@ def workspace_sync(
     ctx = build_workspace_context(m, services)
     selected_targets = _parse_generation_targets(target)
 
-    if dry_run:
-        report = run_drift_check(ctx, services, selected_targets=selected_targets)
-        _print_drift(report, m.manifest_dir)
-        return
-
-    results = run_generate(ctx, services, selected_targets=selected_targets)
+    try:
+        if dry_run:
+            report = run_drift_check(ctx, services, selected_targets=selected_targets)
+            _print_drift(report, m.manifest_dir)
+            return
+        results = run_generate(ctx, services, selected_targets=selected_targets)
+    except WorkspaceError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
     _print_generation_results("Workspace Sync", results, m.manifest_dir)
 
 
@@ -327,7 +334,11 @@ def workspace_status(
     _location, m = load_settings(root, config)
     ctx = build_workspace_context(m, services)
 
-    report = run_drift_check(ctx, services)
+    try:
+        report = run_drift_check(ctx, services)
+    except WorkspaceError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
     _print_drift(report, m.manifest_dir)
 
     if report.has_drift:
@@ -403,7 +414,7 @@ def _print_manifest_init(result: ManifestInitResult) -> None:
     names = ", ".join(result.project_names)
     console.print(f"Discovered {len(result.project_names)} projects: {names}")
     console.print("\nNext steps:")
-    console.print("  1. Fill in names_in_use and integrations in stelion.yml")
+    console.print("  1. Configure integrations in stelion.yml")
     console.print("  2. Run: stelion workspace init")
 
 

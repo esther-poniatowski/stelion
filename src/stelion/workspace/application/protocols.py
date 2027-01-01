@@ -39,13 +39,15 @@ class MetadataExtractor(Protocol):
 class SubmoduleReader(Protocol):
     """Read the submodules that a repository declares."""
 
-    def paths(self, repo_dir: Path) -> dict[str, str]:
+    def paths(self, repo_dir: Path, *, strict: bool = False) -> dict[str, str]:
         """Return the path of each submodule of *repo_dir*, by the name of the submodule.
 
         Parameters
         ----------
         repo_dir : Path
             Folder that holds ``.gitmodules``.
+        strict : bool
+            Report unavailable enumeration when the caller requires complete coverage.
         """
 
 
