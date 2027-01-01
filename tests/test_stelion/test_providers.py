@@ -63,7 +63,9 @@ def _selector(**discovery: Any) -> ProviderSelector:
     providers = {
         provider.name: provider for provider in (PythonProvider(), TexProvider(), NodeProvider())
     }
-    return ProviderSelector(providers, FallbackProvider(), DiscoveryConfig(scan_dirs=(), **discovery))
+    return ProviderSelector(
+        providers, FallbackProvider(), DiscoveryConfig(scan_dirs=(), **discovery)
+    )
 
 
 # --- Providers ------------------------------------------------------------------------------------

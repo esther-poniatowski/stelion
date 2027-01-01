@@ -7,7 +7,6 @@ from pathlib import Path
 
 from ...domain.project import GithubSlug, MetadataStatus, ProjectMetadata
 
-
 _EXTENSION_MAP: dict[str, str] = {
     ".py": "Python",
     ".tex": "LaTeX",
