@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this codebase using the following metadata."
+title: "Stelion"
+version: "0.0.0"
+authors:
+  - family-names: "Poniatowski"
+    given-names: "Esther"
+license: "GPL-3.0-or-later"
+repository-code: "https://github.com/esther-poniatowski/stelion"
