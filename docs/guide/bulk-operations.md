@@ -1,6 +1,6 @@
 # Bulk Operations
 
-When managing a multi-project workspace, routine git operations --- committing a shared change, pushing all repositories, or running a diagnostic command --- must be repeated in each project directory. The `stelion workspace` bulk commands automate this by iterating over discovered projects and reporting per-project outcomes.
+When managing a multi-project workspace, routine git operations --- committing a shared change, pushing all repositories, or running a diagnostic command --- must be repeated in each project directory. This repetition is automated by the bulk commands of `stelion workspace`, which iterate over the discovered projects and report the outcome of each project.
 
 ## Commands
 
@@ -17,7 +17,7 @@ stelion workspace exec "git log --oneline -3"
 stelion workspace exec "git stash list | head -5"
 ```
 
-The manifest can also declare a repeated command, such as the check of another tool, as a job. The [guide to jobs](jobs.md) states the fields of a job.
+A repeated command, such as the check of another tool, can also be declared as a job in the manifest. The fields of a job are stated in the [guide to jobs](jobs.md).
 
 ### commit
 
@@ -48,7 +48,7 @@ stelion workspace push --remote upstream --branch develop --git-only
 
 ## Filter Options
 
-All bulk commands accept the same set of filter options to select a subset of the discovered project inventory.
+A subset of the discovered projects can be selected with the same filter options in all bulk commands.
 
 | Option | Description |
 | --- | --- |
@@ -58,7 +58,7 @@ All bulk commands accept the same set of filter options to select a subset of th
 | `--exclude x,y` / `-e x,y` | Exclude the named projects (comma-separated). |
 | `--dry-run` | Preview planned operations without executing. |
 | `--root PATH` / `-r` | Root of the workspace. Defaults to `STELION_ROOT`, else to the nearest folder, from the current one upward, holding `stelion.yml` at one of its places, else to the current directory. |
-| `--config PATH` / `-c` | Configuration file. Defaults to `stelion.yml` at the root, in `.config/`, or in `config/`, as the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states. |
+| `--config PATH` / `-c` | Configuration file. Defaults to `stelion.yml` at the root, in `.config/`, or in `config/`, as stated in the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). |
 
 Filters compose as an intersection: `--names a,b,c --git-only` selects only the named projects that also have git. Projects are always processed in alphabetical order.
 
@@ -66,7 +66,7 @@ If no filter is specified, all discovered projects are included.
 
 ## Output
 
-Every bulk command prints a table with one row per project. The table of `exec` also states the exit status of the command in each project:
+The outcomes of every bulk command are printed in a table with one row per project. For the command `exec`, the exit status of the shell command in each project is also stated:
 
 ```
                     exec: git log --oneline -1
@@ -90,20 +90,20 @@ Three statuses are possible:
 | **skipped** | The operation was not applicable (no git repo, clean working tree, or dry-run mode). |
 | **failed** | The operation executed but returned a non-zero exit code. The error message is shown in the detail column. |
 
-Stelion skips submodules without a checkout. An empty set of projects or a failed command gives status 1. Otherwise the command exits with status 0.
+Submodules without a checkout are skipped. An empty set of projects or a failed command gives status 1. Otherwise, the command exits with status 0.
 
 ## Error Handling
 
-Each project is processed independently. A failure in one project (e.g. a merge conflict preventing a commit, or a rejected push) is recorded in the outcome table but does not abort the remaining projects. This matches the behavior of `stelion submodule sync`, where per-replica errors are captured without short-circuiting the operation.
+Each project is processed independently. A failure in one project (e.g. a merge conflict preventing a commit, or a rejected push) is recorded in the outcome table but does not abort the remaining projects. The command `stelion submodule sync` behaves in the same way: an error in one replica is captured without stopping the operation.
 
 ## Structured Operations vs. Generic exec
 
-The `commit` and `push` commands provide validation that `exec` does not:
+Before the operation, each project is checked by the commands `commit` and `push`, but not by the command `exec`:
 
-- **commit** skips a clean repository and stages tracked changes with `git add --update`. A tree with only untracked files can still reach the commit step.
-- **push** skips a project without a Git repository.
+- **commit**: a clean repository is skipped, and tracked changes are staged with `git add --update`. A tree with only untracked files can still reach the commit step.
+- **push**: a project without a Git repository is skipped.
 
-For operations beyond commit and push, use `exec` with the full shell command. The structured commands exist for the most common workflows where validation and clear skip-reporting improve the experience.
+For operations beyond commit and push, use the command `exec` with the full shell command. The structured commands serve the most common workflows, in which the validation and the report of skipped projects are useful.
 
 ## Examples
 

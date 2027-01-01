@@ -13,24 +13,24 @@ stelion [OPTIONS] COMMAND [ARGS]
 
 ## Root and Configuration File
 
-Commands that load a manifest accept `--root` and `--config`. Both options are optional. The command `workspace render-manifest` takes the overlay path directly. The option `--root` specifies the workspace.
+In the commands that load a manifest, the workspace and its configuration file can be specified with the options `--root` and `--config`. In the command `workspace render-manifest`, the overlay path is given as an argument, and the workspace can be specified with the option `--root`.
 
 | Option | Description |
 | ------ | ----------- |
-| `--root PATH` / `-r` | Root of the workspace: the folder from which Stelion finds its configuration file and resolves the paths written in that file. |
+| `--root PATH` / `-r` | Root of the workspace: the folder in which the configuration file is looked up, and from which the paths written in that file are resolved. |
 | `--config PATH` / `-c` | Configuration file. A file named by this option must exist. |
 
-Hodegos resolves the root and the configuration file, as its [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states.
+The root and the configuration file are resolved by Hodegos, as stated in its [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md).
 
-The root is the first of these answers: the option `--root`; the environment variable `STELION_ROOT`; the nearest folder, from the current folder upward, that holds `stelion.yml` at one of its places; the current folder. A command can therefore run from any subfolder of the workspace.
+The root is the first of these answers: the option `--root`; the environment variable `STELION_ROOT`; the nearest folder, from the current folder upward, that holds `stelion.yml` at one of its places; the current folder. A command can therefore be run from any subfolder of the workspace.
 
-The places of `stelion.yml` are, in order, the root itself, its subfolder `.config/`, and its subfolder `config/`. Stelion searches no other folder. A workspace that keeps its configuration file in another folder, such as `config/tools/`, names the file with `--config`:
+The places of `stelion.yml` are, in order, the root itself, its subfolder `.config/`, and its subfolder `config/`. No other folder is searched. When the configuration file is kept in another folder, such as `config/tools/`, name the file with the option `--config`:
 
 ```sh
 stelion workspace status --config config/tools/stelion.yml
 ```
 
-When two places hold the file, the command stops with status 2 and names both files. Without any configuration file, Stelion runs on its canonical defaults, and `workspace init` writes `stelion.yml` at the root. A path written in the configuration file is relative to the root, so the file moves between its places without an edit. A path given on the command line is relative to the current folder.
+When the file is present at two places, the command stops with status 2 and names both files. Without any configuration file, the canonical defaults of Stelion are used. To write the file `stelion.yml` at the root, run the command `workspace init`. A path written in the configuration file is relative to the root, so the file can be moved between its places without an edit. A path given on the command line is relative to the current folder.
 
 ## Exit Statuses
 
@@ -58,7 +58,7 @@ stelion workspace render-manifest OVERLAY [--output/-o PATH] [--root/-r PATH] [-
 
 ### `stelion workspace init`
 
-Initialize or regenerate a workspace. Without a configuration file, the command writes `stelion.yml` at the root, with auto-discovered projects and consumer-agnostic defaults. With a configuration file, the command generates all workspace artifacts.
+Initialize or regenerate a workspace. Without a configuration file, the file `stelion.yml` is written at the root, with auto-discovered projects and consumer-agnostic defaults. With a configuration file, all workspace artifacts are generated.
 
 ```sh
 stelion workspace init [--root/-r PATH] [--config/-c PATH] [--dry-run]
@@ -66,7 +66,7 @@ stelion workspace init [--root/-r PATH] [--config/-c PATH] [--dry-run]
 
 ### `stelion workspace sync`
 
-Re-scan projects and update generated files. The generated files are derived, so the command overwrites each one whose content changes, and leaves the others untouched.
+Re-scan projects and update generated files. The generated files are derived, so each file whose content changes is overwritten, and the others are left untouched.
 
 ```sh
 stelion workspace sync [--root/-r PATH] [--config/-c PATH] [--target/-t TARGET] [--dry-run]
@@ -91,11 +91,11 @@ stelion workspace new <name> "<description>" [--root/-r PATH] [--config/-c PATH]
 | `--no-git` | Skip `git init`. | Off |
 | `--dry-run` | Show the target folder without writing. | Off |
 
-The project name starts with a lowercase letter and continues with lowercase letters, digits or underscores. The command requires an existing template directory under `template.source` and refuses an existing target. After creating the project, regenerate the workspace files with `stelion workspace register` with the new directory.
+The project name must start with a lowercase letter and continue with lowercase letters, digits or underscores. An existing template directory must be given under the key `template.source`, and the target must not exist. After creating the project, regenerate the workspace files with the command `stelion workspace register`, applied to the new directory.
 
 ### `stelion workspace register`
 
-Register an existing project and regenerate workspace artifacts. A project outside the scan roots needs an entry in `discovery.extra_paths`. Stelion asks before rewriting the manifest. The rewrite adds the path. Stelion writes the canonical form without comments. The option `--yes` authorizes the rewrite. Without a terminal or `--yes`, the command exits with status 2.
+Register an existing project and regenerate workspace artifacts. A project outside the scan roots needs an entry under the key `discovery.extra_paths`. This entry is added by the command after a confirmation. The manifest is then rewritten in its canonical form, and its comments are lost. To authorize the rewrite in advance, use the option `--yes`. Without a terminal and without the option `--yes`, the command exits with status 2.
 
 ```sh
 stelion workspace register <path> [--root/-r PATH] [--config/-c PATH] [--yes]
@@ -122,7 +122,7 @@ All bulk commands share the same filter options:
 | `--dry-run` | Preview without executing. |
 | `--root PATH` / `-r`, `--config PATH` / `-c` | Root and configuration file (see [Root and Configuration File](#root-and-configuration-file)). |
 
-The bulk commands perform the action that the command line states (a shell command, a commit of the tracked changes, a push), so they ask for no confirmation.
+No confirmation is asked by the bulk commands, since the action is already stated on the command line (a shell command, a commit of the tracked changes, a push).
 
 ### `stelion workspace exec`
 
@@ -150,17 +150,17 @@ stelion workspace push [--remote origin] [--branch main] [FILTER OPTIONS] [--dry
 
 ## Job Commands
 
-The manifest declares each job under the key `jobs`, as a command of another tool and a filter of members. The [guide to jobs](jobs.md) states the fields of a job and the report of a run.
+Each job is declared in the manifest under the key `jobs`, as a command of another tool and a filter of members. The fields of a job and the report of a run are stated in the [guide to jobs](jobs.md).
 
 ### `stelion job run`
 
-Run a job in the folder of each of its members, without a shell. The filter options of the bulk commands narrow the members of the job and never add one. The option `--format json` writes one record per member, with its arguments, exit status and captured output. The option `--format sarif` writes one finding per member that did not succeed. The option `--output PATH` writes either report to a file.
+Run a job in the folder of each of its members, without a shell. The members of the job can be narrowed, but never extended, with the filter options of the bulk commands. With the option `--format json`, the report holds one record per member, with its arguments, exit status and captured output. With the option `--format sarif`, the report holds one finding per member that did not succeed. To write either report to a file, use the option `--output PATH`.
 
 ```sh
 stelion job run <name> [FILTER OPTIONS] [--dry-run] [--format text|json|sarif] [--output PATH]
 ```
 
-The exit status states the outcome of the whole run:
+The outcome of the whole run is stated by the exit status:
 
 - 0: all executed commands succeed. Skipped members can still appear in the report.
 - 1: the command fails on at least one member, or no member is selected.
@@ -176,7 +176,7 @@ stelion job list
 
 ## Pin Commands
 
-The [pin inspection guide](dependency-graph.md#pin-inspection) defines the owner commands and the alignment policy.
+The owner commands and the alignment policy are defined in the [pin inspection guide](dependency-graph.md#pin-inspection).
 
 ### `stelion pins check`
 
@@ -184,7 +184,7 @@ The [pin inspection guide](dependency-graph.md#pin-inspection) defines the owner
 stelion pins check [--root/-r PATH] [--config/-c PATH]
 ```
 
-The command reports divergent commits, changed copies and planned raises. A successful check exits with status 0 even when commits or copies differ. Incomplete coverage or an invalid plan gives status 1.
+Report the divergent commits, the changed copies and the planned raises. A successful check exits with status 0 even when commits or copies differ. Incomplete coverage or an invalid plan gives status 1.
 
 ### `stelion pins raise`
 
@@ -192,7 +192,7 @@ The command reports divergent commits, changed copies and planned raises. A succ
 stelion pins raise [--root/-r PATH] [--config/-c PATH]
 ```
 
-The command requires `alignment` and a write command for every affected pin type. Stelion validates the plan before editing. A failed write stops the run with status 1. An unverified commit gives the same status. Earlier verified updates remain applied.
+Apply the planned raises. The key `alignment` and a write command for every affected pin type must be configured. The plan is validated before any edit. The run stops with status 1 after a failed write or an unverified commit. Earlier verified updates remain applied.
 
 ## Submodule Commands
 
@@ -211,7 +211,7 @@ stelion submodule sync <dependency> [--from local|<superproject>|remote]
 | ------ | ----------- | ------- |
 | `--from` | Source replica: `local`, a superproject name, or `remote`. | `local` |
 | `--no-commit` | Update the submodule checkout without staging or committing the gitlink. | Off |
-| `--dry-run` | Preview updates. With `--from remote`, Stelion still runs `git fetch` before planning. | Off |
+| `--dry-run` | Preview updates. With `--from remote`, the command `git fetch` is still run before planning. | Off |
 | `--remote` | Remote for pushes and tracking references. | `origin` |
 | `--branch` | Branch for pushes and tracking references. | `main` |
 

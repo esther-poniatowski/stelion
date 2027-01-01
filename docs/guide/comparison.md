@@ -1,6 +1,6 @@
 # Cross-Project Comparison
 
-Stelion's comparison commands let you survey how directory structures and file contents differ across projects. Unlike standard diff tools, they operate on N projects simultaneously, infer file correspondences by similarity, and produce reports with per-project presence information.
+Directory structures and file contents can be compared across several projects with the comparison commands of Stelion. Any number of projects can be compared at once, unlike with standard diff tools. In a tree comparison, corresponding files are inferred from the similarity of their names, and the presence of each file is reported per project.
 
 ## Commands
 
@@ -18,7 +18,7 @@ stelion compare tree [--subtree PATH] [--include GLOB] [--exclude-pattern GLOB] 
 | `--include GLOB` | Comma-separated glob patterns for files to include (e.g. `*.py,*.toml`) |
 | `--exclude-pattern GLOB` | Comma-separated glob patterns to exclude (e.g. `__pycache__,*.pyc`) |
 
-Directories are matched first at each depth level, then files within matched directories. This means a directory rename like `docs/guide/` to `docs/guides/` appears as a single directory-level correspondence, not a list of unrelated fuzzy file matches.
+Directories are matched first at each depth level, then files within matched directories. A directory rename, such as `docs/guide/` to `docs/guides/`, therefore appears as a single correspondence between directories, not as a list of unrelated fuzzy file matches.
 
 At each level, matching proceeds in three passes:
 
@@ -26,7 +26,7 @@ At each level, matching proceeds in three passes:
 2. **Case-insensitive** --- same name modulo case.
 3. **Fuzzy** --- similar names via `difflib.SequenceMatcher` (threshold: 0.6).
 
-Each matched node reports which projects it is **present in** and which it is **absent from**. There is no single status label --- a file may appear in any subset of the selected projects.
+For each matched node, the report states the projects in which the node is **present** and those from which it is **absent**. There is no single status label --- a file may appear in any subset of the selected projects.
 
 #### Example
 
@@ -68,7 +68,7 @@ The comparison strategy depends on the file type:
 
 **Structured files** (`.toml`, `.yaml`, `.yml`, `.json`): Parsed into nested dictionaries and compared field by field using dotted paths (e.g. `project.version`, `tool.pytest.ini_options.testpaths`). Each field shows its value per project, with absent fields marked explicitly.
 
-**Unstructured files** (Markdown, plain text, etc.): In `survey` mode (default), compared by **variant grouping** --- projects with identical content are grouped together. Pairwise similarity scores show how much content diverges between groups. In `detail` mode, unified diffs are computed from the `--reference` project to every other project.
+**Unstructured files** (Markdown, plain text, etc.): In `survey` mode (default), compared by **variant grouping** --- projects with identical content are grouped together. The divergence between projects is measured by pairwise similarity scores. In `detail` mode, unified diffs are computed from the `--reference` project to every other project.
 
 #### Example: structured comparison
 
@@ -142,7 +142,7 @@ Output:
 
 ## Shared Options
 
-Both commands share the project filter options used by bulk commands:
+In both commands, the projects can be selected with the filter options of the bulk commands. The format, the instruction file and the workspace are set by the other options:
 
 | Option | Effect |
 | --- | --- |
@@ -155,13 +155,13 @@ Both commands share the project filter options used by bulk commands:
 | `--instruction FILE` | Load comparison spec from a YAML instruction file |
 | `--root PATH` / `-r`, `--config PATH` / `-c` | Root of the workspace and configuration file (see the CLI reference) |
 
-At least 2 projects must be selected for comparison.
+At least two projects must be selected for a comparison.
 
 ## Instruction Files
 
-For complex comparisons, write a declarative YAML instruction file instead of passing many CLI options. Use `--instruction FILE` to load it.
+For complex comparisons, write a declarative YAML instruction file instead of passing many CLI options. To load this file, use the option `--instruction FILE`.
 
-When `--instruction` is provided, it is the **sole source of truth** --- it is mutually exclusive with target and filter CLI options.
+When the option `--instruction` is given, the instruction file is the **sole source of truth** --- the target and filter options must not be given on the command line.
 
 ### Tree mode
 
@@ -220,7 +220,7 @@ files:
 
 ### Terminal (default)
 
-Rich tables and panels rendered to the terminal. Tree comparisons show a table with presence indicators per project. File comparisons show per-file panels with field-level or variant-level details.
+Rich tables and panels rendered to the terminal. A tree comparison is shown as a table with presence indicators per project. A file comparison is shown as one panel per file, with details per field or per variant.
 
 ### YAML (`--format yaml`)
 
@@ -235,5 +235,5 @@ stelion compare files pyproject.toml --names architekta,morpha --format yaml > f
 
 - **Missing files**: If a file cannot be read in one project, the error is recorded as an issue on the result. Other files and projects continue normally.
 - **Parse errors**: If a structured file has invalid syntax, the parse error is recorded and the file is skipped for that project.
-- **Fewer than 2 projects**: The command exits with an error if fewer than 2 projects match the filters.
-- **Conflicting options**: Providing `--instruction` together with target or filter options produces an error listing the conflicting options.
+- **Fewer than 2 projects**: The command exits with an error if fewer than two projects match the filters.
+- **Conflicting options**: The option `--instruction` must not be combined with target or filter options. The conflicting options are listed in the error.

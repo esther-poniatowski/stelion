@@ -1,18 +1,18 @@
 # Members and Providers
 
-Stelion registers the members of a workspace, groups them in the editor workspace, and runs bulk commands and jobs on them. The section `discovery` of the manifest decides which folders are members. Then one provider reads each member, according to its packaging: Python, TeX, Node, or none.
+The members of a workspace are the projects that are registered, grouped in the editor workspace, and processed by bulk commands and jobs. The folders that are members are selected in the section `discovery` of the manifest. Each member is then read by one provider, according to its packaging: Python, TeX, Node, or none.
 
 ## Finding the Members
 
-Stelion lists the folders of each path of `discovery.scan_dirs`, relative to the root of the workspace. Stelion skips a folder named under `discovery.exclude` and a folder whose name starts with a dot. Each remaining folder is a member when it meets one of two conditions:
+The folders to scan are listed under the key `discovery.scan_dirs`, by paths relative to the root of the workspace. Among their direct subfolders, those listed under the key `discovery.exclude` and those whose name starts with a dot are skipped. Each remaining folder is a member when it meets the condition set by the key `discovery.markers`:
 
-- With `discovery.markers` empty, the default, a provider recognizes the folder, as the next section describes.
-- With `discovery.markers` set, the folder holds a file that matches one of the markers. A marker is a file name, such as `pyproject.toml`, or a glob pattern, such as `*.sty`.
+- With `discovery.markers` empty, the default, the folder must be recognized by a provider, as described in the next section.
+- With `discovery.markers` set, the folder must hold a file that matches one of the markers. A marker is a file name, such as `pyproject.toml`, or a glob pattern, such as `*.sty`.
 
-The key `discovery.submodules` adds the submodules of the root: each submodule whose path in `.gitmodules` matches one of its patterns is a member. A pattern matches the path folder by folder, so `projects/*` selects `projects/alpha` and leaves out `projects/alpha/vendor`. Git reads `.gitmodules`, through `git config --file`. A submodule without a checkout remains a member, with the status `uninitialized`:
+To add submodules of the root, list patterns under the key `discovery.submodules`: each submodule whose path in `.gitmodules` matches one of these patterns is a member. A pattern is matched with the path folder by folder, so `projects/*` selects `projects/alpha` and leaves out `projects/alpha/vendor`. The file `.gitmodules` is read by Git, through `git config --file`. A submodule without a checkout remains a member, with the status `uninitialized`:
 
-- the providers leave it unread;
-- every bulk command and every job skips it, with the detail `uninitialized-project`.
+- it is left unread by the providers;
+- it is skipped by every bulk command and every job, with the detail `uninitialized-project`.
 
 ```yaml
 discovery:
@@ -20,11 +20,11 @@ discovery:
   submodules: [projects/*]
 ```
 
-An existing directory listed in `discovery.extra_paths` is a member. The key `discovery.include_self` adds the root to the editor workspace under the name `discovery.self_name`.
+An existing directory listed under the key `discovery.extra_paths` is a member. The root itself is added to the editor workspace by default, under the name given by the key `discovery.self_name`. To leave the root out, set the key `discovery.include_self` to `false`.
 
 ## Choosing the Provider of a Member
 
-Each provider recognizes the files of its packaging and reads the metadata of the members that hold them:
+Each member is recognized by the files present in its folder, and its metadata are read from the metadata file of the provider:
 
 | Provider | Recognizes | Reads |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ Each provider recognizes the files of its packaging and reads the metadata of th
 | `node` | `package.json` | the `name`, `version`, `homepage` and `repository` |
 | `none` | any folder | no metadata file: the folder name and the remote only |
 
-The key `discovery.providers` lists the providers in the order of trial, by default `[python, tex, node]`. The first provider that recognizes a member reads it, so a Python package that also ships a `.sty` file is read by `python`. A provider absent from the list reads only the members that `discovery.member_providers` assigns to it. The fallback `none` reads every member that the listed providers leave, and the list never holds it.
+The order in which the providers are tried is set by the key `discovery.providers`, by default `[python, tex, node]`. Each member is read by the first provider that recognizes it, so a Python package that also ships a `.sty` file is read by the provider `python`. A provider absent from the list reads only the members assigned to it under the key `discovery.member_providers`. Every member recognized by none of the listed providers is read by the fallback `none`, which must not be listed.
 
-The key `discovery.member_providers` names the provider of one member, by the name of its folder, in place of the order. For example, the fallback can read a repository whose `pyproject.toml` is a template with placeholders:
+To assign a provider to one member regardless of this order, map the name of its folder to the name of the provider under the key `discovery.member_providers`. For example, a repository whose `pyproject.toml` is a template with placeholders can be read by the fallback:
 
 ```yaml
 discovery:
@@ -45,14 +45,14 @@ discovery:
     template: none
 ```
 
-Every provider applies the same fallbacks to the fields that its file leaves out:
+For the fields left out of the metadata file, the same fallbacks are applied by every provider:
 
-- The name falls back on the name of the folder. A build file of l3build that holds several packages sets `module = ""`, so its member takes the name of its folder.
+- The name falls back on the name of the folder. For a repository of several packages, the build file of l3build sets `module = ""`, so the member takes the name of its folder.
 - The homepage falls back on the remote `origin`, when that remote is on GitHub.
 
 ## Describing the Members
 
-No provider reads a description. The description of a repository is the first line of prose of its README, by a rule that Architekta owns. The key `generate.projects_registry.description_job` names a job of the manifest that prints that description for each member, as `architekta description show` does:
+The description of a member is read by no provider. The description of a repository is the first line of prose of its README, according to a rule of Architekta. To add the descriptions to the registry, declare a job whose command prints the description of a member, such as `architekta description show`, and name this job under the key `generate.projects_registry.description_job`:
 
 ```yaml
 jobs:
@@ -64,27 +64,27 @@ generate:
     description_job: describe
 ```
 
-Stelion runs the job whenever it generates artifacts or checks for drift. The commands `workspace sync` and `workspace status` both run the job. So do `workspace register` and `workspace init` with an existing manifest. Even a sync for a single artifact runs the job.
+The job is run whenever artifacts are generated or checked for drift: by the commands `workspace sync`, `workspace status` and `workspace register`, and by the command `workspace init` with an existing manifest. The job is run even when a single artifact is synchronized.
 
-On status 0, Stelion takes the first output line as the member's description. Status 1 means the member has no description. For other statuses, Stelion records the failure in the member's `issue` field. Without `description_job`, the registry omits all descriptions.
+On status 0, the first output line is taken as the description of the member. Status 1 means that the member has no description. For other statuses, the failure is recorded in the field `issue` of the member. Without the key `description_job`, all descriptions are omitted from the registry.
 
 ## Reading the Registry
 
-The command `stelion workspace sync` writes the registry `projects.yml`, with one entry per member:
+The registry `projects.yml` is written by the command `stelion workspace sync`, with one entry per member:
 
 | Field | Value |
 | --- | --- |
-| `status` | `current`: the provider read its metadata file; `missing_metadata`: the member holds no metadata file; `invalid_metadata`: the file cannot be parsed; `uninitialized`: the member is a submodule without a checkout |
+| `status` | `current`: the metadata file was read by the provider; `missing_metadata`: the member holds no metadata file; `invalid_metadata`: the file cannot be parsed; `uninitialized`: the member is a submodule without a checkout |
 | `provider` | the provider that read the member |
-| `description` | the description that the description job prints |
+| `description` | the description printed by the description job |
 | `version` | the declared version |
 | `languages` | the languages of the source files, from their extensions |
 | `path` | the folder of the member, relative to the root |
 | `github`, `homepage` | the GitHub repository and the homepage |
 | `issue` | the metadata file that is missing or unreadable, a failure of the description job, or `uninitialized-project` |
 
-The registry omits absent values. For example, the fallback supplies no version. The registry uses each member name as a key. For duplicate names, the last entry wins.
+Absent values are omitted from the registry. For example, no version is supplied by the fallback. Each entry is keyed by the name of the member. When two members have the same name, only the last entry is kept.
 
 ## Recommending Editor Extensions
 
-With the default editor settings, the workspace file, `dev-repos.code-workspace` by default, recommends two groups of extensions. A generic group, such as spelling and Git, comes first. Then come the extensions of each provider that reads at least one member, in the order of `discovery.providers`. For example, a workspace with a TeX member recommends LaTeX Workshop, and only a workspace with a Node member recommends ESLint. The overrides of `vscode.extensions_overrides` follow, and each extension appears once. With a settings file of its own, under `vscode.source`, the workspace recommends only its overrides.
+With the default editor settings, two groups of extensions are recommended in the workspace file, `dev-repos.code-workspace` by default. A generic group, such as spelling and Git, comes first. Then come the extensions of each provider that reads at least one member, in the order of the key `discovery.providers`. For example, LaTeX Workshop is recommended in a workspace with a TeX member, and ESLint only in a workspace with a Node member. The overrides listed under the key `vscode.extensions_overrides` follow, and each extension appears once. When a settings file is named under the key `vscode.source`, only the extensions listed under the key `vscode.extensions_overrides` are recommended.

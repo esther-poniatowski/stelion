@@ -8,7 +8,7 @@
 
 ## Using pip
 
-The command installs Stelion and the two dependencies pinned in the development environment. Hodegos resolves the workspace configuration. The package `elenchos-profile` writes job reports.
+Two sibling packages are required by Stelion: Hodegos, which resolves the workspace configuration, and `elenchos-profile`, which writes the job reports in the format SARIF. To install the three packages, with both dependencies at the commits pinned in the development environment, run:
 
 ```sh
 pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86 \
@@ -16,7 +16,7 @@ pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea431694
   git+https://github.com/esther-poniatowski/stelion.git
 ```
 
-No conda channel provides Stelion. In a conda environment, install it with the same pip command.
+Stelion is not available on any conda channel. In a conda environment, install it with the same pip command.
 
 ## From Source
 

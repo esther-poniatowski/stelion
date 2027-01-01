@@ -21,9 +21,9 @@ Coordinates projects of any kind within a shared workspace.
 
 ## Overview
 
-Stelion discovers workspace members and coordinates operations across them. The file `stelion.yml` selects the members, their readers, the files to generate and the jobs to run.
+The members of a workspace are discovered by Stelion, which coordinates operations across them. The members, their readers, the files to generate and the jobs to run are selected in the file `stelion.yml`.
 
-A job can run a layout check on every selected repository. Architekta owns the rules of the check. Stelion selects the members and reports their outcomes. Under the approved plan, Copier will render and update templates. The current bootstrap command uses a local template and requires a separate registration step. [Repository roles](docs/adr/repository-roles.md)
+A layout check can be run on every selected repository by a job. The rules of the check are owned by Architekta, whereas the selection of the members and the report of their outcomes belong to Stelion. Under the approved plan, templates will be rendered and updated by Copier. With the current command `workspace new`, a project is created from a local template and must be registered in a separate step. [Repository roles](docs/adr/repository-roles.md)
 
 ---
 
@@ -49,7 +49,7 @@ A job can run a layout check on every selected repository. Architekta owns the r
 - [X] Propagate a commit from a local repo to all superproject submodule pointers and the remote.
 - [X] Propagate a commit from one superproject's submodule to the local clone, the remote, and all other superprojects.
 - [X] Fetch and propagate a remote HEAD to the local clone and all superproject submodule pointers.
-- [X] Preview submodule updates. With `--from remote`, Stelion fetches even during a dry run.
+- [X] Preview submodule updates. With the option `--from remote`, the remote is fetched even during a dry run.
 - [X] Optional auto-commit of submodule pointer changes in each superproject.
 - [X] Per-action error resilience: failures in one replica do not abort the rest.
 
@@ -110,7 +110,7 @@ stelion workspace sync
 | [Comparison](docs/guide/comparison.md) | Tree and file comparison commands |
 | [Integration Policy](docs/guide/integration-policy.md) | Mechanisms, pinning, optional dependencies |
 
-The [documentation index](docs/index.md) links to the API and architectural decisions.
+The API and the architectural decisions are listed in the [documentation index](docs/index.md).
 
 ---
 
@@ -126,12 +126,12 @@ Contribution guidelines are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Author**: @esther-poniatowski
 
-For academic use, the GitHub "Cite this repository" feature formats the bibliographic entry.
+For academic use, the bibliographic entry can be generated with the GitHub feature "Cite this repository".
 
 ### Third-Party Dependencies
 
 - **[PyYAML](https://pyyaml.org/)** — YAML configuration parsing.
-- **[Hodegos](https://github.com/esther-poniatowski/hodegos)** — Root of a workspace and places of `stelion.yml`, as its [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states.
+- **[Hodegos](https://github.com/esther-poniatowski/hodegos)** — Root of a workspace and places of `stelion.yml`, as stated in its [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md).
 - **[Elenchos profile](https://github.com/esther-poniatowski/elenchos/tree/main/packages/profile-python)** — Canonical SARIF reports for jobs.
 - **[Typer](https://typer.tiangolo.com/)** — CLI interface.
 - **[Rich](https://rich.readthedocs.io/)** — Terminal output formatting.

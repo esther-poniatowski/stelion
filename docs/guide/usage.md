@@ -1,8 +1,8 @@
 # Usage
 
-Stelion coordinates projects of any kind. The examples assume an [installed command](installation.md) and a workspace root beside the projects. The [CLI reference](cli-reference.md) defines configuration lookup and exit statuses.
+Projects of any kind can be coordinated with Stelion. The examples assume an [installed command](installation.md) and a workspace root beside the projects. The configuration lookup and the exit statuses are defined in the [CLI reference](cli-reference.md).
 
-The [member guide](members.md) explains how to select repositories and their providers. The [repository roles](../adr/repository-roles.md) explain the scope of each operation.
+The selection of repositories and of their providers is explained in the [member guide](members.md), and the scope of each operation in the [repository roles](../adr/repository-roles.md).
 
 ## Workspace Management
 
@@ -12,36 +12,36 @@ Initialize a workspace by scanning a directory for sibling projects:
 stelion workspace init
 ```
 
-The first run writes a default manifest at the workspace root. Stelion scans the parent directory and excludes the workspace folder from the scan. The editor workspace includes that folder. Run `workspace init` again to generate all four artifacts.
+On the first run, a default manifest is written at the workspace root. By default, the parent directory is scanned for projects. The workspace folder is excluded from this scan, but included in the editor workspace. To generate all four artifacts, run the command `workspace init` again.
 
 ### Consumer overlays
 
-A consumer overlay records only the values that differ from Stelion's canonical manifest. This boundary keeps output filenames, empty lists and objects, bundled editor settings and names derived from the workspace path under Stelion ownership.
+A consumer overlay should record only the values that differ from the canonical manifest of Stelion. The output filenames, the empty lists and objects, the bundled editor settings and the names derived from the workspace path then remain owned by Stelion.
 
-Stelion applies four merge rules:
+An overlay is merged with the canonical manifest according to four rules:
 
 - an omitted field inherits its canonical value;
-- a nonempty YAML object merges recursively;
+- a nonempty YAML object is merged recursively;
 - an empty YAML object clears the corresponding default object;
-- a scalar or sequence replaces the corresponding default.
+- a scalar or a sequence replaces the corresponding default value.
 
-The YAML value `null` is invalid because an omitted field already inherits its default. Unknown fields and invalid values also fail before Stelion writes the complete manifest.
+The YAML value `null` is invalid because an omitted field already inherits its default. Unknown fields and invalid values are also rejected, before the complete manifest is written.
 
-Render and validate an overlay with the following command:
+To render and validate an overlay, run the following command:
 
 ```sh
 stelion workspace render-manifest workspace.overlay.yml --output stelion.yml
 ```
 
-Without `--output`, the manifest goes to the standard output. When the output is a staging file, the option `--root` supplies the final workspace directory for the path-derived defaults. The resulting `stelion.yml` is an ordinary complete manifest accepted by every workspace command.
+Without the option `--output`, the manifest is written to the standard output. Some defaults are derived from the path of the workspace. When the output is a staging file, the final workspace directory can be specified with the option `--root`. The resulting `stelion.yml` is an ordinary complete manifest, accepted by every workspace command.
 
-Run the synchronization command to update the editor workspace, registry, dependency graph and shared Conda environment.
+To update the editor workspace, the registry, the dependency graph and the shared Conda environment, run the synchronization command:
 
 ```sh
 stelion workspace sync
 ```
 
-To create a member, set the key `template.source` to an existing template directory. The command creates the project in the first scan directory unless the option `--parent` selects another one.
+To create a member, set the key `template.source` to an existing template directory. The project is created in the first scan directory, unless another one is selected by the option `--parent`.
 
 ```sh
 stelion workspace new myproject "One-line description."
@@ -61,7 +61,7 @@ stelion workspace status
 
 ## Workspace Jobs
 
-List the jobs and run one by name. The example assumes a job named `layout` and access to its executable. The [job guide](jobs.md) explains member filters, log paths and report formats.
+List the jobs and run one by name. The example assumes a job named `layout` and access to its executable. Member filters, log paths and report formats are explained in the [job guide](jobs.md).
 
 ```sh
 stelion job list
@@ -70,7 +70,7 @@ stelion job run layout --format sarif --output build/layout.sarif
 
 ## Dependency Pins
 
-To inspect recorded commits, configure the [pin readers](dependency-graph.md#pin-inspection) for the workspace. The check reports differences and any planned raises. An update requires an alignment policy and the corresponding owner commands.
+To inspect recorded commits, configure the [pin readers](dependency-graph.md#pin-inspection) for the workspace. Differences and planned raises are reported by the command `pins check`. To update the pins, configure an alignment policy and a write command for each affected pin type, then run the command `pins raise`.
 
 ```sh
 stelion pins check
@@ -86,7 +86,7 @@ stelion submodule sync library --dry-run   # preview
 stelion submodule sync library             # apply
 ```
 
-Use `--from` to select the local clone, a superproject or the remote. With `--from remote`, Stelion fetches before planning, even during a dry run. [Submodule synchronization](submodule-sync.md)
+To select the local clone, a superproject or the remote as the source, use the option `--from`. With the option `--from remote`, the remote is fetched before the updates are planned, even during a dry run. [Submodule synchronization](submodule-sync.md)
 
 ## Bulk Operations
 
@@ -96,7 +96,7 @@ Commit a shared change across all projects:
 stelion workspace commit -m "chore: update CI config"
 ```
 
-Push `main` to `origin` on members with a Git repository.
+Push the branch `main` to the remote `origin` in the members with a Git repository:
 
 ```sh
 stelion workspace push --git-only
@@ -108,7 +108,7 @@ To inspect selected members, run a shell command with the name filter.
 stelion workspace exec "git status --short" --names alpha,beta,gamma
 ```
 
-All bulk commands accept filter options (`--names`, `--pattern`, `--git-only`, `--exclude`) and `--dry-run`. See [Bulk Operations](bulk-operations.md) for the full reference.
+The members can be filtered in all bulk commands with the options `--names`, `--pattern`, `--git-only` and `--exclude`, and the operations can be previewed with the option `--dry-run`. See [Bulk Operations](bulk-operations.md) for the full reference.
 
 ## Cross-Project Comparison
 
@@ -124,7 +124,7 @@ Compare a specific configuration file field by field:
 stelion compare files pyproject.toml --names alpha,beta
 ```
 
-For machine-parseable output, add `--format yaml`. For complex comparisons with path overrides and field selectors, use a declarative instruction file:
+For machine-parseable output, add the option `--format yaml`. For complex comparisons with path overrides and field selectors, use a declarative instruction file:
 
 ```sh
 stelion compare files --instruction compare-instructions.yml

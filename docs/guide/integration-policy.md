@@ -1,6 +1,6 @@
 # Integration Policy
 
-The consumer chooses how to obtain each dependency and records the policy. The [dependency graph](dependency-graph.md) records how each project uses its dependencies. The [repository roles](../adr/repository-roles.md) identify the tool responsible for each step.
+The consumer must choose the delivery route of each dependency and record this choice. The use of the dependencies by each project is recorded in the [dependency graph](dependency-graph.md). The tool responsible for each step is identified in the [repository roles](../adr/repository-roles.md).
 
 ## 1. Integration Mechanisms
 
@@ -14,13 +14,13 @@ The delivery route depends on where the consumer reads the resource.
 | File managed in the consumer's tree | Copier template | Template revision and saved answers |
 | Repository incorporated as a submodule | Git checkout | Path in `.gitmodules` and commit in the gitlink |
 
-A folder name alone does not establish a submodule's role. The repository layout assigns the folder kind. Architekta checks the component within that repository. Stelion can propagate a submodule commit across consumers through [submodule synchronization](submodule-sync.md).
+The role of a submodule is not established by its folder name alone. The kind of the folder is assigned by the repository layout, and the component is checked within that repository by Architekta. A submodule commit can be propagated across consumers by Stelion, through [submodule synchronization](submodule-sync.md).
 
 ## 2. Version Selection
 
-A package can declare a range of supported versions. A development environment can pin one Git commit of that package. An editable install follows the local checkout.
+A range of supported versions can be declared by a package, and one Git commit of that package can be pinned in a development environment. An editable install follows the local checkout.
 
-A submodule's gitlink records its commit in the parent repository. A template revision identifies the source of a rendering. The saved answers and local edits also affect the resulting files. Therefore, equal revisions alone cannot establish equal file contents.
+The commit of a submodule is recorded by its gitlink in the parent repository. The source of a rendering is identified by a template revision, but the resulting files also depend on the saved answers and on local edits. Therefore, equal revisions alone cannot establish equal file contents.
 
 ## 3. Optional Dependencies
 
@@ -54,7 +54,7 @@ src/<package>/
         <library_b>.py
 ```
 
-Each integration module bridges the consuming library's domain with the external library's API. The `integration/` package is part of the consuming library's source tree, not a separate package.
+In each integration module, the domain of the consuming library is connected to the API of one external library. The package `integration/` is part of the source tree of the consuming library, not a separate package.
 
 ### 4.2 Import Strategy
 
@@ -76,10 +76,10 @@ class IntegrationHandler:
         handler.process(data, path)
 ```
 
-This pattern ensures:
+Three properties are ensured by this pattern:
 
-- **No hard dependency**: the consuming library installs and works without the external library present.
-- **Type safety**: type checkers resolve annotations via the `TYPE_CHECKING` block.
+- **No hard dependency**: the consuming library can be installed and used without the external library.
+- **Type safety**: annotations are resolved by type checkers through the `TYPE_CHECKING` block.
 - **Graceful degradation**: runtime `ImportError` can be caught and logged, or the integration module can simply remain unused.
 
 ### 4.3 Testing Integration Modules
@@ -95,19 +95,19 @@ Integration tests should:
 
 ### 5.1 Single Declaration Rule
 
-Declare each package once per environment. A distribution lists runtime dependencies for its users. A development environment selects the packages to install locally.
+Declare each package once per environment. Runtime dependencies must be listed in the distribution, for its users, whereas the packages to install locally must be selected in the development environment.
 
-- Python packages use either the pip section or the Conda dependencies of an environment.
-- Git records a submodule path in `.gitmodules` and its revision in the gitlink.
-- A published Python package declares its runtime requirements in `pyproject.toml`. Its development environment can pin the corresponding installations.
+- A Python package must be declared either in the pip section or in the Conda dependencies of an environment.
+- The path of a submodule is recorded by Git in `.gitmodules`, and its revision in the gitlink.
+- The runtime requirements of a published Python package must be declared in `pyproject.toml`. The corresponding installations can be pinned in its development environment.
 
 ### 5.2 Path Conventions for Editable Installs
 
-Editable pip installs in `environment.yml` use absolute or relative paths:
+Editable pip installs can be declared in `environment.yml` by absolute or relative paths:
 
 ```yaml
 pip:
   - -e ../morpha[dev]
 ```
 
-Absolute paths are acceptable for single-developer workflows. If portability becomes a requirement, switch to relative paths from the consumer's root.
+Absolute paths may be used in single-developer workflows. If portability becomes a requirement, switch to relative paths from the consumer's root.

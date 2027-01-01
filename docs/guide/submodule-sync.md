@@ -1,6 +1,6 @@
 # Submodule Synchronization
 
-When multiple superprojects consume the same library as a git submodule, keeping every submodule pointer in sync requires a repetitive sequence of operations across repositories. The `stelion submodule sync` command automates this by reading the dependency graph and propagating a commit to all replicas of a dependency.
+When multiple superprojects consume the same library as a git submodule, keeping every submodule pointer in sync requires a repetitive sequence of operations across repositories. This sequence is automated by the command `stelion submodule sync`, which reads the dependency graph and propagates a commit to all replicas of a dependency.
 
 ## Replicas
 
@@ -11,7 +11,7 @@ A dependency exists in up to three kinds of locations:
   submodule`, such as `alpha/vendor/library` and `beta/vendor/library`.
 - **Remote** --- the upstream repository (e.g. GitHub).
 
-The `--from` flag selects which replica is the **source** of the target commit. All other replicas become **targets** and are updated automatically.
+The replica that is the **source** of the target commit is selected by the option `--from`. All other replicas become **targets** and are updated automatically.
 
 ## Usage
 
@@ -26,7 +26,7 @@ stelion submodule sync <dependency> [--from local|<superproject>|remote]
 
 ### From local (default)
 
-The local HEAD supplies the commit for submodule checkouts. The push uses the branch named by `--branch`. To publish the same commit, point that branch at the local HEAD.
+The local HEAD is checked out in the submodules, whereas the branch named by the option `--branch` is pushed. To publish the same commit, point that branch at the local HEAD.
 
 ```sh
 stelion submodule sync library
@@ -39,7 +39,7 @@ stelion submodule sync library
 
 ### From a superproject
 
-The source is the commit recorded in the superproject's HEAD tree. Commit the new gitlink there before using that superproject as the source.
+The source is the commit recorded in the HEAD tree of the superproject. Before using a superproject as the source, commit its new gitlink.
 
 ```sh
 stelion submodule sync library --from alpha
@@ -67,13 +67,13 @@ stelion submodule sync library --from remote
 ## Options
 
 `--dry-run`
-:   Preview the planned updates. With `--from remote`, Stelion runs `git fetch` even in a dry run. The fetch can update remote-tracking references.
+:   Preview the planned updates. With `--from remote`, the command `git fetch` is run even in a dry run, so the remote-tracking references can be updated.
 
 `--no-commit`
-:   Check out the selected commit in each submodule without staging or committing the gitlink. The parent repository can record the change separately.
+:   Check out the selected commit in each submodule without staging or committing the gitlink. The change can be recorded separately in the superproject.
 
 `--remote NAME`
-:   Name the remote for pushes and tracking references. The default is `origin`. With `--from remote`, Stelion runs `git fetch` without naming a remote. The local fast-forward always fetches from `origin`.
+:   Name the remote for pushes and tracking references. The default is `origin`. With `--from remote`, the command `git fetch` is run without naming a remote. For the local fast-forward, commits are always fetched from `origin`.
 
 `--branch NAME`
 :   Branch name for remote operations. Defaults to `main`.
@@ -86,17 +86,17 @@ Within a single sync invocation, actions execute in a fixed order:
 2. **Push to remote**
 3. **Update submodule pointers** (checkout + optional commit per superproject)
 
-A push uses the named branch even after a failed local update. Submodule updates use the commit that the plan specifies.
+When the source is a superproject, a failed update of the local clone does not prevent the push of the branch named by the option `--branch`. The submodules are updated to the commit specified by the plan.
 
 ## Error Handling
 
-Each action is wrapped individually. A failure in one replica (e.g. a dirty working tree preventing a local merge, or a diverged remote rejecting a push) is recorded in the outcome but does not abort the remaining actions. The final output table highlights errors alongside successful updates.
+Each action is wrapped individually. A failure in one replica (e.g. a dirty working tree preventing a local merge, or a diverged remote rejecting a push) is recorded in the outcome but does not abort the remaining actions. Errors are highlighted in the final output table, alongside successful updates.
 
 ## Prerequisites
 
-Stelion builds the dependency graph from the current workspace. For each `git_submodule` edge, Stelion uses `integration_path` to locate the checkout.
+The dependency graph is built from the current workspace. For each edge with the mechanism `git_submodule`, the path of the checkout is read from the field `integration_path`.
 
 - A dependency needs a Git submodule edge with a nonempty integration path. A generated `dependencies.yml` file is optional.
 - The semantic kind may be `build/tooling` or `content/submodule`.
-- Stelion resolves a superproject by directory name in `dependencies.superproject_paths`, then by member name in the inventory.
-- The sources `local` and `remote` require a local clone in the [member inventory](members.md). A superproject can supply the source commit without a local clone.
+- A superproject is looked up by directory name under the key `dependencies.superproject_paths`, then by member name in the inventory.
+- For the sources `local` and `remote`, a local clone must be present in the [member inventory](members.md). When the source is a superproject, no local clone is needed.
