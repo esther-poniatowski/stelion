@@ -320,12 +320,17 @@ its members. The first line of its output, on status 0, is the description. Stat
 the member has no description; any other status is recorded in the `issue` of the member.
 Without the key, or without a member of the job, *ctx* is returned unchanged.
 
-* **Parameters:**
-  **ctx** ([*WorkspaceContext*](#stelion.workspace.composition.WorkspaceContext)) – Resolved workspace state.
-* **Returns:**
-  The state with the described inventory.
-* **Return type:**
-  [WorkspaceContext](#stelion.workspace.composition.WorkspaceContext)
+<a id="stelion.workspace.composition.scan_workspace_pins"></a>
+
+### stelion.workspace.composition.scan_workspace_pins(manifest, services, \*, inventory=None, check_copies=False)
+
+Run owner commands only for a pin query or a requested graph artifact.
+
+<a id="stelion.workspace.composition.raise_workspace_pins"></a>
+
+### stelion.workspace.composition.raise_workspace_pins(manifest, services)
+
+Plan from a fresh scan and execute only the changes authorized by alignment.
 
 <a id="stelion.workspace.composition.run_generate"></a>
 

@@ -88,7 +88,7 @@ The command `stelion workspace exec` keeps its shell string for an unnamed comma
 - A consumer names a tool only in its manifest. Therefore, running the command of a new tool requires no change of Stelion.
 - The vault can replace its gate entries per member with one job, reading the record of each member to apply its own policy on blocking findings.
 - A gate reads one job as one check (amended on 2026-12-30). The gate reads the log of each member, and the report `--format sarif` of the job. In that report, a skipped or failed member, or a member without its log, is a finding at the folder of the member. Then, the gate blocks or relaxes each member by its own policy.
-- A metadata provider can read the standard output of a job as data, such as the description of a repository that another tool owns.
+- A registry can use the standard output of a job as data. The [member provider decision](member-providers.md) assigns repository descriptions to this route.
 - A job with a pipe declares the shell explicitly.
 
 ## References

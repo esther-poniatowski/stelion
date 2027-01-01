@@ -55,7 +55,7 @@ The key `discovery.providers` orders the first three, by default `[python, tex, 
 
 The registry states the provider of each member. Its statuses are `current`, `missing_metadata` and `invalid_metadata` for every provider, and it omits an absent version instead of writing a placeholder. The default editor extensions split into a generic list and one list per provider. A workspace file recommends the lists of the providers that read its members.
 
-No provider reads a description. The description of a repository is the first line of prose of its README, by the rule of `architekta description show`. The registry shows the description that a job prints, the job named by `generate.projects_registry.description_job`. Only `workspace sync` and `workspace status` run it, since one call of Architekta per member costs about 0.2 s. A declared field, such as the `description` of `pyproject.toml`, is a copy that Architekta aligns, so Stelion does not read it.
+Providers leave descriptions to the job named by `generate.projects_registry.description_job`. Architekta defines the repository description as the first line of prose of its README. Stelion runs the configured job during generation and drift checks. The cost is one call per selected member. The registry uses the job output. Architekta also aligns the copy in package metadata.
 
 The environment reader checks the Conda file `environment.yml` for every provider. An absent file yields no environment. A separate reader would require a distinct environment format and a rule for merging its requirements.
 

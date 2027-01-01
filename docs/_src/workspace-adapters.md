@@ -38,6 +38,15 @@ CLI adapters exposing workspace use-cases as Typer commands.
    :show-inheritance:
 ```
 
+## Pin Commands
+
+```{eval-rst}
+.. automodule:: stelion.workspace.adapters.pins_commands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Comparison Commands
 
 ```{eval-rst}

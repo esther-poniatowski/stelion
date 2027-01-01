@@ -1,6 +1,6 @@
 # stelion
 
-Keeps multiple Python projects consistent within a shared workspace.
+Coordinates projects of any kind within a shared workspace.
 
 ## User Guide
 
@@ -25,8 +25,10 @@ Keeps multiple Python projects consistent within a shared workspace.
 
 ## Architecture Decisions
 
+- [ADR 0005: Repository roles](adr/repository-roles.md)
 - [Manifest overlay ownership](adr/manifest-overlay-ownership.md)
 - [Dependency edge schema](adr/dependency-edge-schema.md)
 - [Job commands](adr/job-commands.md)
 - [Member providers](adr/member-providers.md)
+- [Workspace pins and manifest policy](adr/workspace-pins.md)
 - [ADR Template](adr/adr-template.md)

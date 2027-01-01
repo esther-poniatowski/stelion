@@ -3,15 +3,16 @@
 ## Prerequisites
 
 - Python >= 3.12
-- pip
+- pip and Git for installation from the repositories
 - conda, for the environment of a development clone
 
 ## Using pip
 
-The package installs directly from the GitHub repository. pip finds Hodegos, which Stelion requires, on no index, so the command names both repositories:
+The command installs Stelion and the two dependencies pinned in the development environment. Hodegos resolves the workspace configuration. The package `elenchos-profile` writes job reports.
 
 ```sh
 pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86 \
+  'git+https://github.com/esther-poniatowski/elenchos.git@b4dce7bf2a4b2c78103cf19696597565170ac784#subdirectory=packages/profile-python' \
   git+https://github.com/esther-poniatowski/stelion.git
 ```
 

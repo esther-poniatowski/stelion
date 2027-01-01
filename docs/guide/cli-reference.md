@@ -13,7 +13,7 @@ stelion [OPTIONS] COMMAND [ARGS]
 
 ## Root and Configuration File
 
-Every command that reads the configuration file of a workspace takes two options:
+Commands that load a manifest accept `--root` and `--config`. Both options are optional. The command `workspace render-manifest` takes the overlay path directly. The option `--root` specifies the workspace.
 
 | Option | Description |
 | ------ | ----------- |
@@ -91,11 +91,11 @@ stelion workspace new <name> "<description>" [--root/-r PATH] [--config/-c PATH]
 | `--no-git` | Skip `git init`. | Off |
 | `--dry-run` | Show the target folder without writing. | Off |
 
-The command never overwrites an existing folder: a target that exists stops it with an error.
+The project name starts with a lowercase letter and continues with lowercase letters, digits or underscores. The command requires an existing template directory under `template.source` and refuses an existing target. After creating the project, regenerate the workspace files with `stelion workspace register` with the new directory.
 
 ### `stelion workspace register`
 
-Register an existing project and regenerate workspace artifacts. If the project sits outside the configured scan roots, stelion records it in `discovery.extra_paths` and rewrites the configuration file in canonical form, which drops its comments. Before that rewrite, the command asks for a confirmation on a terminal; `--yes` answers it, and without a terminal and without `--yes` the command stops with status 2.
+Register an existing project and regenerate workspace artifacts. A project outside the scan roots needs an entry in `discovery.extra_paths`. Stelion asks before rewriting the manifest. The rewrite adds the path. Stelion writes the canonical form without comments. The option `--yes` authorizes the rewrite. Without a terminal or `--yes`, the command exits with status 2.
 
 ```sh
 stelion workspace register <path> [--root/-r PATH] [--config/-c PATH] [--yes]
@@ -142,7 +142,7 @@ stelion workspace commit -m <message> [FILTER OPTIONS] [--dry-run]
 
 ### `stelion workspace push`
 
-Push the current branch to a remote in each project.
+Push the selected branch to a remote in each project. The default branch is `main`.
 
 ```sh
 stelion workspace push [--remote origin] [--branch main] [FILTER OPTIONS] [--dry-run]
@@ -162,9 +162,9 @@ stelion job run <name> [FILTER OPTIONS] [--dry-run] [--format text|json|sarif] [
 
 The exit status states the outcome of the whole run:
 
-- 0: the command succeeds on every member.
+- 0: all executed commands succeed. Skipped members can still appear in the report.
 - 1: the command fails on at least one member, or no member is selected.
-- 2: the job is unknown, or the configuration is invalid.
+- 2: an unknown job, an invalid configuration, a shared log path or conflicting report options prevent the run.
 
 ### `stelion job list`
 
@@ -173,6 +173,26 @@ List the jobs of the manifest, with their descriptions, commands and members.
 ```sh
 stelion job list
 ```
+
+## Pin Commands
+
+The [pin inspection guide](dependency-graph.md#pin-inspection) defines the owner commands and the alignment policy.
+
+### `stelion pins check`
+
+```sh
+stelion pins check [--root/-r PATH] [--config/-c PATH]
+```
+
+The command reports divergent commits, changed copies and planned raises. A successful check exits with status 0 even when commits or copies differ. Incomplete coverage or an invalid plan gives status 1.
+
+### `stelion pins raise`
+
+```sh
+stelion pins raise [--root/-r PATH] [--config/-c PATH]
+```
+
+The command requires `alignment` and a write command for every affected pin type. Stelion validates the plan before editing. A failed write stops the run with status 1. An unverified commit gives the same status. Earlier verified updates remain applied.
 
 ## Submodule Commands
 
@@ -190,7 +210,10 @@ stelion submodule sync <dependency> [--from local|<superproject>|remote]
 | Option | Description | Default |
 | ------ | ----------- | ------- |
 | `--from` | Source replica: `local`, a superproject name, or `remote`. | `local` |
-| `--no-commit` | Update submodule pointers without committing. | Off |
+| `--no-commit` | Update the submodule checkout without staging or committing the gitlink. | Off |
+| `--dry-run` | Preview updates. With `--from remote`, Stelion still runs `git fetch` before planning. | Off |
+| `--remote` | Remote for pushes and tracking references. | `origin` |
+| `--branch` | Branch for pushes and tracking references. | `main` |
 
 ## Comparison Commands
 

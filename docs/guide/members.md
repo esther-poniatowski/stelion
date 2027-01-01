@@ -20,7 +20,7 @@ discovery:
   submodules: [projects/*]
 ```
 
-A path of `discovery.extra_paths` is always a member. The key `discovery.include_self` adds the root itself to the editor workspace, under the name `discovery.self_name`.
+An existing directory listed in `discovery.extra_paths` is a member. The key `discovery.include_self` adds the root to the editor workspace under the name `discovery.self_name`.
 
 ## Choosing the Provider of a Member
 
@@ -64,7 +64,9 @@ generate:
     description_job: describe
 ```
 
-Only the commands `stelion workspace sync` and `stelion workspace status` run the job, before they write or check the registry. On status 0, the first line of the output of the job is the description of the member. Status 1 marks a member without a description. Any other status is recorded in the field `issue` of the member. Without the key, the registry omits every description.
+Stelion runs the job whenever it generates artifacts or checks for drift. The commands `workspace sync` and `workspace status` both run the job. So do `workspace register` and `workspace init` with an existing manifest. Even a sync for a single artifact runs the job.
+
+On status 0, Stelion takes the first output line as the member's description. Status 1 means the member has no description. For other statuses, Stelion records the failure in the member's `issue` field. Without `description_job`, the registry omits all descriptions.
 
 ## Reading the Registry
 
@@ -81,7 +83,7 @@ The command `stelion workspace sync` writes the registry `projects.yml`, with on
 | `github`, `homepage` | the GitHub repository and the homepage |
 | `issue` | the metadata file that is missing or unreadable, a failure of the description job, or `uninitialized-project` |
 
-The registry omits a field that the member does not state, such as the version of a member that the fallback reads.
+The registry omits absent values. For example, the fallback supplies no version. The registry uses each member name as a key. For duplicate names, the last entry wins.
 
 ## Recommending Editor Extensions
 

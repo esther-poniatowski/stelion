@@ -38,6 +38,15 @@ Domain models for workspace management.
    :show-inheritance:
 ```
 
+## Pins
+
+```{eval-rst}
+.. automodule:: stelion.workspace.domain.pins
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Bulk
 
 ```{eval-rst}

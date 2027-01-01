@@ -8,7 +8,7 @@ A dependency exists in up to three kinds of locations:
 
 - **Local clone** --- the standalone repository where the library is developed.
 - **Submodule instances** --- copies embedded in superprojects via `git
-  submodule` (e.g. `geonexus/vendor/scholia`, `thoth/common/scholia`).
+  submodule`, such as `alpha/vendor/library` and `beta/vendor/library`.
 - **Remote** --- the upstream repository (e.g. GitHub).
 
 The `--from` flag selects which replica is the **source** of the target commit. All other replicas become **targets** and are updated automatically.
@@ -26,10 +26,10 @@ stelion submodule sync <dependency> [--from local|<superproject>|remote]
 
 ### From local (default)
 
-After committing changes in the local clone, propagate the current HEAD to all superproject submodule pointers and push to the remote.
+The local HEAD supplies the commit for submodule checkouts. The push uses the branch named by `--branch`. To publish the same commit, point that branch at the local HEAD.
 
 ```sh
-stelion submodule sync scholia
+stelion submodule sync library
 ```
 
 | Action | Target |
@@ -39,10 +39,10 @@ stelion submodule sync scholia
 
 ### From a superproject
 
-After advancing a submodule within a specific superproject, propagate that commit to the local clone, the remote, and all other superprojects.
+The source is the commit recorded in the superproject's HEAD tree. Commit the new gitlink there before using that superproject as the source.
 
 ```sh
-stelion submodule sync scholia --from geonexus
+stelion submodule sync library --from alpha
 ```
 
 | Action | Target |
@@ -56,7 +56,7 @@ stelion submodule sync scholia --from geonexus
 After someone else has pushed to the remote, pull the change into the local clone and update all superproject submodule pointers.
 
 ```sh
-stelion submodule sync scholia --from remote
+stelion submodule sync library --from remote
 ```
 
 | Action | Target |
@@ -67,13 +67,13 @@ stelion submodule sync scholia --from remote
 ## Options
 
 `--dry-run`
-:   Preview all planned updates without applying any changes. The output table shows what would be updated.
+:   Preview the planned updates. With `--from remote`, Stelion runs `git fetch` even in a dry run. The fetch can update remote-tracking references.
 
 `--no-commit`
-:   Update submodule pointers in superprojects without creating a commit for each pointer change. Useful when batching multiple submodule updates into a single manual commit.
+:   Check out the selected commit in each submodule without staging or committing the gitlink. The parent repository can record the change separately.
 
 `--remote NAME`
-:   Remote name for fetch and push operations. Defaults to `origin`.
+:   Name the remote for pushes and tracking references. The default is `origin`. With `--from remote`, Stelion runs `git fetch` without naming a remote. The local fast-forward always fetches from `origin`.
 
 `--branch NAME`
 :   Branch name for remote operations. Defaults to `main`.
@@ -86,7 +86,7 @@ Within a single sync invocation, actions execute in a fixed order:
 2. **Push to remote**
 3. **Update submodule pointers** (checkout + optional commit per superproject)
 
-This ordering ensures the local repository is current before pushing, and submodule pointer updates proceed independently of local or remote outcomes.
+A push uses the named branch even after a failed local update. Submodule updates use the commit that the plan specifies.
 
 ## Error Handling
 
@@ -94,9 +94,9 @@ Each action is wrapped individually. A failure in one replica (e.g. a dirty work
 
 ## Prerequisites
 
-The command reads the dependency graph from stelion's workspace context. For a dependency to be syncable:
+Stelion builds the dependency graph from the current workspace. For each `git_submodule` edge, Stelion uses `integration_path` to locate the checkout.
 
-- A syncable dependency must appear in `dependencies.yml` with `mechanism: git_submodule` and a non-empty `integration_path`.
+- A dependency needs a Git submodule edge with a nonempty integration path. A generated `dependencies.yml` file is optional.
 - The semantic kind may be `build/tooling` or `content/submodule`.
-- Its superprojects must be listed in `dependencies.superproject_paths` in `stelion.yml`.
-- The local clone must be a member of the workspace, as the [guide to members](members.md) describes.
+- Stelion resolves a superproject by directory name in `dependencies.superproject_paths`, then by member name in the inventory.
+- The sources `local` and `remote` require a local clone in the [member inventory](members.md). A superproject can supply the source commit without a local clone.

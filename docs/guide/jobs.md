@@ -1,6 +1,6 @@
 # Jobs
 
-A job runs the command of another tool on chosen members of a workspace. The manifest declares each job once, under the key `jobs`. The section `discovery` of the manifest finds the members of the workspace. Stelion itself names no other tool in its code, since each command comes from the manifest. A command without a job runs through `stelion workspace exec`, as the [guide to bulk operations](bulk-operations.md) describes. A job can also print the descriptions of the registry, as the [guide to members](members.md) describes.
+A job runs a configured command on selected workspace members. The manifest declares it under `jobs`. The workspace must have the executable available to each selected member. The [member guide](members.md) covers discovery and descriptions. The [bulk guide](bulk-operations.md) covers unnamed shell commands.
 
 ## Declaring a Job
 
@@ -105,7 +105,7 @@ With `--format sarif`, the report is one Static Analysis Results Interchange For
 | `target/no-log` | The program succeeded, but wrote no log at the place of `log`. | The folder of the member |
 | `job/no-members` | No member of the job passes the filters of the command line. | The configuration file |
 
-The first three rules report a member left unanalyzed by the job. The [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md#41-ruleid) reserves their namespace `target/` for such results, so a gate selects them by the prefix `target/`. The other members keep their results.
+The first three rules identify members that the job could not analyze. The gate can select these results by the prefix `target/` and apply its policy to each resource. A skipped member can yield a finding even when the job exits with status 0.
 
 A folder is located relative to the root of the workspace, such as `path:projects/alpha/`. A member outside the root is located by its name, such as `id:alpha`. In these names, Stelion writes a `%` of a folder as `%25` and a `#` as `%23`. The [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md#45-logical-location-resource-and-locus) requires both escapes. The package `elenchos-profile` writes the log in the canonical form of the profile. Hence two runs on unchanged members write the same bytes. A dry run plans the commands and gives no findings. Therefore, `--dry-run` with the format `sarif` stops the command with status 2.
 

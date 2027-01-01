@@ -39,7 +39,7 @@ stelion workspace commit -m "build: bump dependency versions" --names stelion,mo
 stelion workspace push [--remote origin] [--branch main] [FILTER OPTIONS] [--dry-run] [--root PATH] [--config PATH]
 ```
 
-Push the current branch to a remote in each project.
+Push the named branch in each project. The default is `main` on `origin`, even when the checkout has another branch selected.
 
 ```sh
 stelion workspace push
@@ -54,7 +54,7 @@ All bulk commands accept the same set of filter options to select a subset of th
 | --- | --- |
 | `--names a,b,c` / `-n a,b,c` | Restrict to the named projects (comma-separated). Unknown names produce an error. |
 | `--pattern REGEX` / `-p REGEX` | Match project names by Python regular expression (`re.search`). |
-| `--git-only` | Only include projects that have a `.git` directory. |
+| `--git-only` | Keep projects with a Git repository, including submodule checkouts whose `.git` is a file. |
 | `--exclude x,y` / `-e x,y` | Exclude the named projects (comma-separated). |
 | `--dry-run` | Preview planned operations without executing. |
 | `--root PATH` / `-r` | Root of the workspace. Defaults to `STELION_ROOT`, else to the nearest folder, from the current one upward, holding `stelion.yml` at one of its places, else to the current directory. |
@@ -90,7 +90,7 @@ Three statuses are possible:
 | **skipped** | The operation was not applicable (no git repo, clean working tree, or dry-run mode). |
 | **failed** | The operation executed but returned a non-zero exit code. The error message is shown in the detail column. |
 
-The CLI exits with code 0 if no project failed, and code 1 if any project failed. Skipped projects are not counted as failures.
+Stelion skips submodules without a checkout. An empty set of projects or a failed command gives status 1. Otherwise the command exits with status 0.
 
 ## Error Handling
 
@@ -100,8 +100,8 @@ Each project is processed independently. A failure in one project (e.g. a merge 
 
 The `commit` and `push` commands provide validation that `exec` does not:
 
-- **commit** checks for a git repository and a clean working tree before attempting the operation. Clean projects are skipped rather than producing a confusing "nothing to commit" error.
-- **push** checks for a git repository before attempting the operation.
+- **commit** skips a clean repository and stages tracked changes with `git add --update`. A tree with only untracked files can still reach the commit step.
+- **push** skips a project without a Git repository.
 
 For operations beyond commit and push, use `exec` with the full shell command. The structured commands exist for the most common workflows where validation and clear skip-reporting improve the experience.
 

@@ -17,7 +17,7 @@ A `workspace/containment` edge says that a workspace manages a member repository
 
 ## Edge fields
 
-Every generated record defines the same properties.
+Every generated record defines the following properties. An edge with mechanism `pin` also records `commit`, `resource` and `pin_type`.
 
 | Field | Meaning |
 | --- | --- |
@@ -35,7 +35,7 @@ The `automatic` value states that a scanner found the edge. This value does not 
 
 ## Detected sources
 
-Stelion currently reads three sources.
+Three sources supply the default graph. The workspace can also configure readers for exact pins.
 
 | Declaration | Default kind | Mechanism | Version policy | Status |
 | --- | --- | --- | --- | --- |
@@ -54,7 +54,85 @@ integrations:
       edge_kind: build/tooling
 ```
 
-The manifest keys overrides by dependency name. The `ktisma` override applies to every detected edge. One dependency can serve different roles across consumers. In that case, the manifest must state each exceptional endpoint pair manually. A manual edge replaces every automatic edge whose `dependent` and `dependency` values match. Automatic records for the other endpoint pairs remain unchanged.
+An override applies to detected consumption edges of the named dependency. A workspace containment edge keeps its own kind. A manual edge replaces every automatic edge with the same `dependent` and `dependency` values. The pin check reads the original files.
+
+## Pin inspection
+
+A version policy identifies a selection rule. To compare actual commits, configure an owner command for each pin type under `dependencies.pin_readers`. The workspace must provide the command. The default scanners supply no commit values.
+
+```yaml
+dependencies:
+  pin_readers:
+    package:
+      read: [owner, read, "{path}"]
+      members:
+        names: [alpha, beta]
+      copies: [owner, copies]
+      raise: [owner, raise]
+alignment:
+  library:
+    version: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    members: [alpha]
+```
+
+The example uses a program named `owner`. Supply `read` for every reader. Add `copies` to check managed files and `raise` to edit pins. Use the [job filters](jobs.md#declaring-a-job) under `members` to restrict the scan. Each command runs in the selected repository. Stelion expands the job fields and passes the arguments directly to the program. A reader must match at least one member.
+
+### Scope
+
+The scan includes discovered members and `dependencies.scan_paths`. Use `dependencies.pin_submodules` to select submodules by root. For example, `vault: [projects/*]` selects direct project submodules of the scan root `vault`. The extra paths affect only the pin scan. For the workspace root, Stelion uses `discovery.submodules` unless `pin_submodules` specifies patterns for `.`.
+
+The scan identifies repositories by resolved path. The selected names must be distinct. Missing directories, uninitialized submodules and ambiguous names make the scan incomplete.
+
+### Reader contract
+
+The reader must exit with status 0 and print one JavaScript Object Notation (JSON) object to standard output. Include `pins` even when the list is empty. The example records one pin.
+
+```json
+{
+  "version": 1,
+  "pins": [
+    {
+      "dependency": "library",
+      "resource": "library",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "file": "config/deps.yml",
+      "locator": "library",
+      "kind": "runtime/package"
+    }
+  ]
+}
+```
+
+The field `dependency` names the graph endpoint. Stelion compares commits by `resource`. Use the same identifier for every consumer of one package. Give independently versioned packages distinct identifiers even when they share a repository.
+
+Supply the full commit as 40 or 64 hexadecimal digits. The `file` path must point to an existing file in the member. The `locator` identifies the entry in that file. Choose a `kind` that describes how the member consumes the resource.
+
+A copy reader compares managed files with the expected output. For example, `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}` records an edited file. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. The latter status fails the check. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
+
+### Checking and applying changes
+
+The command `stelion pins check` reports divergent commits by resource, changed copies and planned raises. A completed check returns 0 even when commits or copies differ. A missing reader, invalid report or incomplete plan gives status 1. A configuration error gives status 2.
+
+In the example, both members declare `library` in `config/deps.yml`. Only `alpha` needs a change. The check lists both pins and plans one raise.
+
+```text
+library
+  alpha config/deps.yml:library aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  beta config/deps.yml:library bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+planned alpha config/deps.yml:library library aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```
+
+An empty report means the commits agree, the checked copies match and the plan requires no raises.
+
+The key `alignment` maps each resource to its target commit and members. Set `version` to a full commit. The `members` list must contain at least one name. Each name must occur once and identify a member that declares the resource.
+
+To apply the plan, run `stelion pins raise`. Each affected pin type needs a `raise` command. Stelion scans the files again and validates the whole plan before writing.
+
+Stelion calls the write command once per file. Stelion appends a JSON object with `version: 1` and a list named `raises`. Each entry identifies the pin by `file`, `locator` and `resource`. The fields `observed` and `target` give the old and new commits.
+
+The owner must check every observed commit before editing the file. Stelion reads back the pins after each batch. A failed batch stops further writes. The report lists applied, failed and pending updates.
+
+Stelion runs the configured readers when it generates the graph or checks it for drift. A failed scan leaves the previous graph intact. A manual edge can replace a reader's edge in the graph. The pin check still compares the original pins.
 
 ## Manual assertions
 

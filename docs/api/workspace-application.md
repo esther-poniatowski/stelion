@@ -48,12 +48,13 @@ Read the submodules that a repository declares.
 
 <a id="stelion.workspace.application.protocols.SubmoduleReader.paths"></a>
 
-#### paths(repo_dir)
+#### paths(repo_dir, \*, strict=False)
 
 Return the path of each submodule of *repo_dir*, by the name of the submodule.
 
 * **Parameters:**
-  **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+  * **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Report unavailable enumeration when the caller requires complete coverage.
 
 <a id="stelion.workspace.application.protocols.MemberProvider"></a>
 
@@ -1283,6 +1284,132 @@ edges from the manifest.
   Combined graph of detected and manual dependency edges.
 * **Return type:**
   [DependencyGraph](workspace-domain.md#stelion.workspace.domain.dependency.DependencyGraph)
+
+<a id="stelion.workspace.application.graph.merge_detected"></a>
+
+### stelion.workspace.application.graph.merge_detected(manifest, graph, edges)
+
+Apply semantic overrides and manual precedence to the additional declarations.
+
+<a id="module-stelion.workspace.application.pins"></a>
+
+<a id="pin-inspection"></a>
+
+## Pin Inspection
+
+Inspect pins on demand and plan changes from the physical declarations.
+
+<a id="stelion.workspace.application.pins.PinScan"></a>
+
+### *class* stelion.workspace.application.pins.PinScan(pins, copies)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Physical declarations and optional copy findings from one completed scan.
+
+<a id="stelion.workspace.application.pins.PinScan.pins"></a>
+
+#### pins *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Pin](workspace-domain.md#stelion.workspace.domain.pins.Pin), ...]*
+
+<a id="stelion.workspace.application.pins.PinScan.copies"></a>
+
+#### copies *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+<a id="stelion.workspace.application.pins.PinScan.graph"></a>
+
+#### graph()
+
+Expose the evidence before manual assertions replace graph edges.
+
+<a id="stelion.workspace.application.pins.PinScan.plan"></a>
+
+#### plan(manifest)
+
+Require evidence for every selected member before planning any writes.
+
+<a id="stelion.workspace.application.pins.run_owner"></a>
+
+### stelion.workspace.application.pins.run_owner(runner, member, command)
+
+Capture a successful owner response or identify the failed invocation.
+
+<a id="stelion.workspace.application.pins.inspect_pins"></a>
+
+### stelion.workspace.application.pins.inspect_pins(manifest, inventory, submodules, runner, \*, check_copies=False)
+
+Acquire one report per selected consumer and pin type, outside generic discovery.
+
+<a id="module-stelion.workspace.application.pin_scope"></a>
+
+<a id="pin-scope"></a>
+
+## Pin Scope
+
+Select repositories for pin inspection without changing workspace membership.
+
+<a id="stelion.workspace.application.pin_scope.pin_subjects"></a>
+
+### stelion.workspace.application.pin_scope.pin_subjects(manifest, inventory, submodules)
+
+Combine inventory and scan paths, expanding only explicitly selected submodules.
+
+<a id="module-stelion.workspace.application.pin_reports"></a>
+
+<a id="pin-reports"></a>
+
+## Pin Reports
+
+Validate the versioned reports of pin and copy readers.
+
+<a id="stelion.workspace.application.pin_reports.read_pins"></a>
+
+### stelion.workspace.application.pin_reports.read_pins(output, member, pin_type)
+
+Bind each owner declaration to the consumer and reader of the invocation.
+
+<a id="stelion.workspace.application.pin_reports.read_copies"></a>
+
+### stelion.workspace.application.pin_reports.read_copies(output, member)
+
+Return file findings from the copy comparison, separately from pin divergence.
+
+<a id="module-stelion.workspace.application.pin_updates"></a>
+
+<a id="pin-updates"></a>
+
+## Pin Updates
+
+Apply a validated plan through the owner of each declaration file.
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult"></a>
+
+### *class* stelion.workspace.application.pin_updates.RaiseResult(applied, failed=(), pending=(), error='')
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Verified updates and the remaining work after the first failed write.
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult.applied"></a>
+
+#### applied *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[PlannedRaise](workspace-domain.md#stelion.workspace.domain.pins.PlannedRaise), ...]*
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult.failed"></a>
+
+#### failed *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[PlannedRaise](workspace-domain.md#stelion.workspace.domain.pins.PlannedRaise), ...]* *= ()*
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult.pending"></a>
+
+#### pending *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[PlannedRaise](workspace-domain.md#stelion.workspace.domain.pins.PlannedRaise), ...]* *= ()*
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult.error"></a>
+
+#### error *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+<a id="stelion.workspace.application.pin_updates.apply_raises"></a>
+
+### stelion.workspace.application.pin_updates.apply_raises(manifest, plan, runner)
+
+Stop after a failed batch and leave later writes for a fresh plan.
 
 <a id="module-stelion.workspace.application.environment"></a>
 

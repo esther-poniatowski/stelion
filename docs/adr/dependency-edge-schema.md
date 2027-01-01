@@ -68,10 +68,10 @@ The editable-pip, Git-submodule and workspace scanners emit required edges. A co
 
 ## Consequences
 
-- Every generated edge defines the same properties without relying on its surrounding `edges` key or scanner.
+- Every generated edge identifies its source, role and policy independently of the surrounding `edges` key. A reader-supplied pin adds the exact commit, resource identity and reader type under the [workspace pin decision](workspace-pins.md).
 - A `git_submodule` edge can represent a tool or content while retaining the same synchronization mechanism.
 - The `provenance` field identifies how Stelion acquired the edge, not how Stelion updates the dependency.
-- A kind override applies to every detected edge for one dependency name within a manifest.
+- A kind override applies to detected consumption edges for one dependency name. A containment edge retains its kind.
 - Separate variants would become preferable if the four roles later require different fields or lifecycle methods.
 
 ## References

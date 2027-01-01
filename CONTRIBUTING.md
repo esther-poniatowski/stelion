@@ -27,7 +27,7 @@ Contributions to the codebase should be developed in a local clone of the reposi
 2. Create a virtual environment containing the development dependencies:
 
    ```sh
-   cd  stelion
+   cd stelion
    conda env create -f environment.yml
    ```
 
@@ -37,7 +37,7 @@ Contributions to the codebase should be developed in a local clone of the reposi
 
    ```sh
    conda activate stelion
-   pip install -e /src/stelion
+   pip install -e .
    ```
 
 ### Using the Commit Message Template

@@ -935,12 +935,13 @@ Read the submodule paths of a repository with `git config --file .gitmodules`.
 
 <a id="stelion.workspace.infrastructure.gitmodules_reader.GitConfigSubmoduleReader.paths"></a>
 
-#### paths(repo_dir)
+#### paths(repo_dir, \*, strict=False)
 
 Return the path of each submodule of *repo_dir*, by the name of the submodule.
 
 * **Parameters:**
-  **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+  * **repo_dir** (*Path*) – Folder that holds `.gitmodules`.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Require a readable declaration and a successful enumeration for pin coverage.
 * **Returns:**
   Submodule paths, relative to *repo_dir*, keyed by submodule name; empty when the
   repository declares no submodule or Git is unavailable.
@@ -1199,7 +1200,7 @@ Human-readable label describing this operation.
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Push the current branch to a remote.
+Push the named branch to a remote.
 
 * **Parameters:**
   * **remote** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Remote name (e.g. `"origin"`).

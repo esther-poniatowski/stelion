@@ -13,6 +13,7 @@ Top-level commands:
 - `info`: Display diagnostic information.
 - `workspace`: Multi-project workspace management.
 - `job`: Run the jobs of the manifest, each a command on chosen members.
+- `pins`: Compare recorded commits across workspace members.
 - `submodule`: Submodule synchronization commands.
 - `compare`: Cross-project comparison commands.
 

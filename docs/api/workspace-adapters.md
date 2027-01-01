@@ -142,7 +142,7 @@ Stage tracked changes and commit across projects.
 
 ### stelion.workspace.adapters.bulk_commands.workspace_push(remote=<typer.models.OptionInfo object>, branch=<typer.models.OptionInfo object>, names=<typer.models.OptionInfo object>, pattern=<typer.models.OptionInfo object>, git_only=<typer.models.OptionInfo object>, exclude=<typer.models.OptionInfo object>, dry_run=<typer.models.OptionInfo object>, root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
 
-Push the current branch to a remote across projects.
+Push the named branch to a remote across projects.
 
 * **Parameters:**
   * **remote** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Remote name to push to.
@@ -290,6 +290,26 @@ Return the SARIF log of a job that selects no member, located at the manifest.
   A SARIF log of one run, holding one result of `job/no-members`.
 * **Return type:**
   [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
+
+<a id="module-stelion.workspace.adapters.pins_commands"></a>
+
+<a id="pin-commands"></a>
+
+## Pin Commands
+
+Check workspace declarations and apply configured raises through their owners.
+
+<a id="stelion.workspace.adapters.pins_commands.pins_check"></a>
+
+### stelion.workspace.adapters.pins_commands.pins_check(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
+
+Report divergent pins, changed copies and planned raises without writing files.
+
+<a id="stelion.workspace.adapters.pins_commands.pins_raise"></a>
+
+### stelion.workspace.adapters.pins_commands.pins_raise(root=<typer.models.OptionInfo object>, config=<typer.models.OptionInfo object>)
+
+Apply the changes authorized by alignment and report the verified outcomes.
 
 <a id="module-stelion.workspace.adapters.comparison_commands"></a>
 

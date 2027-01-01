@@ -8,12 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- The commands `stelion pins check` and `stelion pins raise` inspect physical declarations and apply explicit alignment policies through [configured owner commands](docs/guide/dependency-graph.md#pin-inspection). The check also reports copy differences when a copy reader is configured.
+- The mechanism `pin` records the commit, resource identity and reader type in the dependency graph. A failed pin scan preserves the previous graph.
 - The key `discovery.submodules`: patterns over the submodule paths of the root, read through `git config --file`, such as `projects/*`. Each matching submodule is a member. A submodule without a checkout takes the status `uninitialized` and the issue `uninitialized-project`, and the bulk commands and jobs skip it.
 - The field `detail` of the JSON record of `stelion job run`: the reason of a skip, or the reason `no-log` of a member whose program succeeded.
 - The fields `exit_codes` and `log` of a job. A member succeeds when its program exits with a status of `exit_codes`, `[0]` by default. When the job declares `log`, the command must also write that file for the member. Stelion deletes the log before the run, and a member whose log is absent after the run fails. A run stops with status 2 before any command when `log` names one file for two members.
 - The report `stelion job run --format sarif`: one log of the findings profile of Elenchos. The log holds one result per member that was skipped (`target/skipped`), failed (`target/failed`) or wrote no log (`target/no-log`). A run whose filters exclude every member gives the result `job/no-members`. The option `--output PATH` writes the JSON or SARIF report to a file. The option `--dry-run` gives no SARIF report.
 - The providers that read the members of a workspace: `python` reads `pyproject.toml`, `tex` reads `build.lua` of l3build, `node` reads `package.json`, and the fallback `none` reads no metadata file. The key `discovery.providers` orders the providers, and the key `discovery.member_providers` names the provider of one member. The registry `projects.yml` states the provider of each member.
-- The key `generate.projects_registry.description_job`: the job that prints the description of each member, such as `architekta description show`. The commands `workspace sync` and `workspace status` run that job before they write or check the registry.
+- The key `generate.projects_registry.description_job`: the job that prints the description of each member, such as `architekta description show`. Stelion runs the job during generation and drift checks.
 - The editor recommendations of each provider: the workspace file recommends LaTeX Workshop for a TeX member and ESLint for a Node member, after the generic extensions.
 - The key `jobs` of the manifest and the commands `stelion job run` and `stelion job list`. A job holds the command of another tool as a list of arguments. Stelion runs that command in the folder of each selected member. In each argument, the fields `{name}`, `{path}` and `{root}` name that member. The report states each exit status in text, or in one record per member with `--format json`. When the command fails on one member, the exit status of the run is 1.
 
@@ -36,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - The writer of the package `elenchos-profile` builds the report `stelion job run --format sarif`, and Stelion requires that package. The report takes the canonical form of the findings profile. Hence the driver declares `isComprehensive`, a run without results omits `columnKind`, and the URI of a folder leaves `@` and the sub-delimiters unencoded.
+- **Breaking.** Remove `names_in_use`, `references` and `integrations.reference_implementations` from existing manifests and overlays. Regenerate manifests with the updated schema. [Migration](docs/adr/workspace-pins.md#acceptance-and-migration)
 - **Breaking.** The providers read no description. The registry shows only the description that the description job prints, and omits it without that job. Before, the registry showed the `description` of `pyproject.toml`, else the first line of the README.
 - **Breaking.** The statuses `missing_pyproject` and `invalid_pyproject` of the registry become `missing_metadata` and `invalid_metadata`, for every provider. The registry omits an absent version instead of writing `0.0.0` or `<missing-pyproject>`.
 - **Breaking.** The default of `discovery.markers` becomes empty. Then a folder is a member when a provider recognizes it. A manifest that sets markers keeps its members.

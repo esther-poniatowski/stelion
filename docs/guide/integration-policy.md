@@ -1,68 +1,26 @@
 # Integration Policy
 
-Guidelines for integrating packages across a multi-project ecosystem. Governs the choice of integration mechanism, version pinning strategy, optional dependency patterns, and integration module design.
-
-This guide selects an integration mechanism. The [dependency graph guide](dependency-graph.md) defines how each edge records its semantic kind and source.
+The consumer chooses how to obtain each dependency and records the policy. The [dependency graph](dependency-graph.md) records how each project uses its dependencies. The [repository roles](../adr/repository-roles.md) identify the tool responsible for each step.
 
 ## 1. Integration Mechanisms
 
-### 1.1 Decision Matrix
+The delivery route depends on where the consumer reads the resource.
 
-| Criterion | Editable pip install | Conda channel | Git submodule |
-| --------- | -------------------- | ------------- | ------------- |
-| Library type | Python package | Python package | Non-Python (LaTeX), zero-dep tools |
-| Consumer type | Research / active development | Teaching / production | Any |
-| Update frequency | Continuous (source changes reflect immediately) | Release-gated | Manual (`git submodule update`) |
-| Reproducibility | Low (floating, machine-specific paths) | High (channel-pinned) | Medium (commit-pinned if disciplined) |
-| Portability | Low (absolute paths in `environment.yml`) | High (channel name only) | High (repository URL) |
-| Best for | Rapid iteration during active co-development | Stable consumption of released packages | Vendoring non-pip-installable artifacts |
+| Resource | Delivery | Evidence |
+| --- | --- | --- |
+| Python library under active development | Editable pip entry in the environment | Local checkout path |
+| Published Python package | Conda or pip installation | Package requirement and environment pin |
+| TeX package | Installation through Ktisma | Package declaration in `ktisma.toml` |
+| File managed in the consumer's tree | Copier template | Template revision and saved answers |
+| Repository incorporated as a submodule | Git checkout | Path in `.gitmodules` and commit in the gitlink |
 
-### 1.2 When to Use Each Mechanism
+A folder name alone does not establish a submodule's role. The repository layout assigns the folder kind. Architekta checks the component within that repository. Stelion can propagate a submodule commit across consumers through [submodule synchronization](submodule-sync.md).
 
-**Editable pip install** (`pip install -e <path>`):
+## 2. Version Selection
 
-- The consumer and the library are under active co-development.
-- The consumer needs source changes reflected immediately without rebuilds.
-- Both projects live on the same machine (single-developer workflow).
-- Declare in `environment.yml` under the `pip:` section.
+A package can declare a range of supported versions. A development environment can pin one Git commit of that package. An editable install follows the local checkout.
 
-**Conda channel** (`conda install -c <channel> <package>`):
-
-- The library has published releases on a conda channel.
-- The consumer does not need bleeding-edge changes.
-- Reproducibility across machines matters (teaching environments, shared labs).
-- Declare in `environment.yml` under `dependencies:`.
-
-**Git submodule** (`git submodule add <url> vendor/<name>`):
-
-- The library is not a Python package (LaTeX packages, build toolkits).
-- The library has zero external dependencies and is invoked as a standalone tool.
-- The consumer needs a vendored snapshot that travels with the repository.
-- Declare in `.gitmodules`; place in `vendor/` (tools) or `common/` (shared content).
-
-### 1.3 Submodule Directory Conventions
-
-- `vendor/` -- standalone tools invoked by the consumer.
-- `common/` -- shared content included into the consumer's source tree.
-
-Use `vendor/` as the default. Use `common/` only when the submodule provides content that is directly `\input`-ed or `\usepackage`-d from the consumer's source tree.
-
-## 2. Version Pinning
-
-### 2.1 Guidelines by Consumer Type
-
-| Consumer type | Editable pip | Conda | Git submodule |
-| ------------- | ------------ | ----- | ------------- |
-| Research (active dev) | Floating (no version pin) | N/A | Floating (update frequently) |
-| Teaching / production | N/A | Pin to channel version | Pin to tagged commit or release |
-| Library (optional dep) | N/A | N/A | N/A (use `TYPE_CHECKING` imports) |
-
-### 2.2 Rules
-
-- **Research consumers** may use floating versions for all ecosystem packages. The development pace makes strict pinning counterproductive.
-- **Teaching and production consumers** should pin conda packages to the channel version at environment creation time. Use `conda-lock` if multi-machine reproducibility is required.
-- **Git submodules** should be updated explicitly with `git submodule update --remote` and committed. The commit hash in the parent repository serves as the version pin.
-- **Never leave submodules floating** in production or teaching repositories. Always commit submodule updates as discrete changes with descriptive messages.
+A submodule's gitlink records its commit in the parent repository. A template revision identifies the source of a rendering. The saved answers and local edits also affect the resulting files. Therefore, equal revisions alone cannot establish equal file contents.
 
 ## 3. Optional Dependencies
 
@@ -80,7 +38,7 @@ Do not declare optional dependencies when:
 
 - The integration is experimental or undocumented.
 - The dependency is only used in tests (use dev extras instead).
-- The consumer installs the library through a different mechanism (e.g., editable pip in an `environment.yml`).
+- The library is solely a development tool with no runtime integration.
 
 ## 4. Integration Module Pattern
 
@@ -105,14 +63,15 @@ Use `TYPE_CHECKING` guards for type annotations and lazy runtime imports for act
 ```python
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from <external>.io import ExternalType
+    from external_library.io import ExternalType
 
 class IntegrationHandler:
     def process(self, data: ExternalType, path: Path) -> None:
-        from <external>.io import get_handler  # lazy runtime import
+        from external_library.io import get_handler  # lazy runtime import
         handler = get_handler(path.suffix)
         handler.process(data, path)
 ```
@@ -136,11 +95,11 @@ Integration tests should:
 
 ### 5.1 Single Declaration Rule
 
-Each library should be declared in exactly one location per consumer:
+Declare each package once per environment. A distribution lists runtime dependencies for its users. A development environment selects the packages to install locally.
 
-- Python packages: `environment.yml` (pip section) **or** `environment.yml` (dependencies section). Never both.
-- Submodules: `.gitmodules` only.
-- Never declare the same library in both `pyproject.toml` dependencies and `environment.yml` unless one is an optional dependency and the other is a concrete install for a specific environment.
+- Python packages use either the pip section or the Conda dependencies of an environment.
+- Git records a submodule path in `.gitmodules` and its revision in the gitlink.
+- A published Python package declares its runtime requirements in `pyproject.toml`. Its development environment can pin the corresponding installations.
 
 ### 5.2 Path Conventions for Editable Installs
 

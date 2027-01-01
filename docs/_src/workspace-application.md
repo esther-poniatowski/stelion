@@ -74,6 +74,42 @@ Application use-cases coordinating domain models and infrastructure services.
    :show-inheritance:
 ```
 
+## Pin Inspection
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.pins
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Pin Scope
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.pin_scope
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Pin Reports
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.pin_reports
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## Pin Updates
+
+```{eval-rst}
+.. automodule:: stelion.workspace.application.pin_updates
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
 ## Environment
 
 ```{eval-rst}

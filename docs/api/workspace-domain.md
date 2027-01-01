@@ -414,8 +414,8 @@ Filename for the generated projects registry.
 
 #### description_job *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
-Job that prints the description of each member, run when the registry is written or
-checked; without it, the registry shows no description.
+Job that prints the description of each member during generation and drift checks.
+Without this job, the registry omits descriptions.
 
 <a id="stelion.workspace.domain.manifest.DependencyGraphConfig"></a>
 
@@ -509,45 +509,19 @@ Integration mechanism name.
 
 Semantic dependency kind used to classify detected edges.
 
-<a id="stelion.workspace.domain.manifest.ReferenceImplementation"></a>
-
-### *class* stelion.workspace.domain.manifest.ReferenceImplementation(module, description)
-
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
-
-A reference implementation of the integration module pattern.
-
-<a id="stelion.workspace.domain.manifest.ReferenceImplementation.module"></a>
-
-#### module *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
-
-Fully qualified module path.
-
-<a id="stelion.workspace.domain.manifest.ReferenceImplementation.description"></a>
-
-#### description *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
-
-Human-readable description of the reference implementation.
-
 <a id="stelion.workspace.domain.manifest.IntegrationsConfig"></a>
 
-### *class* stelion.workspace.domain.manifest.IntegrationsConfig(canonical_mechanisms=<factory>, reference_implementations=())
+### *class* stelion.workspace.domain.manifest.IntegrationsConfig(canonical_mechanisms=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Project-specific integration mechanism assignments and references.
+Project-specific integration mechanism assignments.
 
 <a id="stelion.workspace.domain.manifest.IntegrationsConfig.canonical_mechanisms"></a>
 
 #### canonical_mechanisms *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [CanonicalMechanism](#stelion.workspace.domain.manifest.CanonicalMechanism)]*
 
 Library-to-mechanism assignments keyed by library name.
-
-<a id="stelion.workspace.domain.manifest.IntegrationsConfig.reference_implementations"></a>
-
-#### reference_implementations *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[ReferenceImplementation](#stelion.workspace.domain.manifest.ReferenceImplementation), ...]* *= ()*
-
-Known reference implementations of the integration pattern.
 
 <a id="stelion.workspace.domain.manifest.ManualEdge"></a>
 
@@ -607,7 +581,7 @@ Path or target used by the integration mechanism, when applicable.
 
 <a id="stelion.workspace.domain.manifest.DependenciesConfig"></a>
 
-### *class* stelion.workspace.domain.manifest.DependenciesConfig(manual_edges=(), scan_paths=(), superproject_paths=())
+### *class* stelion.workspace.domain.manifest.DependenciesConfig(manual_edges=(), scan_paths=(), superproject_paths=(), pin_readers=<factory>, pin_submodules=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -634,23 +608,21 @@ Directories resolved as superproject *locations* for submodule sync.
 Used by `resolve_submodule_targets` to find superproject directories
 by name.
 
-<a id="stelion.workspace.domain.manifest.ReferencesConfig"></a>
+<a id="stelion.workspace.domain.manifest.DependenciesConfig.pin_readers"></a>
 
-### *class* stelion.workspace.domain.manifest.ReferencesConfig(expected=())
+#### pin_readers *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [PinReader](#stelion.workspace.domain.pins.PinReader)]*
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Commands selected by the type of the declaration.
 
-Expected reference documents in the workspace.
+<a id="stelion.workspace.domain.manifest.DependenciesConfig.pin_submodules"></a>
 
-<a id="stelion.workspace.domain.manifest.ReferencesConfig.expected"></a>
+#### pin_submodules *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]]*
 
-#### expected *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
-
-Filenames of reference documents that should be present.
+Submodule patterns per scan root, used only for pin inspection.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest"></a>
 
-### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, names_in_use, dependencies, references, manifest_dir, jobs=<factory>)
+### *class* stelion.workspace.domain.manifest.WorkspaceManifest(discovery, template, defaults, vscode, generate, integrations, dependencies, manifest_dir, jobs=<factory>, alignment=<factory>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -690,25 +662,13 @@ All generation target configurations.
 
 #### integrations *: [IntegrationsConfig](#stelion.workspace.domain.manifest.IntegrationsConfig)*
 
-Integration mechanism assignments and references.
-
-<a id="stelion.workspace.domain.manifest.WorkspaceManifest.names_in_use"></a>
-
-#### names_in_use *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
-
-Reserved project names mapped to their descriptions.
+Integration mechanism assignments.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.dependencies"></a>
 
 #### dependencies *: [DependenciesConfig](#stelion.workspace.domain.manifest.DependenciesConfig)*
 
 Manual dependency declarations and scan paths.
-
-<a id="stelion.workspace.domain.manifest.WorkspaceManifest.references"></a>
-
-#### references *: [ReferencesConfig](#stelion.workspace.domain.manifest.ReferencesConfig)*
-
-Expected reference documents in the workspace.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.manifest_dir"></a>
 
@@ -724,6 +684,12 @@ by `--config`, so this folder is not always the folder of the manifest file.
 #### jobs *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [JobDefinition](#stelion.workspace.domain.job.JobDefinition)]*
 
 Jobs of the workspace by name, each a command run on chosen members.
+
+<a id="stelion.workspace.domain.manifest.WorkspaceManifest.alignment"></a>
+
+#### alignment *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Alignment](#stelion.workspace.domain.pins.Alignment)]*
+
+Desired commits and selected members by resource identity.
 
 <a id="stelion.workspace.domain.manifest.WorkspaceManifest.with_added_extra_path"></a>
 
@@ -854,6 +820,10 @@ Mechanism that realizes a dependency edge.
 
 #### GIT_SUBMODULE *= 'git_submodule'*
 
+<a id="stelion.workspace.domain.dependency.DependencyMechanism.PIN"></a>
+
+#### PIN *= 'pin'*
+
 <a id="stelion.workspace.domain.dependency.DependencyMechanism.WORKSPACE_DISCOVERY"></a>
 
 #### WORKSPACE_DISCOVERY *= 'workspace_discovery'*
@@ -880,7 +850,7 @@ Origin of the assertion represented by an edge.
 
 <a id="stelion.workspace.domain.dependency.DependencyEdge"></a>
 
-### *class* stelion.workspace.domain.dependency.DependencyEdge(dependent, dependency, kind, mechanism, source_declaration, version_policy, optional, provenance, integration_path='')
+### *class* stelion.workspace.domain.dependency.DependencyEdge(dependent, dependency, kind, mechanism, source_declaration, version_policy, optional, provenance, integration_path='', commit=None, resource=None, pin_type=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -939,6 +909,24 @@ Whether a scanner found the edge or the manifest asserted it.
 #### integration_path *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Path or target used by the integration mechanism, when applicable.
+
+<a id="stelion.workspace.domain.dependency.DependencyEdge.commit"></a>
+
+#### commit *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Commit recorded by the declaration, when available.
+
+<a id="stelion.workspace.domain.dependency.DependencyEdge.resource"></a>
+
+#### resource *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Stable identity of the resource, independent of its display name.
+
+<a id="stelion.workspace.domain.dependency.DependencyEdge.pin_type"></a>
+
+#### pin_type *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Manifest key selecting the commands for this pin.
 
 <a id="stelion.workspace.domain.dependency.validate_kind_mechanism"></a>
 
@@ -1004,6 +992,15 @@ Group edges by their dependency (upstream) project.
   Mapping from dependency project name to its edges.
 * **Return type:**
   [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[DependencyEdge](#stelion.workspace.domain.dependency.DependencyEdge)]]
+
+<a id="stelion.workspace.domain.dependency.DependencyGraph.divergent_pins"></a>
+
+#### divergent_pins()
+
+Return all pinned declarations for each dependency with distinct commits.
+
+A version policy alone does not establish a commit. Only edges that record
+a commit participate in the comparison.
 
 <a id="stelion.workspace.domain.dependency.DependencyGraph.dependents_of"></a>
 
@@ -1071,6 +1068,128 @@ Convert a manifest ManualEdge to a resolved DependencyEdge.
   [DependencyEdge](#stelion.workspace.domain.dependency.DependencyEdge)
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If the mechanism string does not match a known `DependencyMechanism`.
+
+<a id="module-stelion.workspace.domain.pins"></a>
+
+<a id="pins"></a>
+
+## Pins
+
+Pin declarations and the workspace policy that selects their target commits.
+
+<a id="stelion.workspace.domain.pins.exact_commit"></a>
+
+### stelion.workspace.domain.pins.exact_commit(value)
+
+Normalize a full commit identifier and reject tags, branches and abbreviations.
+
+<a id="stelion.workspace.domain.pins.PinReader"></a>
+
+### *class* stelion.workspace.domain.pins.PinReader(read, members=ProjectFilter(names=(), pattern=None, git_only=False, exclude=()), copies=(), raise_command=())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Commands for one pin type, restricted to the selected graph subjects.
+
+<a id="stelion.workspace.domain.pins.PinReader.read"></a>
+
+#### read *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+<a id="stelion.workspace.domain.pins.PinReader.members"></a>
+
+#### members *: [ProjectFilter](#stelion.workspace.domain.bulk.ProjectFilter)* *= ProjectFilter(names=(), pattern=None, git_only=False, exclude=())*
+
+<a id="stelion.workspace.domain.pins.PinReader.copies"></a>
+
+#### copies *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
+
+<a id="stelion.workspace.domain.pins.PinReader.raise_command"></a>
+
+#### raise_command *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
+
+<a id="stelion.workspace.domain.pins.PinReader.arguments"></a>
+
+#### arguments(command, member, root)
+
+Expand the job fields without a shell or the log lifecycle of a job.
+
+<a id="stelion.workspace.domain.pins.Alignment"></a>
+
+### *class* stelion.workspace.domain.pins.Alignment(version, members)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Target commit for one resource in explicitly selected repositories.
+
+<a id="stelion.workspace.domain.pins.Alignment.version"></a>
+
+#### version *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Alignment.members"></a>
+
+#### members *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+<a id="stelion.workspace.domain.pins.Pin"></a>
+
+### *class* stelion.workspace.domain.pins.Pin(member, pin_type, resource, dependency, commit, file, locator, kind)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One physical declaration, prior to any manual graph override.
+
+<a id="stelion.workspace.domain.pins.Pin.member"></a>
+
+#### member *: [ProjectMetadata](#stelion.workspace.domain.project.ProjectMetadata)*
+
+<a id="stelion.workspace.domain.pins.Pin.pin_type"></a>
+
+#### pin_type *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Pin.resource"></a>
+
+#### resource *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Pin.dependency"></a>
+
+#### dependency *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Pin.commit"></a>
+
+#### commit *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Pin.file"></a>
+
+#### file *: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)*
+
+<a id="stelion.workspace.domain.pins.Pin.locator"></a>
+
+#### locator *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="stelion.workspace.domain.pins.Pin.kind"></a>
+
+#### kind *: [DependencyKind](#stelion.workspace.domain.dependency.DependencyKind)*
+
+<a id="stelion.workspace.domain.pins.Pin.edge"></a>
+
+#### edge()
+
+Preserve the declaration and its resource identity in the graph.
+
+<a id="stelion.workspace.domain.pins.PlannedRaise"></a>
+
+### *class* stelion.workspace.domain.pins.PlannedRaise(pin, target)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One change to a declaration, possibly sharing a write with other changes.
+
+<a id="stelion.workspace.domain.pins.PlannedRaise.pin"></a>
+
+#### pin *: [Pin](#stelion.workspace.domain.pins.Pin)*
+
+<a id="stelion.workspace.domain.pins.PlannedRaise.target"></a>
+
+#### target *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 <a id="module-stelion.workspace.domain.bulk"></a>
 
@@ -1401,6 +1520,12 @@ PosixPath('/w/build/alpha.sarif')
 ...     ProjectMetadata("alpha", Path("/w/alpha")), Path("/w"))
 PosixPath('/w/alpha/out.sarif')
 ```
+
+<a id="stelion.workspace.domain.job.expand_arguments"></a>
+
+### stelion.workspace.domain.job.expand_arguments(command, member, root)
+
+Expand the validated fields of a command, preserving each argument boundary.
 
 <a id="module-stelion.workspace.domain.comparison"></a>
 
