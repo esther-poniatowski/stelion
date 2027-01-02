@@ -508,14 +508,6 @@ The search covers `src/` when it exists, else the whole member.
 * **Return type:**
   [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), …]
 
-<a id="stelion.workspace.infrastructure.providers.common.has_git"></a>
-
-### stelion.workspace.infrastructure.providers.common.has_git(member_dir)
-
-Return whether the member is a Git checkout.
-
-A submodule checkout holds a `.git` file instead of a folder, so both count.
-
 <a id="stelion.workspace.infrastructure.providers.common.remote_homepage"></a>
 
 ### stelion.workspace.infrastructure.providers.common.remote_homepage(member_dir)

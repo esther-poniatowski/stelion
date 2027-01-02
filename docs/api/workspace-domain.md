@@ -1169,6 +1169,18 @@ One physical declaration, prior to any manual graph override.
 
 #### kind *: [DependencyKind](#stelion.workspace.domain.dependency.DependencyKind)*
 
+<a id="stelion.workspace.domain.pins.Pin.declaration"></a>
+
+#### *property* declaration *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+Identify one physical entry even when two paths refer to the same file.
+
+<a id="stelion.workspace.domain.pins.Pin.source_declaration"></a>
+
+#### *property* source_declaration *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Escape the file component so the first colon always separates the locator.
+
 <a id="stelion.workspace.domain.pins.Pin.edge"></a>
 
 #### edge()

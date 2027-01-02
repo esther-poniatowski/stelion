@@ -968,6 +968,12 @@ True
 False
 ```
 
+<a id="stelion.workspace.application.discovery.has_git"></a>
+
+### stelion.workspace.application.discovery.has_git(member_dir)
+
+Recognize a checkout by its Git directory or a submodule’s Git file.
+
 <a id="module-stelion.workspace.application.registration"></a>
 
 <a id="registration"></a>
@@ -1301,7 +1307,7 @@ Inspect pins on demand and plan changes from the physical declarations.
 
 <a id="stelion.workspace.application.pins.PinScan"></a>
 
-### *class* stelion.workspace.application.pins.PinScan(pins, copies)
+### *class* stelion.workspace.application.pins.PinScan(pins, copies, copy_errors=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1314,6 +1320,10 @@ Physical declarations and optional copy findings from one completed scan.
 <a id="stelion.workspace.application.pins.PinScan.copies"></a>
 
 #### copies *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+<a id="stelion.workspace.application.pins.PinScan.copy_errors"></a>
+
+#### copy_errors *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
 
 <a id="stelion.workspace.application.pins.PinScan.graph"></a>
 
@@ -1367,11 +1377,27 @@ Validate the versioned reports of pin and copy readers.
 
 Bind each owner declaration to the consumer and reader of the invocation.
 
+<a id="stelion.workspace.application.pin_reports.CopyReport"></a>
+
+### *class* stelion.workspace.application.pin_reports.CopyReport(findings, errors)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Confirmed differences and paths for which the owner could not compare copies.
+
+<a id="stelion.workspace.application.pin_reports.CopyReport.findings"></a>
+
+#### findings *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
+<a id="stelion.workspace.application.pin_reports.CopyReport.errors"></a>
+
+#### errors *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]*
+
 <a id="stelion.workspace.application.pin_reports.read_copies"></a>
 
 ### stelion.workspace.application.pin_reports.read_copies(output, member)
 
-Return file findings from the copy comparison, separately from pin divergence.
+Keep indeterminate paths separate from confirmed differences in a valid report.
 
 <a id="module-stelion.workspace.application.pin_updates"></a>
 
@@ -1383,7 +1409,7 @@ Apply a validated plan through the owner of each declaration file.
 
 <a id="stelion.workspace.application.pin_updates.RaiseResult"></a>
 
-### *class* stelion.workspace.application.pin_updates.RaiseResult(applied, failed=(), pending=(), error='')
+### *class* stelion.workspace.application.pin_updates.RaiseResult(applied, failed=(), pending=(), error='', unverified=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1404,6 +1430,10 @@ Verified updates and the remaining work after the first failed write.
 <a id="stelion.workspace.application.pin_updates.RaiseResult.error"></a>
 
 #### error *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
+
+<a id="stelion.workspace.application.pin_updates.RaiseResult.unverified"></a>
+
+#### unverified *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[PlannedRaise](workspace-domain.md#stelion.workspace.domain.pins.PlannedRaise), ...]* *= ()*
 
 <a id="stelion.workspace.application.pin_updates.apply_raises"></a>
 
