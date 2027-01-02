@@ -28,10 +28,10 @@ Every generated record defines the following properties. An edge with mechanism 
 | `mechanism` | integration method |
 | `version_policy` | rule that selects the package release, checkout or commit |
 | `optional` | whether project A can operate without project B |
-| `provenance` | whether a scanner found the edge or the manifest stated it |
+| `provenance` | whether a scanner or a pin reader found the edge, or the manifest stated it |
 | `integration_path` | path or target used by the mechanism |
 
-The value `automatic` means that a scanner found the edge, not that Stelion updates the dependency automatically.
+The value `automatic` means that a scanner or a pin reader found the edge, not that Stelion updates the dependency automatically.
 
 ## Detected sources
 
@@ -79,7 +79,7 @@ The example uses a program named `owner`. Supply the key `read` for every reader
 
 ### Scope
 
-The repositories scanned are the discovered members, the folders listed under the key `dependencies.scan_paths` and the submodules selected under the key `dependencies.pin_submodules`. These submodules are selected by root. For example, the direct project submodules of the scan root `vault` are selected by the entry `vault: [projects/*]`. The extra paths affect only the pin scan. For the workspace root, the patterns are taken from the key `discovery.submodules`, unless the key `pin_submodules` specifies patterns for `.`.
+The repositories scanned are the discovered members, the folders listed under the key `dependencies.scan_paths` and the submodules selected under the key `dependencies.pin_submodules`. These submodules are selected by root. For example, the direct project submodules of the scan root `vault` are selected by the entry `vault: [projects/*]`. The selected submodules affect only the pin scan, whereas the folders listed under `dependencies.scan_paths` are also read by the default scanners. For the workspace root, the patterns are taken from the key `discovery.submodules`, unless the key `pin_submodules` specifies patterns for `.`.
 
 Repositories are identified by their resolved path. The selected names must be distinct. Missing directories, uninitialized submodules and ambiguous names make the scan incomplete.
 
@@ -105,13 +105,13 @@ The reader must exit with status 0 and print one JavaScript Object Notation (JSO
 
 The project that supplies the resource is named by the field `dependency`. Commits are compared between the pins that hold the same value of the field `resource`. Use the same identifier for every consumer of one package. Give independently versioned packages distinct identifiers even when they share a repository.
 
-Supply the full commit as 40 or 64 hexadecimal digits. The path given by the field `file` must point to an existing file in the member. The entry in that file is identified by the field `locator`. Choose a value of the field `kind` that describes how the member consumes the resource.
+Supply the full commit as 40 or 64 hexadecimal digits. The path given by the field `file` must point to an existing file in the member. The entry in that file is identified by the field `locator`. Choose a value of the field `kind` that describes how the member consumes the resource. The value `workspace/containment` is refused.
 
 Managed files are compared with the expected output by a copy reader. For example, an edited file is recorded by the report `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}`. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. An indeterminate comparison fails the check and preserves confirmed pin and copy findings. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
 
 ### Checking and applying changes
 
-To list the divergent commits of each resource, the changed copies and the planned raises, run the command `stelion pins check`. The exit status is 0 for a completed check, even when commits or copies differ. The status is 1 for a missing reader, an invalid report or an incomplete plan, and 2 for a configuration error.
+To list the divergent commits of each resource, the changed copies and the planned raises, run the command `stelion pins check`. The exit status is 0 for a completed check, even when commits or copies differ. The status is 1 for an incomplete scan, an indeterminate copy comparison or an incomplete plan, and 2 for a configuration error. A scan is incomplete, for example, after a missing reader, a failed command or an invalid report.
 
 In the example, both members declare `library` in `config/deps.yml`. Only the pin of `alpha` must change. Both pins are listed by the check, and one raise is planned.
 
@@ -136,7 +136,7 @@ The configured readers are also run when the graph is generated or checked for d
 
 ## Manual assertions
 
-When no scanner reads the source, the manifest must state a complete edge. The entry should supply the semantic kind and every policy field:
+When no scanner reads the source, the edge must be stated in the manifest. The entry must name the two projects and the mechanism. It should also supply the semantic kind and every policy field, since a missing field takes a default value:
 
 ```yaml
 dependencies:
@@ -151,7 +151,7 @@ dependencies:
       integration_path: morpha
 ```
 
-This record is written with `provenance: manual`. An edge that manually includes a workspace member must use `kind: workspace/containment` with `mechanism: workspace_manifest`.
+This record is written with `provenance: manual`. An edge that manually includes a workspace member must use `kind: workspace/containment`, and should use `mechanism: workspace_manifest`.
 
 ## Generated records
 
@@ -170,4 +170,4 @@ edges:
     integration_path: vendor/ktisma
 ```
 
-A legacy manual edge that uses the key `detail` is still read. The value of `detail` is mapped to the key `integration_path`. The missing kind and version policy are derived from the mechanism. The canonical fields are used in the next rendered manifest.
+A legacy manual edge that uses the key `detail` is still read. The value of `detail` is mapped to the key `integration_path`. In any manual edge, a missing kind or version policy is derived from the mechanism. The canonical fields are used in the next rendered manifest.
