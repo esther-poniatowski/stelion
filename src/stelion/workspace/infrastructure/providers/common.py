@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from ...application.discovery import has_git
 from ...domain.project import GithubSlug, MetadataStatus, ProjectMetadata
 
 _EXTENSION_MAP: dict[str, str] = {
@@ -42,14 +43,6 @@ def detect_languages(member_dir: Path) -> tuple[str, ...]:
         except PermissionError:
             continue
     return tuple(found)
-
-
-def has_git(member_dir: Path) -> bool:
-    """Return whether the member is a Git checkout.
-
-    A submodule checkout holds a ``.git`` file instead of a folder, so both count.
-    """
-    return (member_dir / ".git").exists()
 
 
 def remote_homepage(member_dir: Path) -> str | None:

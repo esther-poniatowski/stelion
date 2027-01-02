@@ -21,7 +21,6 @@ def pins_check(
     _location, manifest = load_settings(root, config)
     try:
         scan = scan_workspace_pins(manifest, create_services(), check_copies=True)
-        plan = scan.plan(manifest)
     except WorkspaceError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
@@ -32,8 +31,18 @@ def pins_check(
             typer.echo(f"  {pin.dependent} {pin.source_declaration} {pin.commit}{name}")
     for finding in scan.copies:
         typer.echo(f"copy {finding}")
+    errors = list(scan.copy_errors)
+    try:
+        plan = scan.plan(manifest)
+    except WorkspaceError as exc:
+        errors.append(str(exc))
+        plan = ()
     for change in plan:
         _report_raise("planned", change)
+    if errors:
+        for error in errors:
+            typer.echo(error, err=True)
+        raise typer.Exit(1)
 
 
 @app.command("raise")
@@ -51,6 +60,7 @@ def pins_raise(
     for status, changes in (
         ("applied", result.applied),
         ("failed", result.failed),
+        ("unverified", result.unverified),
         ("pending", result.pending),
     ):
         for change in changes:
@@ -64,6 +74,6 @@ def _report_raise(status: str, change: PlannedRaise) -> None:
     """Identify the declaration and its observed and target commits."""
     pin = change.pin
     typer.echo(
-        f"{status} {pin.member.name} {pin.file}:{pin.locator} "
+        f"{status} {pin.member.name} {pin.source_declaration} "
         f"{pin.resource} {pin.commit} -> {change.target}"
     )

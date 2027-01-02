@@ -75,7 +75,7 @@ alignment:
     members: [alpha]
 ```
 
-The example uses a program named `owner`. Supply `read` for every reader. Add `copies` to check managed files and `raise` to edit pins. Use the [job filters](jobs.md#declaring-a-job) under `members` to restrict the scan. Each command runs in the selected repository. Stelion expands the job fields and passes the arguments directly to the program. A reader must match at least one member.
+The example uses a program named `owner`. Supply `read` for every reader. Add `copies` to check managed files and `raise` to edit pins. Use the [job filters](jobs.md#declaring-a-job) under `members` to restrict the scan. Each command runs in the selected repository. Stelion expands the job fields and passes the arguments directly to the program. A reader must match at least one member, and an explicit `names` list must contain at least one name.
 
 ### Scope
 
@@ -107,7 +107,7 @@ The field `dependency` names the graph endpoint. Stelion compares commits by `re
 
 Supply the full commit as 40 or 64 hexadecimal digits. The `file` path must point to an existing file in the member. The `locator` identifies the entry in that file. Choose a `kind` that describes how the member consumes the resource.
 
-A copy reader compares managed files with the expected output. For example, `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}` records an edited file. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. The latter status fails the check. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
+A copy reader compares managed files with the expected output. For example, `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}` records an edited file. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. An indeterminate comparison fails the check and preserves confirmed pin and copy findings. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
 
 ### Checking and applying changes
 
@@ -130,7 +130,7 @@ To apply the plan, run `stelion pins raise`. Each affected pin type needs a `rai
 
 Stelion calls the write command once per file. Stelion appends a JSON object with `version: 1` and a list named `raises`. Each entry identifies the pin by `file`, `locator` and `resource`. The fields `observed` and `target` give the old and new commits.
 
-The owner must check every observed commit before editing the file. Stelion reads back the pins after each batch. A failed batch stops further writes. The report lists applied, failed and pending updates.
+The owner must check every observed commit before editing the file. Stelion reads back the pins after each batch. A failed batch stops further writes. The report lists applied, failed and pending updates and marks updates with unreadable results as `unverified`.
 
 Stelion runs the configured readers when it generates the graph or checks it for drift. A failed scan leaves the previous graph intact. A manual edge can replace a reader's edge in the graph. The pin check still compares the original pins.
 

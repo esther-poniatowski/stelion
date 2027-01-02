@@ -20,6 +20,7 @@ class PinScan:
 
     pins: tuple[Pin, ...]
     copies: tuple[str, ...]
+    copy_errors: tuple[str, ...] = ()
 
     def graph(self) -> DependencyGraph:
         """Expose the evidence before manual assertions replace graph edges."""
@@ -72,6 +73,7 @@ def inspect_pins(
     subjects = pin_subjects(manifest, inventory, submodules)
     declarations: dict[tuple[Path, str], Pin] = {}
     copies = []
+    copy_errors = []
     for pin_type, reader in readers.items():
         members = select_projects(subjects, reader.members)
         for member in members:
@@ -79,15 +81,20 @@ def inspect_pins(
                 command = reader.arguments(reader.read, member, manifest.manifest_dir)
                 output = run_owner(runner, member, command)
                 for pin in read_pins(output, member, pin_type):
-                    key = ((member.path / pin.file).resolve(), pin.locator)
+                    key = pin.declaration
                     if key in declarations:
-                        raise ValueError(f"Duplicate declaration: {pin.file}:{pin.locator}")
+                        raise ValueError(f"Duplicate declaration: {pin.source_declaration}")
                     declarations[key] = pin
-                if check_copies and reader.copies:
-                    command = reader.arguments(reader.copies, member, manifest.manifest_dir)
-                    copies.extend(read_copies(run_owner(runner, member, command), member))
             except (ValueError, OSError, RuntimeError, WorkspaceError) as exc:
                 raise WorkspaceError(
                     f"Incomplete pin coverage for {member.name} ({pin_type}): {exc}"
                 ) from exc
-    return PinScan(tuple(declarations.values()), tuple(copies))
+            if check_copies and reader.copies:
+                try:
+                    command = reader.arguments(reader.copies, member, manifest.manifest_dir)
+                    report = read_copies(run_owner(runner, member, command), member)
+                    copies.extend(report.findings)
+                    copy_errors.extend(report.errors)
+                except (ValueError, OSError, RuntimeError, WorkspaceError) as exc:
+                    copy_errors.append(f"{member.name} ({pin_type}): {exc}")
+    return PinScan(tuple(declarations.values()), tuple(copies), tuple(copy_errors))

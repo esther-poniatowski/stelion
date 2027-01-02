@@ -90,6 +90,42 @@ defaults:
     assert manifest.manifest_dir == manifest_path.parent.resolve()
 
 
+def test_new_overlay_subtree_rejects_null_before_composition() -> None:
+    """New keys must obey the same null policy as keys inherited from defaults."""
+    overlay = {
+        "dependencies": {
+            "pin_readers": {"package": {"read": ["owner"], "members": {"names": None}}}
+        }
+    }
+    with pytest.raises(ManifestValidationError, match=r"pin_readers\.package\.members\.names"):
+        merge_manifest_mappings({"dependencies": {"pin_readers": {}}}, overlay)
+
+
+def test_duplicate_explicit_yaml_keys_are_rejected(tmp_path: Path) -> None:
+    """Two commands for the same reader must not collapse to the last one."""
+    path = tmp_path / "overlay.yml"
+    path.write_text(
+        "dependencies:\n  pin_readers:\n    package: {read: [first]}\n"
+        "    package: {read: [second]}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ManifestValidationError, match="package"):
+        compose_workspace_manifest(path, tmp_path)
+
+
+def test_yaml_merge_allows_explicit_override(tmp_path: Path) -> None:
+    """Inherited fields can still be overridden once by the receiving mapping."""
+    path = tmp_path / "overlay.yml"
+    path.write_text(
+        "dependencies:\n  pin_readers:\n    first: &reader {read: [first]}\n"
+        "    second: {<<: *reader, read: [second]}\n",
+        encoding="utf-8",
+    )
+    readers = compose_workspace_manifest(path, tmp_path).dependencies.pin_readers
+    assert readers["first"].read == ("first",)
+    assert readers["second"].read == ("second",)
+
+
 def test_rendered_overlay_round_trips_as_complete_manifest(tmp_path: Path) -> None:
     """The composed YAML must remain valid when loaded as a normal manifest."""
     overlay_path = tmp_path / "consumer.overlay.yml"

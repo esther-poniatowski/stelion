@@ -98,9 +98,14 @@ def matches_any(path: str, patterns: tuple[str, ...]) -> bool:
     return False
 
 
+def has_git(member_dir: Path) -> bool:
+    """Recognize a checkout by its Git directory or a submodule's Git file."""
+    return (member_dir / ".git").exists()
+
+
 def _submodule_member(folder: Path, path: str, extractor: MetadataExtractor) -> ProjectMetadata:
     """Return the member of a submodule: read by its provider, or uninitialized without checkout."""
-    if (folder / ".git").exists():
+    if has_git(folder):
         return extractor.extract(folder)
     return ProjectMetadata(
         name=folder.name,

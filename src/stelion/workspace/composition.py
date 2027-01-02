@@ -562,12 +562,24 @@ def run_generate(
     """
     gen_services = generation_services or _make_generation_services(services)
     ctx = describe_members(ctx)
+    graph = _graph_for_targets(ctx, services, selected_targets)
+    return _publish_artifacts(ctx, graph, gen_services, force, selected_targets)
+
+
+def _publish_artifacts(
+    ctx: WorkspaceContext,
+    graph: DependencyGraph,
+    services: GenerationServices,
+    force: bool = False,
+    selected_targets: tuple[GenerationArtifact, ...] = (),
+) -> list[GenerationResult]:
+    """Write artifacts from a prepared graph without invoking any readers again."""
     return generate_all(
         manifest=ctx.manifest,
         inventory=ctx.inventory,
-        graph=_graph_for_targets(ctx, services, selected_targets),
+        graph=graph,
         environment=ctx.environment,
-        services=gen_services,
+        services=services,
         force=force,
         selected_targets=selected_targets,
     )
@@ -706,16 +718,28 @@ def register_workspace_project(
             services.members.submodules,
         )
 
+    prepared: tuple[WorkspaceContext, DependencyGraph] | None = None
+
     def _build_and_generate(
         m: WorkspaceManifest,
     ) -> tuple[ProjectInventory, tuple[GenerationResult, ...]]:
+        if prepared is not None:
+            ctx, graph = prepared
+            generated = _publish_artifacts(ctx, graph, _make_generation_services(services))
+            return ctx.inventory, tuple(generated)
         ctx = build_workspace_context(m, services)
         generated = tuple(run_generate(ctx, services))
         return ctx.inventory, generated
 
     def _persist(path: Path, m: WorkspaceManifest) -> None:
+        nonlocal prepared
         if confirm_manifest_rewrite is not None and path.exists():
             confirm_manifest_rewrite(path)
+        if m.dependencies.pin_readers:
+            # Registration persists membership before publication. Acquire the graph first so
+            # an incomplete scan cannot leave the new manifest beside the previous graph.
+            ctx = describe_members(build_workspace_context(m, services))
+            prepared = ctx, _graph_for_targets(ctx, services, ())
         services.writer.write(path, render_manifest(m))
 
     result = execute_registration(

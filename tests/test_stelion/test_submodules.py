@@ -64,6 +64,17 @@ def test_the_reader_lists_the_paths_of_gitmodules(tmp_path: Path) -> None:
     assert sorted(paths.values()) == sorted(SUBMODULES)
 
 
+@pytest.mark.parametrize("strict", [False, True])
+def test_submodule_names_and_paths_retain_spaces(tmp_path: Path, strict: bool) -> None:
+    """The subsection name and path are separate fields even when both contain spaces."""
+    (tmp_path / ".gitmodules").write_text(
+        '[submodule "projects/with space"]\n path = "projects/with space"\n',
+        encoding="utf-8",
+    )
+    paths = GitConfigSubmoduleReader().paths(tmp_path, strict=strict)
+    assert paths == {"projects/with space": "projects/with space"}
+
+
 def test_a_pattern_selects_the_matching_submodules(tmp_path: Path) -> None:
     root = _root(tmp_path, {"submodules": ["projects/*"]})
 

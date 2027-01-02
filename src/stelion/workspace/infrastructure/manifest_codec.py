@@ -749,6 +749,12 @@ def _parse_pin_readers(raw: Mapping[str, Any]) -> dict[str, PinReader]:
         label = f"dependencies.pin_readers.{name}"
         entry = _to_mapping(value, label)
         _ensure_known_keys(entry, {"read", "copies", "raise", "members"}, label)
+        if "members" in entry and entry["members"] is None:
+            raise ManifestValidationError(f"Field '{label}.members' cannot be null.")
+        filters = _get_nested_section(entry, "members", label)
+        for field, selected in filters.items():
+            if selected is None or (field in {"names", "pattern"} and not selected):
+                raise ManifestValidationError(f"Field '{label}.members.{field}' cannot be empty.")
         commands = {}
         for operation in ("read", "copies", "raise"):
             if operation in entry:

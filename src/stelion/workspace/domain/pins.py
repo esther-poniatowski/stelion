@@ -72,6 +72,17 @@ class Pin:
     locator: str
     kind: DependencyKind
 
+    @property
+    def declaration(self) -> tuple[Path, str]:
+        """Identify one physical entry even when two paths refer to the same file."""
+        return (self.member.path / self.file).resolve(), self.locator
+
+    @property
+    def source_declaration(self) -> str:
+        """Escape the file component so the first colon always separates the locator."""
+        filename = str(self.file).replace("%", "%25").replace(":", "%3A")
+        return f"{filename}:{self.locator}"
+
     def edge(self) -> DependencyEdge:
         """Preserve the declaration and its resource identity in the graph."""
         return DependencyEdge(
@@ -79,7 +90,7 @@ class Pin:
             dependency=self.dependency,
             kind=self.kind,
             mechanism=DependencyMechanism.PIN,
-            source_declaration=f"{self.file}:{self.locator}",
+            source_declaration=self.source_declaration,
             version_policy="pinned_commit",
             optional=False,
             provenance=EdgeProvenance.AUTOMATIC,

@@ -1,18 +1,28 @@
 """Validate the versioned reports of pin and copy readers."""
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..domain.dependency import DependencyKind
 from ..domain.pins import Pin, exact_commit
 from ..domain.project import ProjectMetadata
-from ..exceptions import WorkspaceError
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate keys before a later value can conceal a conflicting observation."""
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate report key: {key}")
+        fields[key] = value
+    return fields
 
 
 def _records(output: str, field: str) -> list[dict[str, Any]]:
     """Require a complete versioned collection, including an explicit empty list."""
-    report = json.loads(output)
+    report = json.loads(output, object_pairs_hook=_unique_fields)
     if not isinstance(report, dict):
         raise ValueError("Expected a versioned report.")
     version = report.get("version")
@@ -51,7 +61,7 @@ def _file(member: ProjectMetadata, record: dict[str, Any]) -> Path:
 
 def read_pins(output: str, member: ProjectMetadata, pin_type: str) -> list[Pin]:
     """Bind each owner declaration to the consumer and reader of the invocation."""
-    pins = []
+    pins: dict[tuple[Path, str], Pin] = {}
     for record in _records(output, "pins"):
         path = _file(member, record)
         if not (member.path / path).is_file():
@@ -59,30 +69,42 @@ def read_pins(output: str, member: ProjectMetadata, pin_type: str) -> list[Pin]:
         kind = DependencyKind(_field(record, "kind"))
         if kind == DependencyKind.WORKSPACE_CONTAINMENT:
             raise ValueError("A pin cannot assert workspace membership.")
-        pins.append(
-            Pin(
-                member=member,
-                pin_type=pin_type,
-                resource=_field(record, "resource"),
-                dependency=_field(record, "dependency"),
-                commit=exact_commit(_field(record, "commit")),
-                file=path,
-                locator=_field(record, "locator"),
-                kind=kind,
-            )
+        pin = Pin(
+            member=member,
+            pin_type=pin_type,
+            resource=_field(record, "resource"),
+            dependency=_field(record, "dependency"),
+            commit=exact_commit(_field(record, "commit")),
+            file=path,
+            locator=_field(record, "locator"),
+            kind=kind,
         )
-    return pins
+        key = pin.declaration
+        if key in pins:
+            raise ValueError(f"Duplicate declaration: {pin.source_declaration}")
+        pins[key] = pin
+    return list(pins.values())
 
 
-def read_copies(output: str, member: ProjectMetadata) -> list[str]:
-    """Return file findings from the copy comparison, separately from pin divergence."""
+@dataclass(frozen=True)
+class CopyReport:
+    """Confirmed differences and paths for which the owner could not compare copies."""
+
+    findings: tuple[str, ...]
+    errors: tuple[str, ...]
+
+
+def read_copies(output: str, member: ProjectMetadata) -> CopyReport:
+    """Keep indeterminate paths separate from confirmed differences in a valid report."""
     findings = []
+    errors = []
     for record in _records(output, "copies"):
         path = _file(member, record)
         status = _field(record, "status")
         if status == "indeterminate":
-            raise WorkspaceError(f"{member.name} {path}: copy comparison indeterminate")
-        if status not in {"changed", "missing"}:
+            errors.append(f"{member.name} {path}: copy comparison indeterminate")
+        elif status in {"changed", "missing"}:
+            findings.append(f"{member.name} {path} {status}")
+        else:
             raise ValueError(f"Unknown copy status: {status}")
-        findings.append(f"{member.name} {path} {status}")
-    return findings
+    return CopyReport(tuple(findings), tuple(errors))

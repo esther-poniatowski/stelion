@@ -20,6 +20,7 @@ class RaiseResult:
     failed: tuple[PlannedRaise, ...] = ()
     pending: tuple[PlannedRaise, ...] = ()
     error: str = ""
+    unverified: tuple[PlannedRaise, ...] = ()
 
 
 def _batches(
@@ -32,7 +33,7 @@ def _batches(
         reader = manifest.dependencies.pin_readers[pin.pin_type]
         if not reader.raise_command:
             raise WorkspaceError(f"{pin.member.name}: no raise command for {pin.pin_type}")
-        path = (pin.member.path / pin.file).resolve()
+        path, _ = pin.declaration
         batch = batches.setdefault(path, [])
         if batch and (batch[0].pin.pin_type != pin.pin_type or batch[0].pin.member != pin.member):
             raise WorkspaceError(f"Overlapping owners for {path}")
@@ -42,8 +43,8 @@ def _batches(
 
 def _apply_batch(
     manifest: WorkspaceManifest, batch: list[PlannedRaise], runner: CommandRunner
-) -> None:
-    """Send all preconditions together and verify the resulting declarations."""
+) -> RaiseResult:
+    """Reconcile every attempted write, including a command that exits with an error."""
     first = batch[0].pin
     reader = manifest.dependencies.pin_readers[first.pin_type]
     request = {
@@ -60,14 +61,30 @@ def _apply_batch(
         ],
     }
     args = reader.arguments(reader.raise_command, first.member, manifest.manifest_dir)
-    run_owner(runner, first.member, (*args, json.dumps(request)))
+    errors = []
+    try:
+        run_owner(runner, first.member, (*args, json.dumps(request)))
+    except WorkspaceError as exc:
+        errors.append(str(exc))
+
     read = reader.arguments(reader.read, first.member, manifest.manifest_dir)
-    observed = read_pins(run_owner(runner, first.member, read), first.member, first.pin_type)
-    commits = {(pin.file, pin.locator, pin.resource): pin.commit for pin in observed}
+    try:
+        observed = read_pins(run_owner(runner, first.member, read), first.member, first.pin_type)
+        commits = {(pin.declaration, pin.resource): pin.commit for pin in observed}
+    except (WorkspaceError, OSError, RuntimeError, ValueError) as exc:
+        errors.append(f"{first.member.name}: verification failed: {exc}")
+        return RaiseResult((), error="\n".join(errors), unverified=tuple(batch))
+
+    applied = []
+    failed = []
     for change in batch:
         pin = change.pin
-        if commits.get((pin.file, pin.locator, pin.resource)) != change.target:
-            raise WorkspaceError(f"{pin.member.name}: unverified raise at {pin.file}:{pin.locator}")
+        if commits.get((pin.declaration, pin.resource)) == change.target:
+            applied.append(change)
+        else:
+            failed.append(change)
+            errors.append(f"{pin.member.name}: unverified raise at {pin.source_declaration}")
+    return RaiseResult(tuple(applied), tuple(failed), error="\n".join(errors))
 
 
 def apply_raises(
@@ -77,10 +94,15 @@ def apply_raises(
     batches = _batches(manifest, plan)
     applied: list[PlannedRaise] = []
     for index, batch in enumerate(batches):
-        try:
-            _apply_batch(manifest, batch, runner)
-        except (WorkspaceError, OSError, RuntimeError, ValueError) as exc:
+        result = _apply_batch(manifest, batch, runner)
+        applied.extend(result.applied)
+        if result.error:
             pending = tuple(change for rest in batches[index + 1 :] for change in rest)
-            return RaiseResult(tuple(applied), tuple(batch), pending, str(exc))
-        applied.extend(batch)
+            return RaiseResult(
+                tuple(applied),
+                failed=result.failed,
+                pending=pending,
+                error=result.error,
+                unverified=result.unverified,
+            )
     return RaiseResult(tuple(applied))
