@@ -13,7 +13,7 @@ The edge kind states how project B serves project A.
 | `content/submodule` | supplies source, documentation, LaTeX or other incorporated content |
 | `workspace/containment` | the workspace coordinates the dependency as a managed member |
 
-A `workspace/containment` edge says that a workspace manages a member repository. The edge does not say that the workspace imports or executes the member. Therefore, this kind uses `workspace_discovery` or `workspace_manifest`. Those mechanisms cannot represent the other kinds.
+An edge of kind `workspace/containment` means that a workspace manages a member repository, not that the workspace imports or executes the member. Therefore, this kind must use the mechanism `workspace_discovery` or `workspace_manifest`. Those mechanisms cannot represent the other kinds.
 
 ## Edge fields
 
@@ -31,11 +31,11 @@ Every generated record defines the following properties. An edge with mechanism 
 | `provenance` | whether a scanner found the edge or the manifest stated it |
 | `integration_path` | path or target used by the mechanism |
 
-The `automatic` value states that a scanner found the edge. This value does not imply that Stelion updates the dependency automatically.
+The value `automatic` means that a scanner found the edge, not that Stelion updates the dependency automatically.
 
 ## Detected sources
 
-Three sources supply the default graph. The workspace can also configure readers for exact pins.
+The default graph is built from three sources. Readers for exact pins can also be configured in the workspace.
 
 | Declaration | Default kind | Mechanism | Version policy | Status |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Three sources supply the default graph. The workspace can also configure readers
 | known-project entry in `.gitmodules` | `content/submodule` | `git_submodule` | `pinned_commit` | required, automatic |
 | project selected by workspace discovery | `workspace/containment` | `workspace_discovery` | `workspace_checkout` | required, automatic |
 
-The manifest can refine a scanner's default kind by dependency name:
+The default kind set by a scanner can be refined in the manifest, by dependency name:
 
 ```yaml
 integrations:
@@ -54,11 +54,11 @@ integrations:
       edge_kind: build/tooling
 ```
 
-An override applies to detected consumption edges of the named dependency. A workspace containment edge keeps its own kind. A manual edge replaces every automatic edge with the same `dependent` and `dependency` values. The pin check reads the original files.
+An override applies to detected consumption edges of the named dependency. A workspace containment edge keeps its own kind. A manual edge replaces every automatic edge with the same `dependent` and `dependency` values. The pin check is unaffected by overrides and manual edges, since it reads the original files.
 
 ## Pin inspection
 
-A version policy identifies a selection rule. To compare actual commits, configure an owner command for each pin type under `dependencies.pin_readers`. The workspace must provide the command. The default scanners supply no commit values.
+A version policy identifies a selection rule. To compare actual commits, configure an owner command for each pin type under `dependencies.pin_readers`. The workspace must provide the command. No commit value is supplied by the default scanners.
 
 ```yaml
 dependencies:
@@ -75,13 +75,13 @@ alignment:
     members: [alpha]
 ```
 
-The example uses a program named `owner`. Supply `read` for every reader. Add `copies` to check managed files and `raise` to edit pins. Use the [job filters](jobs.md#declaring-a-job) under `members` to restrict the scan. Each command runs in the selected repository. Stelion expands the job fields and passes the arguments directly to the program. A reader must match at least one member, and an explicit `names` list must contain at least one name.
+The example uses a program named `owner`. Supply the key `read` for every reader. Add the key `copies` to check managed files and the key `raise` to edit pins. Use the [job filters](jobs.md#declaring-a-job) under `members` to restrict the scan. Each command runs in the selected repository. The job fields are expanded, and the arguments are passed directly to the program. A reader must match at least one member, and an explicit `names` list must contain at least one name.
 
 ### Scope
 
-The scan includes discovered members and `dependencies.scan_paths`. Use `dependencies.pin_submodules` to select submodules by root. For example, `vault: [projects/*]` selects direct project submodules of the scan root `vault`. The extra paths affect only the pin scan. For the workspace root, Stelion uses `discovery.submodules` unless `pin_submodules` specifies patterns for `.`.
+The repositories scanned are the discovered members, the folders listed under the key `dependencies.scan_paths` and the submodules selected under the key `dependencies.pin_submodules`. These submodules are selected by root. For example, the direct project submodules of the scan root `vault` are selected by the entry `vault: [projects/*]`. The extra paths affect only the pin scan. For the workspace root, the patterns are taken from the key `discovery.submodules`, unless the key `pin_submodules` specifies patterns for `.`.
 
-The scan identifies repositories by resolved path. The selected names must be distinct. Missing directories, uninitialized submodules and ambiguous names make the scan incomplete.
+Repositories are identified by their resolved path. The selected names must be distinct. Missing directories, uninitialized submodules and ambiguous names make the scan incomplete.
 
 ### Reader contract
 
@@ -103,17 +103,17 @@ The reader must exit with status 0 and print one JavaScript Object Notation (JSO
 }
 ```
 
-The field `dependency` names the graph endpoint. Stelion compares commits by `resource`. Use the same identifier for every consumer of one package. Give independently versioned packages distinct identifiers even when they share a repository.
+The project that supplies the resource is named by the field `dependency`. Commits are compared between the pins that hold the same value of the field `resource`. Use the same identifier for every consumer of one package. Give independently versioned packages distinct identifiers even when they share a repository.
 
-Supply the full commit as 40 or 64 hexadecimal digits. The `file` path must point to an existing file in the member. The `locator` identifies the entry in that file. Choose a `kind` that describes how the member consumes the resource.
+Supply the full commit as 40 or 64 hexadecimal digits. The path given by the field `file` must point to an existing file in the member. The entry in that file is identified by the field `locator`. Choose a value of the field `kind` that describes how the member consumes the resource.
 
-A copy reader compares managed files with the expected output. For example, `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}` records an edited file. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. An indeterminate comparison fails the check and preserves confirmed pin and copy findings. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
+Managed files are compared with the expected output by a copy reader. For example, an edited file is recorded by the report `{"version": 1, "copies": [{"file": "guide.md", "status": "changed"}]}`. Report `missing` when the file is absent. Use `indeterminate` when the reader cannot compare the file. An indeterminate comparison fails the check and preserves confirmed pin and copy findings. Return an empty `copies` list when every copy matches. Equal commits can still yield different files.
 
 ### Checking and applying changes
 
-The command `stelion pins check` reports divergent commits by resource, changed copies and planned raises. A completed check returns 0 even when commits or copies differ. A missing reader, invalid report or incomplete plan gives status 1. A configuration error gives status 2.
+To list the divergent commits of each resource, the changed copies and the planned raises, run the command `stelion pins check`. The exit status is 0 for a completed check, even when commits or copies differ. The status is 1 for a missing reader, an invalid report or an incomplete plan, and 2 for a configuration error.
 
-In the example, both members declare `library` in `config/deps.yml`. Only `alpha` needs a change. The check lists both pins and plans one raise.
+In the example, both members declare `library` in `config/deps.yml`. Only the pin of `alpha` must change. Both pins are listed by the check, and one raise is planned.
 
 ```text
 library
@@ -122,21 +122,21 @@ library
 planned alpha config/deps.yml:library library aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ```
 
-An empty report means the commits agree, the checked copies match and the plan requires no raises.
+An empty report means that the commits agree, the checked copies match and the plan requires no raises.
 
-The key `alignment` maps each resource to its target commit and members. Set `version` to a full commit. The `members` list must contain at least one name. Each name must occur once and identify a member that declares the resource.
+The target commit and the members of each resource are set under the key `alignment`. Set the key `version` to a full commit. The `members` list must contain at least one name. Each name must occur once and identify a member that declares the resource.
 
-To apply the plan, run `stelion pins raise`. Each affected pin type needs a `raise` command. Stelion scans the files again and validates the whole plan before writing.
+To apply the plan, run `stelion pins raise`. Each affected pin type must have a command under the key `raise`. Before any write, the files are scanned again and the whole plan is validated.
 
-Stelion calls the write command once per file. Stelion appends a JSON object with `version: 1` and a list named `raises`. Each entry identifies the pin by `file`, `locator` and `resource`. The fields `observed` and `target` give the old and new commits.
+The write command is called once per file. A JSON object with `version: 1` and a list named `raises` is appended to its arguments. In each entry of the list, the pin is identified by the fields `file`, `locator` and `resource`. The old and new commits are given by the fields `observed` and `target`.
 
-The owner must check every observed commit before editing the file. Stelion reads back the pins after each batch. A failed batch stops further writes. The report lists applied, failed and pending updates and marks updates with unreadable results as `unverified`.
+The owner must check every observed commit before editing the file. The pins are read back after each batch. After a failed batch, no further write is made. Applied, failed and pending updates are listed in the report, and updates with unreadable results are marked as `unverified`.
 
-Stelion runs the configured readers when it generates the graph or checks it for drift. A failed scan leaves the previous graph intact. A manual edge can replace a reader's edge in the graph. The pin check still compares the original pins.
+The configured readers are also run when the graph is generated or checked for drift. After a failed scan, the previous graph is left intact. In the graph, a manual edge can replace the edge found by a reader. The pin check still compares the original pins.
 
 ## Manual assertions
 
-When no scanner reads the source, the manifest must state a complete edge. The entry supplies the semantic kind and every policy field:
+When no scanner reads the source, the manifest must state a complete edge. The entry should supply the semantic kind and every policy field:
 
 ```yaml
 dependencies:
@@ -151,11 +151,11 @@ dependencies:
       integration_path: morpha
 ```
 
-Stelion writes `provenance: manual` for this record. An edge that manually includes a workspace member uses `kind: workspace/containment` with `mechanism: workspace_manifest`.
+This record is written with `provenance: manual`. An edge that manually includes a workspace member must use `kind: workspace/containment` with `mechanism: workspace_manifest`.
 
 ## Generated records
 
-The generated `dependencies.yml` stores automatic and manual assertions under one `edges` key. Each record is self-contained:
+Automatic and manual assertions are stored under one key `edges` in the generated file `dependencies.yml`. Each record is self-contained:
 
 ```yaml
 edges:
@@ -170,4 +170,4 @@ edges:
     integration_path: vendor/ktisma
 ```
 
-When a legacy manual edge uses `detail`, Stelion continues to read it. Stelion maps `detail` to `integration_path`. Stelion also derives the missing kind and version policy from the mechanism. The next rendered manifest uses the canonical fields.
+A legacy manual edge that uses the key `detail` is still read. The value of `detail` is mapped to the key `integration_path`. The missing kind and version policy are derived from the mechanism. The canonical fields are used in the next rendered manifest.
